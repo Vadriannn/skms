@@ -673,6 +673,23 @@
             color: var(--skms-teal);
         }
 
+        @media (min-width: 1440px) {
+            .skms-navbar-shell,
+            .skms-tanya-main,
+            .skms-footer-inner {
+                max-width: 1680px;
+                padding-left: 36px;
+                padding-right: 36px;
+            }
+            .skms-navbar-inner {
+                padding: 15px 28px;
+            }
+            .skms-logo-title { font-size: 19px; }
+            .skms-logo-sub { font-size: 12.5px; }
+            .skms-seg-link { padding: 12px 28px; font-size: 15px; }
+            .skms-btn-nrp { padding: 13px 24px; font-size: 15px; }
+        }
+
         @media (max-width: 960px) {
             .skms-navbar-inner {
                 display: flex;

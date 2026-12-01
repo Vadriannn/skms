@@ -894,6 +894,204 @@
         .skms-footer-brand { font-size: 13px; font-weight: 800; color: var(--ubaya-maroon); }
         .skms-footer-right { display: inline-flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 500; color: var(--ubaya-muted); }
 
+        @media (min-width: 1440px) {
+            .skms-navbar-shell,
+            .skms-kiosk-container,
+            .skms-footer-inner,
+            .skms-search-hero-inner,
+            .skms-search-main {
+                max-width: 1680px;
+                padding-left: 36px;
+                padding-right: 36px;
+            }
+
+            .skms-navbar-shell {
+                margin-top: 18px;
+            }
+
+            .skms-navbar-inner {
+                padding: 15px 28px;
+            }
+
+            .skms-logo-title {
+                font-size: 19px;
+            }
+
+            .skms-logo-sub {
+                font-size: 12.5px;
+            }
+
+            .skms-seg-link {
+                padding: 12px 28px;
+                font-size: 15px;
+            }
+
+            .skms-btn-nrp {
+                padding: 13px 24px;
+                font-size: 15px;
+            }
+
+            .skms-kiosk-container {
+                padding-top: 22px;
+                padding-bottom: 28px;
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+            }
+
+            .skms-hero-stage {
+                margin-bottom: 48px;
+            }
+
+            .skms-photo-hero-card {
+                min-height: clamp(360px, 38vh, 430px);
+                border-radius: 30px;
+            }
+
+            .skms-photo-hero-content {
+                padding: 56px 64px 78px;
+                max-width: 780px;
+            }
+
+            .skms-hero-h1 {
+                font-size: clamp(46px, 3vw, 56px);
+                margin-bottom: 16px;
+            }
+
+            .skms-hero-desc {
+                font-size: 18px;
+                max-width: 580px;
+            }
+
+            .skms-floating-search-wrap {
+                max-width: 1060px;
+                margin-top: -40px;
+            }
+
+            .skms-search-bar {
+                border-radius: 22px;
+                padding: 10px 10px 10px 26px;
+            }
+
+            .skms-search-bar input {
+                padding: 17px 18px;
+                font-size: 18px;
+            }
+
+            .skms-search-submit {
+                padding: 17px 42px;
+                border-radius: 15px;
+                font-size: 16.5px;
+            }
+
+            .skms-bento-grid {
+                grid-template-columns: 44% 1fr;
+                gap: 36px;
+            }
+
+            .skms-bento-head {
+                margin-bottom: 18px;
+            }
+
+            .skms-bento-title {
+                font-size: 24px;
+            }
+
+            .skms-btn-see-all {
+                padding: 10px 20px;
+                font-size: 14.5px;
+                border-radius: 12px;
+            }
+
+            .skms-topics-grid {
+                gap: 18px;
+            }
+
+            .skms-topic-tile {
+                min-height: 142px;
+                padding: 26px 24px;
+                border-radius: 22px;
+                gap: 18px;
+            }
+
+            .skms-topic-icon {
+                width: 58px;
+                height: 58px;
+                border-radius: 16px;
+            }
+
+            .skms-topic-icon svg {
+                width: 26px;
+                height: 26px;
+            }
+
+            .skms-topic-name {
+                font-size: 18px;
+                margin-bottom: 5px;
+            }
+
+            .skms-topic-sub {
+                font-size: 14px;
+            }
+
+            .skms-topic-arrow {
+                top: 18px;
+                right: 18px;
+                width: 19px;
+                height: 19px;
+            }
+
+            .skms-featured-faq {
+                min-height: 128px;
+                padding: 24px 28px;
+                border-radius: 22px;
+                margin-bottom: 18px;
+            }
+
+            .skms-pill-gold,
+            .skms-pill-rose {
+                padding: 5px 14px;
+                font-size: 13px;
+            }
+
+            .skms-featured-title {
+                font-size: 21px;
+            }
+
+            .skms-circle-arrow {
+                width: 52px;
+                height: 52px;
+            }
+
+            .skms-sub-faqs-grid {
+                gap: 18px;
+            }
+
+            .skms-sub-faq-card {
+                min-height: 156px;
+                padding: 22px 24px;
+                border-radius: 20px;
+            }
+
+            .skms-sub-faq-title {
+                font-size: 17px;
+                margin: 12px 0 14px;
+            }
+
+            .skms-sub-faq-foot {
+                font-size: 13.5px;
+            }
+
+            .skms-footer-inner {
+                padding-top: 18px;
+                padding-bottom: 18px;
+            }
+
+            .skms-footer-brand {
+                font-size: 14.5px;
+            }
+        }
+
         @media (max-width: 1080px) {
             .skms-bento-grid { grid-template-columns: 1fr; }
             .skms-three-col { grid-template-columns: 250px 1fr; }
@@ -1007,29 +1205,45 @@
 
                     <div class="skms-topics-grid">
                         @forelse($topCategories as $idx => $cat)
+                            @php
+                                $catLower = mb_strtolower($cat->nama);
+                                if (str_contains($catLower, 'keuangan') || str_contains($catLower, 'spp') || str_contains($catLower, 'biaya') || str_contains($catLower, 'bayar') || str_contains($catLower, 'beasiswa') || str_contains($catLower, 'ukt')) {
+                                    $iconType = 'finance';
+                                    $iconTone = 'gold';
+                                } elseif (str_contains($catLower, 'cuti') || str_contains($catLower, 'wisuda') || str_contains($catLower, 'lulus') || str_contains($catLower, 'yudisium') || str_contains($catLower, 'skripsi')) {
+                                    $iconType = 'graduation';
+                                    $iconTone = 'rose';
+                                } elseif (str_contains($catLower, 'kemahasiswaan') || str_contains($catLower, 'organisasi') || str_contains($catLower, 'mbkm') || str_contains($catLower, 'ormawa') || str_contains($catLower, 'kegiatan')) {
+                                    $iconType = 'community';
+                                    $iconTone = 'rose';
+                                } else {
+                                    $iconType = 'academic';
+                                    $iconTone = 'rose';
+                                }
+                            @endphp
                             <a href="{{ route('skms.beranda', ['categories' => [$cat->id]]) }}" class="skms-topic-tile">
-                                <div class="skms-topic-icon {{ $idx === 1 ? 'gold' : 'rose' }}">
-                                    @if($idx === 0)
-                                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                            <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
-                                            <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
-                                        </svg>
-                                    @elseif($idx === 1)
+                                <div class="skms-topic-icon {{ $iconTone }}">
+                                    @if($iconType === 'finance')
                                         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                             <rect x="2" y="5" width="20" height="14" rx="2"></rect>
                                             <line x1="2" y1="10" x2="22" y2="10"></line>
                                         </svg>
-                                    @elseif($idx === 2)
+                                    @elseif($iconType === 'graduation')
                                         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                             <path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>
                                             <path d="M6 12v5c3 3 9 3 12 0v-5"></path>
                                         </svg>
-                                    @else
+                                    @elseif($iconType === 'community')
                                         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                             <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
                                             <circle cx="9" cy="7" r="4"></circle>
                                             <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
                                             <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                                        </svg>
+                                    @else
+                                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                            <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+                                            <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
                                         </svg>
                                     @endif
                                 </div>
