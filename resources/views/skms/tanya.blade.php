@@ -1151,6 +1151,13 @@
                 nrpInput.addEventListener('input', updateEmailPreview);
                 updateEmailPreview();
             }
+
+            const pertanyaanInput = document.getElementById('pertanyaan');
+            if (pertanyaanInput && (!nrpInput || nrpInput.readOnly)) {
+                pertanyaanInput.focus();
+                const len = pertanyaanInput.value.length;
+                pertanyaanInput.setSelectionRange(len, len);
+            }
         });
     </script>
     @include('skms.partials.idle_redirect')

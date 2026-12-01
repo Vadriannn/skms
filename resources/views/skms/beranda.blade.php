@@ -35,37 +35,221 @@
             min-height: 100vh;
             display: flex;
             flex-direction: column;
-            background-color: var(--ubaya-bg);
+            background-color: #FAF7F7;
             color: var(--ubaya-text);
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
             -webkit-font-smoothing: antialiased;
         }
 
-        /* ── FLOATING TOP NAVIGATION BAR (06E CRIMSON IMMERSIVE) ──────── */
-        .skms-navbar-shell {
-            max-width: 1320px;
-            width: 100%;
-            margin: 16px auto 0;
-            padding: 0 24px;
-            position: sticky;
-            top: 12px;
-            z-index: 50;
+        /* ── ICONIC CURVED OVAL HERO WRAPPER (RICH UBAYA CRIMSON MAROON) ── */
+        .skms-oval-hero-wrap {
+            position: relative;
+            overflow: hidden;
+            border-radius: 0 0 50% 50% / 0 0 64px 64px;
+            box-shadow: 0 20px 46px -14px rgba(107, 8, 16, 0.42);
+            padding: 0 0 58px;
+            background: linear-gradient(135deg, #58060E 0%, #8B0D18 50%, #A91623 100%);
         }
 
-        .skms-navbar {
-            background: rgba(255, 255, 255, 0.96);
-            backdrop-filter: blur(12px);
-            border: 1px solid var(--ubaya-border);
-            border-radius: 18px;
-            box-shadow: 0 8px 24px -10px rgba(74, 7, 13, 0.08);
+        .skms-oval-hero-wrap:not(.searched-compact) {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-height: calc(100vh - 104px);
+            margin-bottom: 34px;
+            padding-bottom: 48px;
+        }
+
+        .skms-oval-hero-wrap:not(.searched-compact) .skms-oval-hero-body {
+            width: 100%;
+            margin: auto;
+            padding-top: 24px;
+            padding-bottom: 36px;
+        }
+
+        .skms-oval-hero-wrap.searched-compact {
+            border-radius: 0;
+            padding-bottom: 18px;
+            box-shadow: 0 8px 24px -12px rgba(88, 6, 14, 0.32);
+        }
+
+        .skms-oval-hero-wrap.searched-compact .skms-oval-hero-body {
+            padding-top: 12px;
+            max-width: 1320px;
+        }
+
+        .skms-oval-hero-wrap.searched-compact .skms-floating-search-wrap {
+            max-width: 100%;
+        }
+
+        .skms-oval-hero-wrap.searched-compact .skms-search-bar {
+            padding: 5px 5px 5px 18px;
+            border-radius: 14px;
+            box-shadow: 0 10px 26px -10px rgba(48, 4, 8, 0.35);
+        }
+
+        .skms-oval-hero-wrap.searched-compact .skms-search-bar input {
+            padding: 10px 14px;
+            font-size: 14.5px;
+        }
+
+        .skms-oval-hero-wrap.searched-compact .skms-search-submit {
+            padding: 10px 24px;
+            border-radius: 10px;
+            font-size: 13.5px;
+        }
+
+        .skms-oval-bg-photo {
+            position: absolute;
+            inset: 0;
+            background-image: url('{{ asset("images/ubaya-campus.jpg") }}');
+            background-size: cover;
+            background-position: center 42%;
+            opacity: 0.24;
+            z-index: 1;
+            pointer-events: none;
+            will-change: transform;
+            animation: skmsHeroKenBurns 24s ease-in-out infinite alternate;
+        }
+
+        .skms-oval-veil {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(
+                135deg,
+                rgba(72, 5, 11, 0.88) 0%,
+                rgba(139, 13, 24, 0.78) 52%,
+                rgba(168, 22, 35, 0.72) 100%
+            );
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        .skms-oval-veil::after {
+            content: "";
+            position: absolute;
+            top: -120px;
+            right: -80px;
+            width: 480px;
+            height: 480px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(245, 184, 75, 0.24) 0%, rgba(245, 184, 75, 0) 68%);
+            animation: skmsGoldGlow 10s ease-in-out infinite alternate;
+            pointer-events: none;
+        }
+
+        /* ── SMOOTH KIOSK KEYFRAMES & MICRO-INTERACTIONS ───────────────── */
+        @keyframes skmsHeroKenBurns {
+            0% { transform: scale(1.01) translate3d(0, 0, 0); }
+            100% { transform: scale(1.08) translate3d(-1.2%, -0.8%, 0); }
+        }
+
+        @keyframes skmsGoldGlow {
+            0% { opacity: 0.55; transform: scale(0.95) translate3d(0, 0, 0); }
+            100% { opacity: 1; transform: scale(1.12) translate3d(-18px, 14px, 0); }
+        }
+
+        @keyframes skmsFadeUp {
+            from {
+                opacity: 0;
+                transform: translate3d(0, 18px, 0);
+            }
+            to {
+                opacity: 1;
+                transform: translate3d(0, 0, 0);
+            }
+        }
+
+        @keyframes skmsDotPulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(245, 184, 75, 0.7); }
+            60% { box-shadow: 0 0 0 6px rgba(245, 184, 75, 0); }
+        }
+
+        .skms-hero-kicker { animation: skmsFadeUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.04s both; }
+        .skms-hero-kicker-dot { animation: skmsDotPulse 2.4s ease-out infinite; }
+        .skms-hero-h1 { animation: skmsFadeUp 0.52s cubic-bezier(0.22, 1, 0.36, 1) 0.10s both; }
+        .skms-hero-desc { animation: skmsFadeUp 0.52s cubic-bezier(0.22, 1, 0.36, 1) 0.16s both; }
+        .skms-floating-search-wrap { animation: skmsFadeUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.22s both; }
+        .skms-quick-hints { animation: skmsFadeUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.28s both; }
+
+        .skms-topic-tile { animation: skmsFadeUp 0.5s cubic-bezier(0.22, 1, 0.36, 1) both; }
+        .skms-topic-tile:nth-child(1) { animation-delay: 0.16s; }
+        .skms-topic-tile:nth-child(2) { animation-delay: 0.22s; }
+        .skms-topic-tile:nth-child(3) { animation-delay: 0.28s; }
+        .skms-topic-tile:nth-child(4) { animation-delay: 0.34s; }
+
+        .skms-featured-faq { animation: skmsFadeUp 0.52s cubic-bezier(0.22, 1, 0.36, 1) 0.20s both; }
+        .skms-sub-faq-card { animation: skmsFadeUp 0.52s cubic-bezier(0.22, 1, 0.36, 1) both; }
+        .skms-sub-faq-card:nth-child(1) { animation-delay: 0.28s; }
+        .skms-sub-faq-card:nth-child(2) { animation-delay: 0.34s; }
+
+        .skms-result-card { animation: skmsFadeUp 0.42s cubic-bezier(0.22, 1, 0.36, 1) both; }
+        .skms-result-card:nth-child(2) { animation-delay: 0.06s; }
+        .skms-result-card:nth-child(3) { animation-delay: 0.12s; }
+        .skms-result-card:nth-child(4) { animation-delay: 0.18s; }
+
+        .skms-topic-icon {
+            transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .skms-topic-tile:hover .skms-topic-icon {
+            transform: scale(1.08) rotate(-3deg);
+        }
+
+        /* Tactile Press Feedback for Touchscreen */
+        .skms-topic-tile:active,
+        .skms-featured-faq:active,
+        .skms-sub-faq-card:active,
+        .skms-btn-nrp:active,
+        .skms-quick-chip:active,
+        .skms-search-submit:active {
+            transform: scale(0.98) !important;
+        }
+
+        .skms-search-submit {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .skms-search-submit::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -120%;
+            width: 60%;
+            height: 100%;
+            background: linear-gradient(100deg, transparent 0%, rgba(255, 255, 255, 0.28) 50%, transparent 100%);
+            transition: left 0.55s ease;
+            pointer-events: none;
+        }
+
+        .skms-search-submit:hover::after {
+            left: 140%;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+
+        /* ── TRANSPARENT TOP NAVBAR INSIDE MAROON OVAL ─────────────────── */
+        .skms-navbar-shell {
+            position: relative;
+            z-index: 20;
+            max-width: 1320px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 18px 28px 0;
         }
 
         .skms-navbar-inner {
-            padding: 12px 22px;
             display: grid;
             grid-template-columns: 1fr auto 1fr;
             align-items: center;
             gap: 16px;
+            padding: 6px 0;
         }
 
         .skms-logo-link {
@@ -76,15 +260,27 @@
             justify-self: start;
         }
 
+        .skms-logo-badge {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            background: #FFFFFF;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 8px 18px -6px rgba(0, 0, 0, 0.28);
+            flex-shrink: 0;
+        }
+
         .skms-logo-text {
             display: flex;
             flex-direction: column;
         }
 
         .skms-logo-title {
-            font-size: 17px;
+            font-size: 18px;
             font-weight: 800;
-            color: var(--ubaya-heading);
+            color: #FFFFFF;
             letter-spacing: -0.02em;
             line-height: 1.15;
         }
@@ -92,40 +288,44 @@
         .skms-logo-sub {
             font-size: 11.5px;
             font-weight: 500;
-            color: var(--ubaya-muted);
+            color: rgba(255, 240, 242, 0.82);
             margin-top: 1px;
         }
 
-        /* Segmented Center Toggle */
+        /* Frosted Glass Segmented Center Toggle */
         .skms-nav-segment {
             display: inline-flex;
             align-items: center;
-            background: #F6EFEF;
+            background: rgba(255, 255, 255, 0.14);
+            border: 1px solid rgba(255, 255, 255, 0.24);
             padding: 4px;
             border-radius: 14px;
             gap: 4px;
             justify-self: center;
+            backdrop-filter: blur(10px);
         }
 
         .skms-seg-link {
-            padding: 10px 22px;
-            border-radius: 11px;
+            padding: 9px 22px;
+            border-radius: 10px;
             font-size: 13.5px;
             font-weight: 600;
-            color: var(--ubaya-text);
+            color: rgba(255, 255, 255, 0.88);
             text-decoration: none;
             transition: all 0.18s ease;
             white-space: nowrap;
         }
 
         .skms-seg-link:hover {
-            color: var(--ubaya-maroon);
+            color: #FFFFFF;
+            background: rgba(255, 255, 255, 0.12);
         }
 
         .skms-seg-link.active {
-            background: var(--ubaya-maroon);
-            color: #FFFFFF;
-            box-shadow: 0 4px 12px -2px rgba(139, 13, 24, 0.35);
+            background: #FFFFFF;
+            color: var(--ubaya-maroon);
+            font-weight: 700;
+            box-shadow: 0 4px 12px -2px rgba(0, 0, 0, 0.18);
         }
 
         .skms-nav-right {
@@ -138,22 +338,23 @@
         .skms-btn-nrp {
             display: inline-flex;
             align-items: center;
-            gap: 10px;
-            padding: 12px 20px;
-            background-color: var(--ubaya-maroon);
-            color: #FFFFFF;
+            gap: 9px;
+            padding: 10px 20px;
+            background-color: #FFFFFF;
+            color: var(--ubaya-maroon);
+            border: 1.5px solid #FFFFFF;
             font-size: 13.5px;
             font-weight: 700;
             border-radius: 12px;
             text-decoration: none;
-            box-shadow: 0 6px 16px -6px rgba(139, 13, 24, 0.4);
-            transition: background-color 0.15s ease, transform 0.15s ease;
+            box-shadow: 0 8px 18px -6px rgba(0, 0, 0, 0.25);
+            transition: all 0.16s ease;
             white-space: nowrap;
         }
 
         .skms-btn-nrp:hover {
-            background-color: var(--ubaya-maroon-dark);
-            color: #FFFFFF;
+            background-color: #FDF2F3;
+            color: var(--ubaya-maroon-dark);
             transform: translateY(-1px);
         }
 
@@ -161,18 +362,19 @@
             display: inline-flex;
             align-items: center;
             gap: 10px;
-            padding: 8px 14px;
-            background: var(--ubaya-rose-soft);
-            border: 1px solid var(--ubaya-rose-border);
+            padding: 7px 14px;
+            background: rgba(255, 255, 255, 0.16);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            backdrop-filter: blur(8px);
             border-radius: 12px;
             font-size: 13px;
             font-weight: 700;
-            color: var(--ubaya-maroon);
+            color: #FFFFFF;
         }
 
         .skms-nrp-logout {
             background: #FFFFFF;
-            border: 1px solid var(--ubaya-rose-border);
+            border: none;
             color: var(--ubaya-maroon);
             font-size: 12px;
             font-weight: 700;
@@ -184,105 +386,100 @@
         }
 
         .skms-nrp-logout:hover {
-            background: var(--ubaya-maroon);
-            color: #FFFFFF;
+            background: #FDF2F3;
         }
 
-        /* ── MODE 1: CRIMSON IMMERSIVE PHOTO HERO + FLOATING SEARCH ────── */
-        .skms-kiosk-container {
-            max-width: 1320px;
-            width: 100%;
+        /* ── CENTERED OVAL HERO CONTENT (CRISP WHITE + UBAYA GOLD) ─────── */
+        .skms-oval-hero-body {
+            position: relative;
+            z-index: 10;
+            max-width: 860px;
             margin: 0 auto;
-            padding: 20px 24px 36px;
-            flex: 1;
+            padding: 36px 24px 0;
+            text-align: center;
         }
 
-        .skms-hero-stage {
-            position: relative;
-            margin-bottom: 52px;
+        .skms-oval-hero-wrap.searched-compact .skms-oval-hero-body {
+            padding-top: 20px;
         }
 
-        .skms-photo-hero-card {
-            position: relative;
-            border-radius: 26px;
-            overflow: hidden;
-            min-height: 315px;
-            display: flex;
+        .skms-hero-kicker {
+            display: inline-flex;
             align-items: center;
-            background-color: var(--ubaya-maroon-deep);
-            box-shadow: 0 22px 44px -18px rgba(74, 7, 13, 0.35);
+            gap: 8px;
+            padding: 6px 16px;
+            background: rgba(255, 255, 255, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            backdrop-filter: blur(8px);
+            border-radius: 999px;
+            font-size: 11.5px;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: #FFFFFF;
+            margin-bottom: 16px;
         }
 
-        .skms-photo-hero-bg {
-            position: absolute;
-            inset: 0;
-            background-image: url('{{ asset("images/ubaya-campus.jpg") }}');
-            background-size: cover;
-            background-position: center 42%;
-            z-index: 1;
-        }
-
-        .skms-photo-hero-scrim {
-            position: absolute;
-            inset: 0;
-            background: linear-gradient(
-                96deg,
-                rgba(68, 6, 12, 0.94) 0%,
-                rgba(116, 11, 22, 0.86) 36%,
-                rgba(139, 13, 24, 0.42) 64%,
-                rgba(74, 7, 13, 0.10) 100%
-            );
-            z-index: 2;
-        }
-
-        .skms-photo-hero-content {
-            position: relative;
-            z-index: 3;
-            padding: 46px 52px 68px;
-            max-width: 650px;
+        .skms-hero-kicker-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #F5B84B;
+            display: inline-block;
         }
 
         .skms-hero-h1 {
-            font-size: 40px;
+            font-size: 42px;
             font-weight: 800;
             color: #FFFFFF;
             letter-spacing: -0.03em;
             line-height: 1.15;
-            margin: 0 0 14px;
-            text-shadow: 0 2px 14px rgba(0, 0, 0, 0.25);
+            margin: 0 0 12px;
+            text-shadow: 0 2px 14px rgba(0, 0, 0, 0.18);
+        }
+
+        .skms-hero-h1 span {
+            color: #F5B84B;
+        }
+
+        .skms-oval-hero-wrap.searched-compact .skms-hero-h1 {
+            font-size: 28px;
+            margin-bottom: 6px;
         }
 
         .skms-hero-desc {
-            font-size: 15px;
-            color: rgba(255, 244, 244, 0.92);
+            font-size: 15.5px;
+            color: rgba(255, 244, 245, 0.9);
             line-height: 1.6;
-            margin: 0;
-            max-width: 500px;
+            margin: 0 auto 28px;
+            max-width: 580px;
         }
 
-        /* Floating Overlapping Search Bar (Bridging Hero Bottom Edge) */
+        .skms-oval-hero-wrap.searched-compact .skms-hero-desc {
+            font-size: 14px;
+            margin-bottom: 18px;
+        }
+
+        /* Centered Elevated White Search Bar */
         .skms-floating-search-wrap {
-            position: relative;
-            z-index: 10;
-            max-width: 860px;
-            margin: -34px auto 0;
-            padding: 0 16px;
+            max-width: 780px;
+            margin: 0 auto;
         }
 
         .skms-search-bar {
             display: flex;
             align-items: center;
             background: #FFFFFF;
-            border: 1.5px solid #EAE0E1;
+            border: 1.5px solid rgba(255, 255, 255, 0.6);
             border-radius: 18px;
-            padding: 8px 8px 8px 22px;
-            box-shadow: 0 18px 38px -12px rgba(74, 7, 13, 0.2), 0 4px 12px rgba(0, 0, 0, 0.04);
-            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+            padding: 7px 7px 7px 22px;
+            box-shadow: 0 22px 46px -12px rgba(48, 4, 8, 0.45);
+            transition: box-shadow 0.2s ease, transform 0.2s ease;
         }
 
         .skms-search-bar:focus-within {
-            border-color: var(--ubaya-maroon);
-            box-shadow: 0 20px 42px -12px rgba(139, 13, 24, 0.28), 0 0 0 4px rgba(139, 13, 24, 0.1);
+            box-shadow: 0 24px 50px -12px rgba(48, 4, 8, 0.55), 0 0 0 4px rgba(255, 255, 255, 0.28);
+            transform: translateY(-1px);
         }
 
         .skms-search-bar svg {
@@ -306,7 +503,7 @@
         }
 
         .skms-search-submit {
-            padding: 15px 34px;
+            padding: 14px 32px;
             background-color: var(--ubaya-maroon);
             color: #FFFFFF;
             border: none;
@@ -322,6 +519,48 @@
         .skms-search-submit:hover {
             background-color: var(--ubaya-maroon-dark);
             transform: translateY(-1px);
+        }
+
+        .skms-quick-hints {
+            margin-top: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            font-size: 12.5px;
+            color: rgba(255, 240, 242, 0.86);
+        }
+
+        .skms-quick-chip {
+            display: inline-flex;
+            align-items: center;
+            padding: 5px 14px;
+            background: rgba(255, 255, 255, 0.16);
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            border-radius: 999px;
+            color: #FFFFFF;
+            font-size: 12.5px;
+            font-weight: 600;
+            text-decoration: none;
+            backdrop-filter: blur(6px);
+            transition: all 0.15s ease;
+        }
+
+        .skms-quick-chip:hover {
+            background: #FFFFFF;
+            border-color: #FFFFFF;
+            color: var(--ubaya-maroon);
+            transform: translateY(-1px);
+        }
+
+        /* ── MODE 1 CONTENT BELOW OVAL (CLEAN WHITE CANVAS) ────────────── */
+        .skms-kiosk-container {
+            max-width: 1320px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 34px 28px 36px;
+            flex: 1;
         }
 
         /* ── BENTO GRID BELOW SEARCH (JELAJAHI TOPIK + SERING DITANYAKAN) ─ */
@@ -450,14 +689,14 @@
             align-items: center;
             justify-content: space-between;
             gap: 18px;
-            background: linear-gradient(105deg, #FFFDFD 0%, #FDF4F5 100%);
+            background: linear-gradient(105deg, #FFFFFF 0%, #FDF3F4 100%);
             border: 1px solid var(--ubaya-rose-border);
             border-left: 4px solid var(--ubaya-gold);
             border-radius: 18px;
             padding: 20px 22px;
             margin-bottom: 14px;
             text-decoration: none;
-            box-shadow: 0 8px 22px -12px rgba(139, 13, 24, 0.12);
+            box-shadow: 0 8px 22px -12px rgba(139, 13, 24, 0.14);
             transition: all 0.18s ease;
         }
 
@@ -465,7 +704,7 @@
             border-color: var(--ubaya-maroon);
             border-left-color: var(--ubaya-gold);
             transform: translateY(-2px);
-            box-shadow: 0 14px 28px -12px rgba(139, 13, 24, 0.2);
+            box-shadow: 0 14px 28px -14px rgba(139, 13, 24, 0.18);
         }
 
         .skms-featured-badges {
@@ -513,6 +752,7 @@
             border-radius: 50%;
             background: var(--ubaya-maroon);
             color: #FFFFFF;
+            border: 1px solid var(--ubaya-maroon);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -522,6 +762,8 @@
 
         .skms-featured-faq:hover .skms-circle-arrow {
             background: var(--ubaya-maroon-dark);
+            border-color: var(--ubaya-maroon-dark);
+            color: #FFFFFF;
             transform: translateX(3px);
         }
 
@@ -605,10 +847,10 @@
         }
 
         .skms-main-container {
-            max-width: 1280px;
+            max-width: 1320px;
             width: 100%;
             margin: 0 auto;
-            padding: 28px 24px 56px;
+            padding: 18px 28px 48px;
             flex: 1;
         }
 
@@ -898,23 +1140,49 @@
             .skms-navbar-shell,
             .skms-kiosk-container,
             .skms-footer-inner,
-            .skms-search-hero-inner,
-            .skms-search-main {
-                max-width: 1680px;
-                padding-left: 36px;
-                padding-right: 36px;
+            .skms-main-container {
+                max-width: 1640px;
+                padding-left: 40px;
+                padding-right: 40px;
+            }
+
+            .skms-oval-hero-wrap {
+                border-radius: 0 0 50% 50% / 0 0 72px 72px;
+                padding-bottom: 66px;
+            }
+
+            .skms-oval-hero-wrap.searched-compact {
+                border-radius: 0;
+                padding-bottom: 20px;
+            }
+
+            .skms-oval-hero-wrap.searched-compact .skms-oval-hero-body {
+                max-width: 1640px;
+                padding: 12px 40px 0;
+            }
+
+            .skms-oval-hero-wrap.searched-compact .skms-search-bar {
+                padding: 6px 6px 6px 20px;
+                border-radius: 15px;
+            }
+
+            .skms-oval-hero-wrap.searched-compact .skms-search-bar input {
+                padding: 11px 16px;
+                font-size: 15.5px;
+            }
+
+            .skms-oval-hero-wrap.searched-compact .skms-search-submit {
+                padding: 11px 28px;
+                font-size: 14.5px;
+                border-radius: 11px;
             }
 
             .skms-navbar-shell {
-                margin-top: 18px;
-            }
-
-            .skms-navbar-inner {
-                padding: 15px 28px;
+                padding-top: 22px;
             }
 
             .skms-logo-title {
-                font-size: 19px;
+                font-size: 20px;
             }
 
             .skms-logo-sub {
@@ -922,55 +1190,44 @@
             }
 
             .skms-seg-link {
-                padding: 12px 28px;
+                padding: 11px 28px;
                 font-size: 15px;
             }
 
             .skms-btn-nrp {
-                padding: 13px 24px;
+                padding: 11px 24px;
                 font-size: 15px;
             }
 
-            .skms-kiosk-container {
-                padding-top: 22px;
-                padding-bottom: 28px;
-                display: flex;
-                flex-direction: column;
-                justify-content: center;
+            .skms-oval-hero-body {
+                max-width: 1020px;
+                padding-top: 48px;
             }
 
-            .skms-hero-stage {
-                margin-bottom: 48px;
-            }
-
-            .skms-photo-hero-card {
-                min-height: clamp(360px, 38vh, 430px);
-                border-radius: 30px;
-            }
-
-            .skms-photo-hero-content {
-                padding: 56px 64px 78px;
-                max-width: 780px;
+            .skms-hero-kicker {
+                font-size: 12.5px;
+                padding: 7px 18px;
+                margin-bottom: 20px;
             }
 
             .skms-hero-h1 {
-                font-size: clamp(46px, 3vw, 56px);
-                margin-bottom: 16px;
+                font-size: clamp(48px, 3.2vw, 58px);
+                margin-bottom: 14px;
             }
 
             .skms-hero-desc {
                 font-size: 18px;
-                max-width: 580px;
+                max-width: 680px;
+                margin-bottom: 34px;
             }
 
             .skms-floating-search-wrap {
-                max-width: 1060px;
-                margin-top: -40px;
+                max-width: 960px;
             }
 
             .skms-search-bar {
                 border-radius: 22px;
-                padding: 10px 10px 10px 26px;
+                padding: 9px 9px 9px 26px;
             }
 
             .skms-search-bar input {
@@ -979,14 +1236,33 @@
             }
 
             .skms-search-submit {
-                padding: 17px 42px;
+                padding: 17px 40px;
                 border-radius: 15px;
                 font-size: 16.5px;
             }
 
+            .skms-quick-hints {
+                margin-top: 20px;
+                gap: 10px;
+                font-size: 13.5px;
+            }
+
+            .skms-quick-chip {
+                padding: 6px 16px;
+                font-size: 13.5px;
+            }
+
+            .skms-kiosk-container {
+                padding-top: 42px;
+                padding-bottom: 34px;
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+            }
+
             .skms-bento-grid {
                 grid-template-columns: 44% 1fr;
-                gap: 36px;
+                gap: 38px;
             }
 
             .skms-bento-head {
@@ -1111,15 +1387,21 @@
 </head>
 <body class="skms-student-body">
 
-    <!-- ─── FLOATING TOP NAVBAR ────────────────────────────────────────────── -->
-    <div class="skms-navbar-shell">
-        <header class="skms-navbar">
+    <!-- ─── ICONIC CURVED OVAL HERO (BRIGHT WHITE + UBAYA ACCENTS) ─────────── -->
+    <div class="skms-oval-hero-wrap {{ $searched ? 'searched-compact' : '' }}">
+        <div class="skms-oval-bg-photo" aria-hidden="true"></div>
+        <div class="skms-oval-veil" aria-hidden="true"></div>
+
+        <!-- Top Navbar (Transparan di atas oval putih cerah) -->
+        <header class="skms-navbar-shell">
             <div class="skms-navbar-inner">
                 <a href="{{ route('skms.beranda') }}" class="skms-logo-link">
-                    <svg width="34" height="34" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M4 7.5C4 6.11929 5.11929 5 6.5 5C10.5 5 14.5 6.5 17.5 9V14.5L21 17.5L17.5 20.5V29.5C14.5 27 10.5 25.5 6.5 25.5C5.11929 25.5 4 24.3807 4 23V7.5Z" fill="#8B0D18"/>
-                        <path d="M32 7.5C32 6.11929 30.8807 5 29.5 5C25.5 5 21.5 6.5 18.5 9V14L22 17.5L18.5 21V29.5C21.5 27 25.5 25.5 29.5 25.5C30.8807 25.5 32 24.3807 32 23V7.5Z" fill="#E5A032"/>
-                    </svg>
+                    <span class="skms-logo-badge">
+                        <svg width="26" height="26" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M4 7.5C4 6.11929 5.11929 5 6.5 5C10.5 5 14.5 6.5 17.5 9V14.5L21 17.5L17.5 20.5V29.5C14.5 27 10.5 25.5 6.5 25.5C5.11929 25.5 4 24.3807 4 23V7.5Z" fill="#8B0D18"/>
+                            <path d="M32 7.5C32 6.11929 30.8807 5 29.5 5C25.5 5 21.5 6.5 18.5 9V14L22 17.5L18.5 21V29.5C21.5 27 25.5 25.5 29.5 25.5C30.8807 25.5 32 24.3807 32 23V7.5Z" fill="#E5A032"/>
+                        </svg>
+                    </span>
                     <div class="skms-logo-text">
                         <span class="skms-logo-title">SKMS UBAYA</span>
                         <span class="skms-logo-sub">Pusat Pengetahuan Mahasiswa</span>
@@ -1153,31 +1435,20 @@
                 </div>
             </div>
         </header>
-    </div>
 
-    @if(!$searched)
-        <!-- ===================================================================
-             MODE 1: BERANDA CRIMSON IMMERSIVE (TOUCHSCREEN KIOSK)
-        ==================================================================== -->
-        <main class="skms-kiosk-container">
+        <!-- Centered Hero Body & Search Bar -->
+        <section class="skms-oval-hero-body">
             @if(session('success') || session('info'))
-                <div style="margin-bottom: 18px; padding: 13px 18px; border-radius: 12px; background: var(--ubaya-rose-soft); border: 1px solid var(--ubaya-rose-border); color: var(--ubaya-maroon); font-size: 13.5px; font-weight: 600;">
+                <div style="max-width: 680px; margin: 0 auto 18px; padding: 12px 18px; border-radius: 12px; background: #FFFFFF; border: 1px solid var(--ubaya-rose-border); color: var(--ubaya-maroon); font-size: 13.5px; font-weight: 600; box-shadow: 0 4px 12px -6px rgba(139, 13, 24, 0.14);">
                     {{ session('success') ?? session('info') }}
                 </div>
             @endif
 
-            <!-- Photographic Rounded Hero + Overlapping White Search Bar -->
-            <section class="skms-hero-stage">
-                <div class="skms-photo-hero-card">
-                    <div class="skms-photo-hero-bg"></div>
-                    <div class="skms-photo-hero-scrim"></div>
-                    <div class="skms-photo-hero-content">
-                        <h1 class="skms-hero-h1">Temukan jawaban kuliahmu dalam hitungan detik.</h1>
-                        <p class="skms-hero-desc">
-                            Panduan resmi akademik, keuangan, hingga kemahasiswaan Universitas Surabaya.
-                        </p>
-                    </div>
-                </div>
+            @if(!$searched)
+                <h1 class="skms-hero-h1">Temukan jawaban kuliahmu <span>dalam hitungan detik.</span></h1>
+                <p class="skms-hero-desc">
+                    Panduan resmi akademik, keuangan, hingga kemahasiswaan Universitas Surabaya.
+                </p>
 
                 <div class="skms-floating-search-wrap">
                     <form action="{{ route('skms.beranda') }}" method="GET" class="skms-search-bar">
@@ -1189,172 +1460,39 @@
                         <button type="submit" class="skms-search-submit">Cari FAQ</button>
                     </form>
                 </div>
-            </section>
 
-            <!-- 2-Column Tactile Bento Section -->
-            <section class="skms-bento-grid">
-                <!-- Left Column: 2x2 Jelajahi Topik -->
-                <div>
-                    <div class="skms-bento-head">
-                        <h2 class="skms-bento-title">Jelajahi Topik</h2>
-                    </div>
-
-                    @php
-                        $topCategories = $categories->sortByDesc('faqs_count')->take(4)->values();
-                    @endphp
-
-                    <div class="skms-topics-grid">
-                        @forelse($topCategories as $idx => $cat)
-                            @php
-                                $catLower = mb_strtolower($cat->nama);
-                                if (str_contains($catLower, 'keuangan') || str_contains($catLower, 'spp') || str_contains($catLower, 'biaya') || str_contains($catLower, 'bayar') || str_contains($catLower, 'beasiswa') || str_contains($catLower, 'ukt')) {
-                                    $iconType = 'finance';
-                                    $iconTone = 'gold';
-                                } elseif (str_contains($catLower, 'cuti') || str_contains($catLower, 'wisuda') || str_contains($catLower, 'lulus') || str_contains($catLower, 'yudisium') || str_contains($catLower, 'skripsi')) {
-                                    $iconType = 'graduation';
-                                    $iconTone = 'rose';
-                                } elseif (str_contains($catLower, 'kemahasiswaan') || str_contains($catLower, 'organisasi') || str_contains($catLower, 'mbkm') || str_contains($catLower, 'ormawa') || str_contains($catLower, 'kegiatan')) {
-                                    $iconType = 'community';
-                                    $iconTone = 'rose';
-                                } else {
-                                    $iconType = 'academic';
-                                    $iconTone = 'rose';
-                                }
-                            @endphp
-                            <a href="{{ route('skms.beranda', ['categories' => [$cat->id]]) }}" class="skms-topic-tile">
-                                <div class="skms-topic-icon {{ $iconTone }}">
-                                    @if($iconType === 'finance')
-                                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                            <rect x="2" y="5" width="20" height="14" rx="2"></rect>
-                                            <line x1="2" y1="10" x2="22" y2="10"></line>
-                                        </svg>
-                                    @elseif($iconType === 'graduation')
-                                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                            <path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>
-                                            <path d="M6 12v5c3 3 9 3 12 0v-5"></path>
-                                        </svg>
-                                    @elseif($iconType === 'community')
-                                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-                                            <circle cx="9" cy="7" r="4"></circle>
-                                            <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
-                                            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-                                        </svg>
-                                    @else
-                                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                            <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
-                                            <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
-                                        </svg>
-                                    @endif
-                                </div>
-                                <div style="min-width: 0;">
-                                    <div class="skms-topic-name">{{ $cat->nama }}</div>
-                                    <div class="skms-topic-sub">{{ $cat->faqs_count }} informasi resmi</div>
-                                </div>
-                                <svg class="skms-topic-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                                    <line x1="5" y1="12" x2="19" y2="12"></line>
-                                    <polyline points="12 5 19 12 12 19"></polyline>
-                                </svg>
-                            </a>
-                        @empty
-                            <div style="grid-column: 1 / -1; background: #FFFFFF; border: 1px solid var(--ubaya-border); border-radius: 16px; padding: 24px; text-align: center; color: var(--ubaya-muted); font-size: 13.5px;">
-                                Belum ada kategori topik tersedia.
-                            </div>
-                        @endforelse
-                    </div>
+                <div class="skms-quick-hints">
+                    <span>Sering dicari:</span>
+                    <a href="{{ route('skms.beranda', ['search' => 'Cuti akademik']) }}" class="skms-quick-chip">Cuti Akademik</a>
+                    <a href="{{ route('skms.beranda', ['search' => 'KRS']) }}" class="skms-quick-chip">KRS</a>
+                    <a href="{{ route('skms.beranda', ['search' => 'SPP']) }}" class="skms-quick-chip">Pembayaran SPP</a>
+                    <a href="{{ route('skms.beranda', ['search' => 'Wisuda']) }}" class="skms-quick-chip">Wisuda</a>
                 </div>
-
-                <!-- Right Column: Sering ditanyakan mahasiswa -->
-                <div>
-                    <div class="skms-bento-head">
-                        <h2 class="skms-bento-title">Sering ditanyakan mahasiswa</h2>
-                        <a href="{{ route('skms.beranda', ['all' => 1]) }}" class="skms-btn-see-all">
-                            <span>Lihat semua</span>
-                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-                                <line x1="5" y1="12" x2="19" y2="12"></line>
-                                <polyline points="12 5 19 12 12 19"></polyline>
-                            </svg>
-                        </a>
-                    </div>
-
-                    @php
-                        $featuredFaq = $topFaqs->first();
-                        $secondaryFaqs = $topFaqs->slice(1, 2);
-                    @endphp
-
-                    @if($featuredFaq)
-                        <a href="{{ route('skms.faq.show', $featuredFaq->id) }}" class="skms-featured-faq">
-                            <div style="min-width: 0;">
-                                <div class="skms-featured-badges">
-                                    <span class="skms-pill-gold">★ Paling Populer &bull; {{ number_format($featuredFaq->views) }} Dilihat</span>
-                                    <span class="skms-pill-rose">{{ $featuredFaq->categories->first()?->nama ?? 'Umum' }}</span>
-                                </div>
-                                <h3 class="skms-featured-title">{{ $featuredFaq->pertanyaan }}</h3>
-                            </div>
-                            <span class="skms-circle-arrow">
-                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-                                    <line x1="5" y1="12" x2="19" y2="12"></line>
-                                    <polyline points="12 5 19 12 12 19"></polyline>
-                                </svg>
-                            </span>
-                        </a>
-
-                        @if($secondaryFaqs->isNotEmpty())
-                            <div class="skms-sub-faqs-grid">
-                                @foreach($secondaryFaqs as $sIdx => $sFaq)
-                                    <a href="{{ route('skms.faq.show', $sFaq->id) }}" class="skms-sub-faq-card">
-                                        <div>
-                                            <span class="{{ $sIdx === 1 ? 'skms-pill-gold' : 'skms-pill-rose' }}">
-                                                {{ $sFaq->categories->first()?->nama ?? 'Umum' }}
-                                            </span>
-                                            <div class="skms-sub-faq-title">{{ $sFaq->pertanyaan }}</div>
-                                        </div>
-                                        <div class="skms-sub-faq-foot">
-                                            <span>{{ number_format($sFaq->views) }} Dilihat</span>
-                                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                                                <line x1="5" y1="12" x2="19" y2="12"></line>
-                                                <polyline points="12 5 19 12 12 19"></polyline>
-                                            </svg>
-                                        </div>
-                                    </a>
-                                @endforeach
-                            </div>
+            @else
+                <div class="skms-floating-search-wrap">
+                    <form action="{{ route('skms.beranda') }}" method="GET" class="skms-search-bar">
+                        @foreach($selectedCategories as $catId)
+                            <input type="hidden" name="categories[]" value="{{ $catId }}" class="hidden-search-cat">
+                        @endforeach
+                        @if(empty($selectedCategories) && request()->boolean('all'))
+                            <input type="hidden" name="all" value="1">
                         @endif
-                    @else
-                        <div style="background: #FFFFFF; border: 1px solid var(--ubaya-border); border-radius: 16px; padding: 32px; text-align: center; color: var(--ubaya-muted); font-size: 13.5px;">
-                            Belum ada informasi FAQ yang diterbitkan.
-                        </div>
-                    @endif
+                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                        </svg>
+                        <input type="text" name="search" value="{{ $keyword }}" placeholder="Cari topik, kata kunci, atau layanan kampus..." autocomplete="off">
+                        <button type="submit" class="skms-search-submit">Cari FAQ</button>
+                    </form>
                 </div>
-            </section>
-        </main>
+            @endif
+        </section>
+    </div>
 
-    @else
+    @if($searched)
         <!-- ===================================================================
              MODE 2: PENCARIAN INFORMASI & FAQ
         ==================================================================== -->
-        <section class="skms-search-hero">
-            <div class="skms-search-hero-inner">
-                <h1 class="skms-search-hero-title">Pencarian Informasi &amp; FAQ</h1>
-                <p class="skms-search-hero-sub">Cari pertanyaan atau persempit pencarian menggunakan filter kategori.</p>
-
-                <form action="{{ route('skms.beranda') }}" method="GET" class="skms-search-bar" style="box-shadow: 0 8px 24px -10px rgba(74, 7, 13, 0.12);">
-                    @foreach($selectedCategories as $catId)
-                        <input type="hidden" name="categories[]" value="{{ $catId }}" class="hidden-search-cat">
-                    @endforeach
-                    @if(empty($selectedCategories) && request()->boolean('all'))
-                        <input type="hidden" name="all" value="1">
-                    @endif
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                        <circle cx="11" cy="11" r="8"></circle>
-                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-                    </svg>
-                    <input type="text" name="search" value="{{ $keyword }}" placeholder="Cari topik, kata kunci, atau layanan kampus..." autocomplete="off">
-                    <button type="submit" class="skms-search-submit" style="padding: 12px 26px;">Cari FAQ</button>
-                </form>
-            </div>
-        </section>
-
         <main class="skms-main-container">
             <div class="skms-breadcrumb">
                 <a href="{{ route('skms.beranda') }}">Beranda</a>
@@ -1588,7 +1726,7 @@
                                 Kami tidak menemukan pertanyaan yang sesuai dengan filter atau kata kunci Anda. Anda dapat mengajukan pertanyaan ini langsung kepada staf kami.
                             </p>
                             <div style="display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap;">
-                                <a href="{{ route('skms.tanya', array_filter(['q' => $keyword])) }}" style="display: inline-flex; align-items: center; gap: 7px; padding: 11px 18px; background: var(--ubaya-maroon); color: #FFFFFF; border-radius: 10px; font-size: 13px; font-weight: 700; text-decoration: none;">
+                                <a href="{{ route('skms.tanya', array_filter(['q' => $keyword, 'from_empty' => 1])) }}" style="display: inline-flex; align-items: center; gap: 7px; padding: 11px 18px; background: var(--ubaya-maroon); color: #FFFFFF; border-radius: 10px; font-size: 13px; font-weight: 700; text-decoration: none;">
                                     <span>Ajukan pertanyaan baru ke staf</span>
                                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                                         <line x1="5" y1="12" x2="19" y2="12"></line>
@@ -1601,6 +1739,26 @@
                             </div>
                         </div>
                     @endforelse
+
+                    @if($keyword !== '' && $results->isNotEmpty())
+                        <div style="background: #FFFFFF; border: 1px dashed var(--ubaya-rose-border); border-radius: 16px; padding: 18px 22px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;">
+                            <div>
+                                <div style="font-size: 14px; font-weight: 700; color: var(--ubaya-heading); margin-bottom: 2px;">
+                                    Belum menemukan jawaban yang sesuai?
+                                </div>
+                                <div style="font-size: 12.5px; color: var(--ubaya-muted);">
+                                    Ajukan pertanyaan &ldquo;<strong>{{ $keyword }}</strong>&rdquo; langsung ke staf SKMS UBAYA.
+                                </div>
+                            </div>
+                            <a href="{{ route('skms.tanya', ['q' => $keyword, 'from_empty' => 1]) }}" style="display: inline-flex; align-items: center; gap: 7px; padding: 10px 18px; background: var(--ubaya-maroon); color: #FFFFFF; border-radius: 10px; font-size: 13px; font-weight: 700; text-decoration: none; white-space: nowrap;">
+                                <span>Ajukan pertanyaan ke staf</span>
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                                    <polyline points="12 5 19 12 12 19"></polyline>
+                                </svg>
+                            </a>
+                        </div>
+                    @endif
                 </div>
 
                 <!-- ── KOLOM KANAN: TOP FAQ TERPOPULER ─────────────────────── -->

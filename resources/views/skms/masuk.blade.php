@@ -199,7 +199,7 @@
 
             <!-- Submit Button -->
             <button type="submit" class="btn-primary" style="padding: 13px;">
-                <span>Masuk ke Halaman Beranda</span>
+                <span>{{ session('skms_intended_url') ? 'Masuk & Lanjutkan Pengajuan' : 'Masuk ke Halaman Beranda' }}</span>
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                     <line x1="5" y1="12" x2="19" y2="12"></line>
                     <polyline points="12 5 19 12 12 19"></polyline>

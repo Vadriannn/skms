@@ -18,7 +18,7 @@ class SkmsController extends Controller
      */
     public function idle()
     {
-        session()->forget(['student_name', 'student_nrp', 'helpful_faqs', 'skms_last_activity']);
+        session()->forget(['student_name', 'student_nrp', 'helpful_faqs', 'skms_last_activity', 'skms_intended_url']);
         session()->regenerate();
 
         return view('skms.idle');
@@ -30,7 +30,12 @@ class SkmsController extends Controller
     public function showLoginForm(Request $request)
     {
         if (session()->has('student_nrp')) {
-            return redirect()->route('skms.beranda');
+            $intendedUrl = session()->pull('skms_intended_url');
+            return $intendedUrl ? redirect($intendedUrl) : redirect()->route('skms.beranda');
+        }
+
+        if ($request->query('redirect') === 'tanya') {
+            session(['skms_intended_url' => route('skms.tanya', ['from_empty' => 1])]);
         }
 
         return view('skms.masuk');
@@ -53,6 +58,12 @@ class SkmsController extends Controller
             'student_nrp' => $nrp,
         ]);
 
+        $intendedUrl = session()->pull('skms_intended_url');
+        if ($intendedUrl) {
+            return redirect($intendedUrl)
+                ->with('success', 'Berhasil masuk dengan NRP ' . $nrp . '. Silakan lanjutkan pengajuan pertanyaan Anda.');
+        }
+
         return redirect()->route('skms.beranda')->with('success', 'Selamat datang di SKMS UBAYA (NRP: ' . $nrp . ')!');
     }
 
@@ -61,7 +72,7 @@ class SkmsController extends Controller
      */
     public function logoutStudent()
     {
-        session()->forget(['student_name', 'student_nrp', 'helpful_faqs', 'skms_last_activity']);
+        session()->forget(['student_name', 'student_nrp', 'helpful_faqs', 'skms_last_activity', 'skms_intended_url']);
         session()->regenerate();
         return redirect()->route('skms.beranda')->with('info', 'Anda telah keluar dari sesi identitas mahasiswa.');
     }
@@ -107,12 +118,18 @@ class SkmsController extends Controller
             $searched = true;
 
             if ($keyword !== '') {
-                // Pencarian menggunakan TF-IDF
-                $similarity = $tfIdf->checkSimilarity($keyword, 0.01);
+                // Pencarian menggunakan TF-IDF khusus FAQ terpublikasi dengan ambang batas relevansi minimal (25%)
+                // agar hasil yang hanya cocok 1 kata umum (mis. "kuliah" ~12%) tidak dianggap relevan
+                $minRelevance = 0.25;
+                $similarity = $tfIdf->checkSimilarity($keyword, $minRelevance, null, 'published');
 
-                if (!empty($similarity['candidates'])) {
-                    $faqIds = collect($similarity['candidates'])->pluck('faq.id')->toArray();
-                    $scores = collect($similarity['candidates'])->pluck('score', 'faq.id')->toArray();
+                $relevantCandidates = collect($similarity['candidates'] ?? [])
+                    ->filter(fn ($c) => ($c['score'] ?? 0) >= $minRelevance)
+                    ->values();
+
+                if ($relevantCandidates->isNotEmpty()) {
+                    $faqIds = $relevantCandidates->pluck('faq.id')->toArray();
+                    $scores = $relevantCandidates->pluck('score', 'faq.id')->toArray();
 
                     $query = Faq::with('categories')
                         ->where('status', 'published')
@@ -133,7 +150,7 @@ class SkmsController extends Controller
                         return $faq;
                     });
                 } else {
-                    // Fallback pencarian teks jika TF-IDF tidak menghasilkan kandidat
+                    // Fallback pencarian frasa persis jika TF-IDF tidak mencapai ambang batas
                     $query = Faq::with('categories')
                         ->where('status', 'published')
                         ->where(function ($q) use ($keyword) {
@@ -465,41 +482,25 @@ class SkmsController extends Controller
         }
 
         $keyword = trim((string) $request->query('q', ''));
+        $fromEmpty = $request->boolean('from_empty');
 
-        // 1. Validasi: Mahasiswa harus sudah melakukan pencarian terlebih dahulu
-        if ($keyword === '') {
+        // 1. Validasi: Mahasiswa harus datang dari pencarian yang tidak menemukan FAQ
+        if ($keyword === '' && !$fromEmpty) {
             return redirect()
                 ->route('skms.beranda')
                 ->with('warning', 'Formulir pengajuan pertanyaan hanya dapat diakses setelah Anda melakukan pencarian di repositori FAQ dan tidak menemukan jawaban yang relevan.');
         }
 
-        // 2. Validasi: Periksa apakah memang benar-benar tidak ada FAQ yang relevan
-        $similarity = $tfIdf->checkSimilarity($keyword, 0.05);
-        $hasCandidates = !empty($similarity['candidates']);
-
-        if (!$hasCandidates) {
-            $hasCandidates = Faq::where('status', 'published')
-                ->where(function ($q) use ($keyword) {
-                    $q->where('pertanyaan', 'LIKE', '%' . $keyword . '%')
-                      ->orWhere('jawaban', 'LIKE', '%' . $keyword . '%');
-                })->exists();
-        }
-
-        // Jika ternyata MASIH ADA FAQ yang relevan, arahkan ke hasil pencarian FAQ tersebut
-        if ($hasCandidates) {
-            return redirect()
-                ->route('skms.beranda', ['search' => $keyword])
-                ->with('info', "Kami menemukan beberapa informasi FAQ yang relevan dengan kata kunci \"{$keyword}\". Silakan pelajari jawaban yang tersedia terlebih dahulu sebelum mengajukan pertanyaan baru.");
-        }
-
-        // 3. Validasi: Mahasiswa WAJIB masuk dengan 9 digit NRP terlebih dahulu
+        // 2. Validasi: Mahasiswa WAJIB masuk dengan 9 digit NRP terlebih dahulu (simpan URL tujuan agar otomatis kembali ke form pengajuan setelah login)
         if (!$studentNrp) {
+            session(['skms_intended_url' => $request->fullUrl()]);
+
             return redirect()
                 ->route('skms.login')
-                ->with('info', 'Silakan masukkan 9 digit NRP Anda terlebih dahulu untuk masuk ke portal SKMS sebelum mengajukan pertanyaan.');
+                ->with('info', 'Silakan masukkan 9 digit NRP Anda terlebih dahulu untuk melanjutkan pengajuan pertanyaan.');
         }
 
-        // 4. Jika pencarian NIHIL dan mahasiswa SUDAH masuk NRP: AKSES DIBERIKAN!
+        // 3. Langsung tampilkan formulir pengajuan pertanyaan tanpa re-check ulang yang melempar balik ke pencarian
         $prefillQuestion = $keyword;
         $studentEmail = "s{$studentNrp}@student.ubaya.ac.id";
 
