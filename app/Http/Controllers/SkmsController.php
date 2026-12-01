@@ -150,7 +150,8 @@ class SkmsController extends Controller
                         return $faq;
                     });
                 } else {
-                    // Fallback pencarian frasa persis jika TF-IDF tidak mencapai ambang batas
+                    // Fallback pencarian kata/frasa utuh (whole-word boundary) jika TF-IDF tidak mencapai ambang batas
+                    // Mencegah pencocokan potongan kata di tengah kata lain (mis. "rektorat" tidak boleh cocok ke "Direktorat")
                     $query = Faq::with('categories')
                         ->where('status', 'published')
                         ->where(function ($q) use ($keyword) {
@@ -164,7 +165,11 @@ class SkmsController extends Controller
                         });
                     }
 
-                    $results = $query->orderByDesc('views')->get();
+                    $wordPattern = '/(?<![\p{L}\p{N}])' . preg_quote($keyword, '/') . '(?![\p{L}\p{N}])/iu';
+                    $results = $query->orderByDesc('views')->get()->filter(function ($faq) use ($wordPattern) {
+                        $haystack = strip_tags($faq->pertanyaan . ' ' . $faq->jawaban);
+                        return preg_match($wordPattern, $haystack) === 1;
+                    })->values();
                 }
 
                 // Catat riwayat pencarian mahasiswa (Hanya jika kata kunci tidak kosong)
