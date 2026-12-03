@@ -61,6 +61,15 @@
                             <span>Kategori</span>
                         </a>
                     </li>
+                    <li>
+                        <a href="{{ route('faculties.index') }}" class="sidebar-link {{ request()->routeIs('faculties.*') ? 'active' : '' }}">
+                            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>
+                                <path d="M6 12v5c3 3 9 3 12 0v-5"></path>
+                            </svg>
+                            <span>Fakultas &amp; NRP</span>
+                        </a>
+                    </li>
                     @endif
                     @if(Auth::check() && Auth::user()->role === 'validator')
                     {{-- Menu khusus Validator --}}
@@ -247,6 +256,7 @@
                             elseif (request()->routeIs('validator.semua_faq')) $crumbTitle = 'Riwayat validasi';
                             elseif (request()->routeIs('users.*')) $crumbTitle = 'Kelola pengguna';
                             elseif (request()->routeIs('categories.*')) $crumbTitle = 'Kategori';
+                            elseif (request()->routeIs('faculties.*')) $crumbTitle = 'Fakultas & NRP';
                             elseif (request()->routeIs('settings.*')) $crumbTitle = 'Pengaturan akun';
                         @endphp
                         {{ $crumbTitle }}

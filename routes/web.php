@@ -3,6 +3,7 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\FacultyController;
 use App\Http\Controllers\FaqController;
 use App\Http\Controllers\KnowledgeGapController;
 use App\Http\Controllers\QuestionSubmissionController;
@@ -71,6 +72,22 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/settings/profile', [SettingsController::class, 'profile'])->name('settings.profile');
     Route::put('/settings/profile', [SettingsController::class, 'updateProfile'])->name('settings.update');
+
+    // ─── MANAJEMEN FAKULTAS, PRODI & MAHASISWA TERDAFTAR (Khusus Super Admin) ──
+    Route::middleware('super_admin.only')->group(function () {
+        Route::get('/faculties', [FacultyController::class, 'index'])->name('faculties.index');
+        Route::post('/faculties', [FacultyController::class, 'store'])->name('faculties.store');
+        Route::put('/faculties/{faculty}', [FacultyController::class, 'update'])->name('faculties.update');
+        Route::delete('/faculties/{faculty}', [FacultyController::class, 'destroy'])->name('faculties.destroy');
+
+        Route::post('/study-programs', [FacultyController::class, 'storeStudyProgram'])->name('study_programs.store');
+        Route::put('/study-programs/{studyProgram}', [FacultyController::class, 'updateStudyProgram'])->name('study_programs.update');
+        Route::delete('/study-programs/{studyProgram}', [FacultyController::class, 'destroyStudyProgram'])->name('study_programs.destroy');
+
+        Route::post('/students', [FacultyController::class, 'storeStudent'])->name('students.store');
+        Route::patch('/students/{student}/toggle', [FacultyController::class, 'toggleStudent'])->name('students.toggle');
+        Route::delete('/students/{student}', [FacultyController::class, 'destroyStudent'])->name('students.destroy');
+    });
 
     // ─── KNOWLEDGE GAP ANALYTICS (Super Admin & Data Entry) ──────────────────────
     Route::middleware('knowledge_gap.access')->group(function () {

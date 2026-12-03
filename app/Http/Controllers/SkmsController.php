@@ -7,6 +7,7 @@ use App\Models\Category;
 use App\Models\Search;
 use App\Models\FaqHelpfulVote;
 use App\Models\QuestionSubmission;
+use App\Services\NrpValidationService;
 use App\Services\TfIdfService;
 use Illuminate\Http\Request;
 
@@ -18,7 +19,18 @@ class SkmsController extends Controller
      */
     public function idle()
     {
-        session()->forget(['student_name', 'student_nrp', 'helpful_faqs', 'skms_last_activity', 'skms_intended_url']);
+        session()->forget([
+            'student_name',
+            'student_nrp',
+            'student_faculty',
+            'student_faculty_code',
+            'student_study_program',
+            'student_study_program_code',
+            'student_angkatan',
+            'helpful_faqs',
+            'skms_last_activity',
+            'skms_intended_url',
+        ]);
         session()->regenerate();
 
         return view('skms.idle');
@@ -44,27 +56,40 @@ class SkmsController extends Controller
     /**
      * Proses validasi NRP Mahasiswa (wajib 9 digit angka).
      */
-    public function processLogin(Request $request)
+    public function processLogin(Request $request, NrpValidationService $nrpValidator)
     {
         $nrp = trim((string) $request->input('nrp', ''));
 
-        // Validasi format NRP UBAYA (wajib tepat 9 digit angka)
-        if (!preg_match('/^[0-9]{9}$/', $nrp)) {
-            return back()->withInput()->with('error', 'NRP tidak valid. NRP mahasiswa UBAYA harus terdiri dari 9 digit angka (contoh: 160421001).');
+        $result = $nrpValidator->validateAndParse($nrp);
+        if (!$result['valid']) {
+            return back()->withInput()->with('error', $result['message']);
         }
 
-        // Simpan data mahasiswa dalam session
+        $faculty = $result['faculty'];
+        $program = $result['study_program'];
+        $student = $result['student'];
+        $angkatan = $result['angkatan'];
+
+        // Simpan data mahasiswa, fakultas, program studi, dan angkatan dalam session
         session([
-            'student_nrp' => $nrp,
+            'student_nrp'                => $nrp,
+            'student_name'               => $student->nama,
+            'student_faculty'            => $faculty->nama,
+            'student_faculty_code'       => $faculty->kode,
+            'student_study_program'      => $program->nama,
+            'student_study_program_code' => $program->kode,
+            'student_angkatan'           => $angkatan,
         ]);
+
+        $identitySummary = "{$faculty->nama} - {$program->nama} (Angkatan {$angkatan})";
 
         $intendedUrl = session()->pull('skms_intended_url');
         if ($intendedUrl) {
             return redirect($intendedUrl)
-                ->with('success', 'Berhasil masuk dengan NRP ' . $nrp . '. Silakan lanjutkan pengajuan pertanyaan Anda.');
+                ->with('success', "Berhasil masuk dengan NRP {$nrp} ({$identitySummary}). Silakan lanjutkan pengajuan pertanyaan Anda.");
         }
 
-        return redirect()->route('skms.beranda')->with('success', 'Selamat datang di SKMS UBAYA (NRP: ' . $nrp . ')!');
+        return redirect()->route('skms.beranda')->with('success', "Selamat datang di SKMS UBAYA! NRP {$nrp} terverifikasi ({$identitySummary}).");
     }
 
     /**
@@ -72,7 +97,18 @@ class SkmsController extends Controller
      */
     public function logoutStudent()
     {
-        session()->forget(['student_name', 'student_nrp', 'helpful_faqs', 'skms_last_activity', 'skms_intended_url']);
+        session()->forget([
+            'student_name',
+            'student_nrp',
+            'student_faculty',
+            'student_faculty_code',
+            'student_study_program',
+            'student_study_program_code',
+            'student_angkatan',
+            'helpful_faqs',
+            'skms_last_activity',
+            'skms_intended_url',
+        ]);
         session()->regenerate();
         return redirect()->route('skms.beranda')->with('info', 'Anda telah keluar dari sesi identitas mahasiswa.');
     }
@@ -531,7 +567,7 @@ class SkmsController extends Controller
      * - Jika mahasiswa sudah login NRP, NRP diambil otomatis dari sesi.
      * - Email tujuan jawaban resmi otomatis dibentuk: {nrp}@student.ubaya.ac.id.
      */
-    public function submitQuestion(Request $request)
+    public function submitQuestion(Request $request, NrpValidationService $nrpValidator)
     {
         $studentNrp = session('student_nrp', null);
 
@@ -548,14 +584,26 @@ class SkmsController extends Controller
             'pertanyaan.min'      => 'Pertanyaan minimal terdiri dari 5 karakter.',
             'pertanyaan.max'      => 'Pertanyaan maksimal 500 karakter.',
             'nrp.required'        => 'NRP mahasiswa wajib diisi untuk dapat mengajukan pertanyaan.',
-            'nrp.regex'           => 'Format NRP tidak valid. NRP mahasiswa UBAYA harus terdiri dari tepat 9 digit angka (contoh: 161124011).',
+            'nrp.regex'           => 'Format NRP tidak valid. NRP mahasiswa UBAYA harus terdiri dari tepat 9 digit angka (contoh: 161124013).',
         ])->validate();
 
         $nrp = trim($validated['nrp']);
+        $nrpCheck = $nrpValidator->validateAndParse($nrp);
+        if (!$nrpCheck['valid']) {
+            return back()->withInput()->withErrors(['nrp' => $nrpCheck['message']]);
+        }
 
-        // Simpan sesi NRP jika belum login
+        // Simpan sesi NRP & identitas akademik jika belum login atau NRP berbeda
         if (!session()->has('student_nrp') || session('student_nrp') !== $nrp) {
-            session(['student_nrp' => $nrp]);
+            session([
+                'student_nrp'                => $nrp,
+                'student_name'               => $nrpCheck['student']->nama,
+                'student_faculty'            => $nrpCheck['faculty']->nama,
+                'student_faculty_code'       => $nrpCheck['faculty']->kode,
+                'student_study_program'      => $nrpCheck['study_program']->nama,
+                'student_study_program_code' => $nrpCheck['study_program']->kode,
+                'student_angkatan'           => $nrpCheck['angkatan'],
+            ]);
         }
 
         $submission = QuestionSubmission::create([

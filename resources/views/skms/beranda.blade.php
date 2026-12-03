@@ -1415,8 +1415,13 @@
 
                 <div class="skms-nav-right">
                     @if($studentNrp)
-                        <div class="skms-nrp-pill">
-                            <span>NRP: {{ $studentNrp }}</span>
+                        <div class="skms-nrp-pill" title="{{ session('student_faculty') ? session('student_faculty') . ' - ' . session('student_study_program') . ' (Angkatan ' . session('student_angkatan') . ')' : '' }}">
+                            <span>
+                                NRP: {{ $studentNrp }}
+                                @if(session('student_study_program') && session('student_angkatan'))
+                                    <span style="opacity: 0.88; font-weight: 500;">&bull; {{ session('student_study_program') }} '{{ substr((string) session('student_angkatan'), -2) }}</span>
+                                @endif
+                            </span>
                             <form action="{{ route('skms.logout') }}" method="POST" style="margin: 0; display: inline;">
                                 @csrf
                                 <button type="submit" class="skms-nrp-logout">Keluar</button>

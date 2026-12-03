@@ -167,7 +167,7 @@
                 <line x1="12" y1="8" x2="12" y2="12"></line>
                 <line x1="12" y1="16" x2="12.01" y2="16"></line>
             </svg>
-            <span id="clientErrorText">NRP tidak valid. NRP mahasiswa UBAYA harus terdiri dari 9 digit angka (contoh: 160421001).</span>
+            <span id="clientErrorText">NRP tidak valid. NRP mahasiswa UBAYA harus terdiri dari 9 digit angka (contoh: 161124013).</span>
         </div>
 
         <!-- Form Masuk Mahasiswa (Hanya NRP) -->
@@ -188,7 +188,7 @@
                            id="nrpInput" 
                            name="nrp" 
                            value="{{ old('nrp') }}" 
-                           placeholder="Masukkan 9 Digit NRP (contoh: 160421001)" 
+                           placeholder="Masukkan 9 Digit NRP (contoh: 161124013)" 
                            maxlength="9" 
                            inputmode="numeric" 
                            required
@@ -237,7 +237,7 @@
             // Validasi 9 digit angka
             if (!/^[0-9]{9}$/.test(nrpVal)) {
                 e.preventDefault();
-                clientErrorText.textContent = 'NRP tidak valid. NRP mahasiswa UBAYA harus terdiri dari 9 digit angka (contoh: 160421001).';
+                clientErrorText.textContent = 'NRP tidak valid. NRP mahasiswa UBAYA harus terdiri dari 9 digit angka (contoh: 161124013).';
                 clientErrorBox.style.display = 'flex';
                 nrpInput.focus();
                 return false;
