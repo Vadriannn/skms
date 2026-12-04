@@ -140,7 +140,7 @@ class ValidatorController extends Controller
 
         ActivityLog::log(
             Auth::user()->name . " menyetujui FAQ: \"{$faq->pertanyaan}\"",
-            'faq'
+            'validasi'
         );
 
         // SKENARIO 1: Pemicu pengiriman email otomatis ke email kampus mahasiswa jika FAQ berasal dari pengajuan yang memiliki NRP
@@ -200,7 +200,7 @@ class ValidatorController extends Controller
         $ke = $revisionCount + 1;
         ActivityLog::log(
             Auth::user()->name . " mengajukan revisi ke-{$ke} untuk FAQ: \"{$faq->pertanyaan}\" (Catatan: {$request->catatan})",
-            'faq'
+            'validasi'
         );
 
         return redirect()->route('validator.antrian')
@@ -234,7 +234,7 @@ class ValidatorController extends Controller
 
         ActivityLog::log(
             Auth::user()->name . " menolak FAQ: \"{$faq->pertanyaan}\" (Alasan: {$request->catatan})",
-            'faq'
+            'validasi'
         );
 
         return redirect()->route('validator.antrian')

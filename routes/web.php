@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\ActivityLogController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\DashboardController;
@@ -87,6 +88,9 @@ Route::middleware('auth')->group(function () {
         Route::post('/students', [FacultyController::class, 'storeStudent'])->name('students.store');
         Route::patch('/students/{student}/toggle', [FacultyController::class, 'toggleStudent'])->name('students.toggle');
         Route::delete('/students/{student}', [FacultyController::class, 'destroyStudent'])->name('students.destroy');
+
+        Route::get('/activity-logs', [ActivityLogController::class, 'index'])->name('activity_logs.index');
+        Route::get('/activity-logs/export', [ActivityLogController::class, 'export'])->name('activity_logs.export');
     });
 
     // ─── KNOWLEDGE GAP ANALYTICS (Super Admin & Data Entry) ──────────────────────

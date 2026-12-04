@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ActivityLog;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -43,10 +45,32 @@ class AuthController extends Controller
 
         if (Auth::attempt($credentials)) {
             $request->session()->regenerate();
+            $user = Auth::user();
+            $roleLabel = match ($user->role) {
+                'super_admin' => 'Super Admin',
+                'validator'   => 'Validator',
+                'data_entry'  => 'Data Entry',
+                default       => ucfirst((string) $user->role),
+            };
+
+            ActivityLog::log(
+                "{$user->name} ({$roleLabel}) login ke sistem [IP: {$request->ip()}]",
+                'auth',
+                $user->id
+            );
 
             return redirect()->intended(route('dashboard'))
-                ->with('success', 'Selamat datang, ' . Auth::user()->name . '!');
+                ->with('success', 'Selamat datang, ' . $user->name . '!');
         }
+
+        $existingUser = User::where($fieldType, $loginInput)->first();
+        $reason = ($existingUser && !$existingUser->is_active) ? 'akun nonaktif' : 'kredensial salah';
+
+        ActivityLog::log(
+            "Percobaan login gagal untuk \"{$loginInput}\" ({$reason}) [IP: {$request->ip()}]",
+            'auth',
+            $existingUser?->id
+        );
 
         return back()->withErrors([
             'login' => 'Username/email atau password salah, atau akun Anda dinonaktifkan.',
@@ -58,6 +82,15 @@ class AuthController extends Controller
      */
     public function logout(Request $request)
     {
+        $user = Auth::user();
+        if ($user) {
+            ActivityLog::log(
+                "{$user->name} logout dari sistem [IP: {$request->ip()}]",
+                'auth',
+                $user->id
+            );
+        }
+
         Auth::logout();
 
         $request->session()->invalidate();

@@ -2,8 +2,10 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Str;
 
 class ActivityLog extends Model
 {
@@ -27,8 +29,62 @@ class ActivityLog extends Model
     {
         return self::create([
             'user_id'   => $userId ?? auth()->id(),
-            'aktivitas' => $aktivitas,
-            'tipe'      => $tipe,
+            'aktivitas' => Str::limit($aktivitas, 252, '...'),
+            'tipe'      => Str::limit($tipe, 50, ''),
         ]);
+    }
+
+    /**
+     * Scope filter kategori utama pemantauan: auth | validasi | crud.
+     */
+    public function scopeInCategory(Builder $query, string $category): Builder
+    {
+        if ($category === 'auth') {
+            return $query->where('tipe', 'auth');
+        }
+
+        if ($category === 'validasi') {
+            return $query->where(function (Builder $q) {
+                $q->where('tipe', 'validasi')
+                  ->orWhere(function (Builder $legacy) {
+                      $legacy->where('tipe', 'faq')
+                             ->where(function (Builder $text) {
+                                 $text->where('aktivitas', 'like', '%menyetujui FAQ%')
+                                      ->orWhere('aktivitas', 'like', '%mengajukan revisi%')
+                                      ->orWhere('aktivitas', 'like', '%menolak FAQ%');
+                             });
+                  });
+            });
+        }
+
+        if ($category === 'crud') {
+            return $query->where('tipe', '!=', 'auth')
+                         ->where('tipe', '!=', 'validasi')
+                         ->where(function (Builder $q) {
+                             $q->where('tipe', '!=', 'faq')
+                               ->orWhere(function (Builder $faq) {
+                                   $faq->where('aktivitas', 'not like', '%menyetujui FAQ%')
+                                       ->where('aktivitas', 'not like', '%mengajukan revisi%')
+                                       ->where('aktivitas', 'not like', '%menolak FAQ%');
+                               });
+                         });
+        }
+
+        return $query;
+    }
+
+    /**
+     * Normalisasi tipe aktivitas (mengakomodasi log validasi lama bertipe 'faq').
+     */
+    public function getNormalizedTypeAttribute(): string
+    {
+        if (
+            $this->tipe === 'faq' &&
+            Str::contains($this->aktivitas, ['menyetujui FAQ', 'mengajukan revisi', 'menolak FAQ'])
+        ) {
+            return 'validasi';
+        }
+
+        return $this->tipe ?: 'general';
     }
 }

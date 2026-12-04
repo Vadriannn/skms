@@ -13,21 +13,19 @@
     <div class="app-container">
         <!-- SIDEBAR -->
         <aside class="app-sidebar">
-            <div>
-                <!-- Brand Header (SKMK Dual-Tone Book Logo) -->
-                <div class="sidebar-header" style="padding: 22px 20px 18px 20px;">
-                    <svg width="34" height="34" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink: 0;">
-                        <path d="M4 7.5C4 6.11929 5.11929 5 6.5 5C10.5 5 14.5 6.5 17.5 9V14.5L21 17.5L17.5 20.5V29.5C14.5 27 10.5 25.5 6.5 25.5C5.11929 25.5 4 24.3807 4 23V7.5Z" fill="#8B0D18"/>
-                        <path d="M32 7.5C32 6.11929 30.8807 5 29.5 5C25.5 5 21.5 6.5 18.5 9V14L22 17.5L18.5 21V29.5C21.5 27 25.5 25.5 29.5 25.5C30.8807 25.5 32 24.3807 32 23V7.5Z" fill="#E5A032"/>
-                    </svg>
-                    <div style="display: flex; flex-direction: column; line-height: 1.15;">
-                        <span class="brand-title" style="font-size: 19px; font-weight: 800; color: #1F1415; letter-spacing: -0.4px;">SKMS</span>
-                        <span style="font-size: 11px; color: #6B5B5D; font-weight: 500; margin-top: 2px;">Knowledge, connected.</span>
-                    </div>
+            <!-- Brand Header (SKMK Dual-Tone Book Logo) -->
+            <div class="sidebar-header" style="padding: 22px 20px 14px 20px;">
+                <svg width="34" height="34" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink: 0;">
+                    <path d="M4 7.5C4 6.11929 5.11929 5 6.5 5C10.5 5 14.5 6.5 17.5 9V14.5L21 17.5L17.5 20.5V29.5C14.5 27 10.5 25.5 6.5 25.5C5.11929 25.5 4 24.3807 4 23V7.5Z" fill="#8B0D18"/>
+                    <path d="M32 7.5C32 6.11929 30.8807 5 29.5 5C25.5 5 21.5 6.5 18.5 9V14L22 17.5L18.5 21V29.5C21.5 27 25.5 25.5 29.5 25.5C30.8807 25.5 32 24.3807 32 23V7.5Z" fill="#E5A032"/>
+                </svg>
+                <div style="display: flex; flex-direction: column; line-height: 1.15;">
+                    <span class="brand-title" style="font-size: 19px; font-weight: 800; color: #1F1415; letter-spacing: -0.4px;">SKMS</span>
+                    <span style="font-size: 11px; color: #6B5B5D; font-weight: 500; margin-top: 2px;">Knowledge, connected.</span>
                 </div>
+            </div>
 
-                
-
+            <div class="sidebar-scroll-nav">
                 <ul class="sidebar-menu">
                     <li>
                         <a href="{{ Auth::check() && Auth::user()->role === 'validator' ? route('validator.dashboard') : route('dashboard') }}" class="sidebar-link {{ (request()->routeIs('dashboard*') || request()->routeIs('validator.dashboard')) ? 'active' : '' }}">
@@ -68,6 +66,15 @@
                                 <path d="M6 12v5c3 3 9 3 12 0v-5"></path>
                             </svg>
                             <span>Fakultas &amp; NRP</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ route('activity_logs.index') }}" class="sidebar-link {{ request()->routeIs('activity_logs.*') ? 'active' : '' }}">
+                            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                                <path d="M9 12l2 2 4-4"></path>
+                            </svg>
+                            <span>Log aktivitas</span>
                         </a>
                     </li>
                     @endif
@@ -204,12 +211,12 @@
 
             </div>
 
-            <!-- Footer: Tagline, Pengaturan akun & Keluar akun -->
-            <div>
-                <div style="padding: 0 20px 14px 20px; font-size: 11.5px; color: #948486; line-height: 1.45;">
+            <!-- Footer: Tagline, Pengaturan akun & Logout -->
+            <div class="sidebar-bottom-fixed">
+                <div style="padding: 8px 20px 10px 20px; font-size: 11.5px; color: #948486; line-height: 1.45; border-top: 1px solid var(--border-subtle);">
                     Pengetahuan yang lebih baik,<br>dimulai dari informasi tepercaya.
                 </div>
-                <div class="sidebar-footer" style="display: flex; flex-direction: column; gap: 4px;">
+                <div class="sidebar-footer" style="display: flex; flex-direction: column; gap: 4px; border-top: none; padding-top: 0;">
                     <a href="{{ route('settings.profile') }}" class="sidebar-link {{ request()->routeIs('settings.*') ? 'active' : '' }}" style="padding: 10px 12px;">
                         <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <circle cx="12" cy="12" r="3"></circle>
@@ -217,7 +224,7 @@
                         </svg>
                         <span>Pengaturan akun</span>
                     </a>
-                    <form action="{{ route('logout') }}" method="POST">
+                    <form action="{{ route('logout') }}" method="POST" style="margin: 0;">
                         @csrf
                         <button type="submit" class="sidebar-logout-btn">
                             <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -225,7 +232,7 @@
                                 <polyline points="16 17 21 12 16 7"></polyline>
                                 <line x1="21" y1="12" x2="9" y2="12"></line>
                             </svg>
-                            <span>Keluar akun</span>
+                            <span>Logout</span>
                         </button>
                     </form>
                 </div>
@@ -257,6 +264,7 @@
                             elseif (request()->routeIs('users.*')) $crumbTitle = 'Kelola pengguna';
                             elseif (request()->routeIs('categories.*')) $crumbTitle = 'Kategori';
                             elseif (request()->routeIs('faculties.*')) $crumbTitle = 'Fakultas & NRP';
+                            elseif (request()->routeIs('activity_logs.*')) $crumbTitle = 'Log aktivitas';
                             elseif (request()->routeIs('settings.*')) $crumbTitle = 'Pengaturan akun';
                         @endphp
                         {{ $crumbTitle }}

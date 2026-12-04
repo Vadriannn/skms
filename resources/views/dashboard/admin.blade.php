@@ -67,7 +67,7 @@
     <div class="section-card">
         <div class="section-card-header">
             <h2>Aktivitas terbaru</h2>
-            <a href="{{ route('faqs.history') }}">Lihat riwayat pengajuan &rarr;</a>
+            <a href="{{ route('activity_logs.index') }}">Lihat semua log aktivitas &rarr;</a>
         </div>
         <ul class="activity-list">
             @forelse($aktivitasTerbaru as $log)
