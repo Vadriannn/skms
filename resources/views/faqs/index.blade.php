@@ -17,7 +17,11 @@
             <h1 class="skmk-page-main-title">Pusat informasi kampus</h1>
             <p class="skmk-page-subtitle">Kelola jawaban tepercaya untuk setiap pertanyaan mahasiswa.</p>
         </div>
-        <div>
+        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+            @include('reports.partials.export_buttons', [
+                'pdfParams'   => request()->only(['category_id', 'search']),
+                'excelParams' => array_merge(request()->only(['category_id', 'search']), ['status' => 'published']),
+            ])
             @if(Auth::check() && Auth::user()->role === 'validator')
                 <a href="{{ route('validator.antrian') }}" class="btn-secondary" style="font-weight: 600; color: #1F1415;">
                     <span>Lihat antrean</span>

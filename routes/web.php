@@ -8,6 +8,7 @@ use App\Http\Controllers\FacultyController;
 use App\Http\Controllers\FaqController;
 use App\Http\Controllers\KnowledgeGapController;
 use App\Http\Controllers\QuestionSubmissionController;
+use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\SkmsController;
 use App\Http\Controllers\UserController;
@@ -56,6 +57,10 @@ Route::middleware('auth')->group(function () {
     Route::put('/faqs/{faq}', [FaqController::class, 'update'])->name('faqs.update');
     Route::patch('/faqs/{faq}/unpublish', [FaqController::class, 'unpublish'])->name('faqs.unpublish');
     Route::delete('/faqs/{faq}', [FaqController::class, 'destroy'])->name('faqs.destroy');
+
+    // ─── LAPORAN & UNDUHAN RESMI (Buku Panduan PDF & Rekapitulasi Excel) ─────────
+    Route::get('/reports/faq-guidebook-pdf', [ReportController::class, 'faqGuidebookPdf'])->name('reports.faq_pdf');
+    Route::get('/reports/recap-excel', [ReportController::class, 'recapExcel'])->name('reports.recap_excel');
 
     // ─── ANTREAN TIKET PENGAJUAN PERTANYAAN MAHASISWA (Data Entry & Super Admin) ─
     Route::get('/questions', [QuestionSubmissionController::class, 'index'])->name('questions.index');

@@ -11,7 +11,11 @@
             <p class="skmk-page-subtitle">Pantau seluruh status pengajuan, perbaiki revisi, dan kelola draf informasi.</p>
         </div>
         @if(Auth::check() && in_array(Auth::user()->role, ['data_entry', 'super_admin']))
-        <div>
+        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+            @include('reports.partials.export_buttons', [
+                'showPdf'     => false,
+                'excelParams' => request()->only(['status', 'category_id', 'search']),
+            ])
             <a href="{{ route('faqs.create') }}" class="btn-tambah-faq">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
                 <span>Tambah informasi baru</span>

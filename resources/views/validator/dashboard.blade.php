@@ -10,7 +10,8 @@
             <h1 class="skmk-page-main-title">Ruang kerja validator</h1>
             <p class="skmk-page-subtitle">Jaga kualitas dan akurasi informasi sebelum diterbitkan untuk mahasiswa.</p>
         </div>
-        <div>
+        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+            @include('reports.partials.export_buttons')
             <a href="{{ route('validator.antrian') }}" class="btn-tambah-faq">
                 <span>Buka antrean validasi</span>
                 <span>&rarr;</span>
