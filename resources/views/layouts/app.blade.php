@@ -126,6 +126,14 @@
                             @endif
                         </a>
                     </li>
+                    <li>
+                        <a href="{{ route('analytics.performance') }}" class="sidebar-link {{ request()->routeIs('analytics.performance*') ? 'active' : '' }}">
+                            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+                            </svg>
+                            <span>Performa sistem</span>
+                        </a>
+                    </li>
                     @else
                     <li>
                         <a href="{{ route('faqs.index') }}" class="sidebar-link {{ request()->routeIs('faqs.index') ? 'active' : '' }}">
@@ -186,7 +194,15 @@
                         </a>
                     </li>
                     <li>
-                        <a href="{{ route('analytics.knowledge_gap') }}" class="sidebar-link {{ request()->routeIs('analytics.*') ? 'active' : '' }}">
+                        <a href="{{ route('analytics.performance') }}" class="sidebar-link {{ request()->routeIs('analytics.performance*') ? 'active' : '' }}">
+                            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+                            </svg>
+                            <span>Performa sistem</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ route('analytics.knowledge_gap') }}" class="sidebar-link {{ request()->routeIs('analytics.knowledge_gap*') ? 'active' : '' }}">
                             <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <line x1="18" y1="20" x2="18" y2="10"></line>
                                 <line x1="12" y1="20" x2="12" y2="4"></line>
@@ -265,6 +281,8 @@
                             elseif (request()->routeIs('categories.*')) $crumbTitle = 'Kategori';
                             elseif (request()->routeIs('faculties.*')) $crumbTitle = 'Fakultas & NRP';
                             elseif (request()->routeIs('activity_logs.*')) $crumbTitle = 'Log aktivitas';
+                            elseif (request()->routeIs('analytics.performance*')) $crumbTitle = 'Analitik performa sistem';
+                            elseif (request()->routeIs('analytics.knowledge_gap*')) $crumbTitle = 'Knowledge Gap';
                             elseif (request()->routeIs('settings.*')) $crumbTitle = 'Pengaturan akun';
                         @endphp
                         {{ $crumbTitle }}

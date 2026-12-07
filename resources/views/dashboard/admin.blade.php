@@ -7,6 +7,10 @@
             <p class="skmk-page-subtitle">Pantau seluruh ekosistem pengetahuan, pengguna, dan aktivitas sistem.</p>
         </div>
         <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+            <a href="{{ route('analytics.performance') }}" class="btn-secondary" style="display: inline-flex; align-items: center; gap: 6px; padding: 9px 14px; font-size: 13px; font-weight: 600; color: #1F1415; text-decoration: none;">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+                <span>Performa sistem</span>
+            </a>
             @include('reports.partials.export_buttons')
             <a href="{{ route('faqs.create') }}" class="btn-tambah-faq">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>

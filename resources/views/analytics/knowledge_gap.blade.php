@@ -14,7 +14,11 @@
             <h1 class="skmk-page-main-title">Knowledge Gap Analytics</h1>
             <p class="skmk-page-subtitle">Deteksi dan analisis kata kunci pencarian mahasiswa yang belum terjawab atau belum memiliki FAQ relevan di sistem.</p>
         </div>
-        <div style="display: flex; gap: 10px; align-items: center;">
+        <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+            <a href="{{ route('analytics.performance') }}" class="btn-secondary" style="font-weight: 600; color: #1F1415; background: #FFFFFF; border: 1px solid var(--border-color); display: inline-flex; align-items: center; gap: 7px; padding: 10px 14px; border-radius: 8px; text-decoration: none;">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+                <span>Performa Sistem</span>
+            </a>
             <a href="{{ route('analytics.knowledge_gap.export', request()->query()) }}" class="btn-secondary" style="font-weight: 600; color: #1F1415; background: #FFFFFF; border: 1px solid var(--border-color); display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 8px; text-decoration: none;" title="Ekspor laporan ke format CSV">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>

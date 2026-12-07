@@ -7,6 +7,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\FacultyController;
 use App\Http\Controllers\FaqController;
 use App\Http\Controllers\KnowledgeGapController;
+use App\Http\Controllers\PerformanceAnalyticsController;
 use App\Http\Controllers\QuestionSubmissionController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SettingsController;
@@ -61,6 +62,9 @@ Route::middleware('auth')->group(function () {
     // ─── LAPORAN & UNDUHAN RESMI (Buku Panduan PDF & Rekapitulasi Excel) ─────────
     Route::get('/reports/faq-guidebook-pdf', [ReportController::class, 'faqGuidebookPdf'])->name('reports.faq_pdf');
     Route::get('/reports/recap-excel', [ReportController::class, 'recapExcel'])->name('reports.recap_excel');
+
+    // ─── DASBOR VISUAL METRIK PERFORMA SISTEM (Semua Staf & Super Admin) ────────
+    Route::get('/analytics/performance', [PerformanceAnalyticsController::class, 'index'])->name('analytics.performance');
 
     // ─── ANTREAN TIKET PENGAJUAN PERTANYAAN MAHASISWA (Data Entry & Super Admin) ─
     Route::get('/questions', [QuestionSubmissionController::class, 'index'])->name('questions.index');
