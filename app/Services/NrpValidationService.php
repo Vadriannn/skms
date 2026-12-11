@@ -3,14 +3,13 @@
 namespace App\Services;
 
 use App\Models\Faculty;
-use App\Models\Student;
 use App\Models\StudyProgram;
 
 class NrpValidationService
 {
     /**
-     * Validasi format NRP (9 digit), cocokkan kode fakultas & program studi di database,
-     * serta pastikan NRP benar-benar terdaftar sebagai mahasiswa aktif.
+     * Validasi format NRP (9 digit), serta cocokkan kode fakultas, program studi,
+     * dan kode angkatan tanpa memeriksa tabel mahasiswa.
      *
      * Struktur NRP (9 digit):
      * - 2 digit pertama (0..1): Kode Fakultas (contoh: 16 = Fakultas Teknik)
@@ -53,22 +52,17 @@ class NrpValidationService
             ];
         }
 
-        $student = Student::with(['faculty', 'studyProgram'])
-            ->where('nrp', $nrp)
-            ->where('is_active', true)
-            ->first();
-
-        if (!$student) {
+        $maxAngkatan = (int) date('Y') + 1;
+        if ($angkatan < 2000 || $angkatan > $maxAngkatan) {
             return [
                 'valid'   => false,
-                'message' => "NRP {$nrp} ({$faculty->nama} - {$studyProgram->nama}, Angkatan {$angkatan}) tidak terdaftar sebagai mahasiswa aktif.",
+                'message' => "Kode angkatan ({$kodeAngkatan}) pada NRP {$nrp} tidak valid.",
             ];
         }
 
         return [
             'valid'         => true,
             'nrp'           => $nrp,
-            'student'       => $student,
             'faculty'       => $faculty,
             'study_program' => $studyProgram,
             'angkatan'      => $angkatan,

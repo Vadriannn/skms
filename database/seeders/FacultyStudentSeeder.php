@@ -3,14 +3,13 @@
 namespace Database\Seeders;
 
 use App\Models\Faculty;
-use App\Models\Student;
 use App\Models\StudyProgram;
 use Illuminate\Database\Seeder;
 
 class FacultyStudentSeeder extends Seeder
 {
     /**
-     * Seed data awal Fakultas, Program Studi, dan Mahasiswa terdaftar UBAYA.
+     * Seed data awal Fakultas dan Program Studi UBAYA.
      */
     public function run(): void
     {
@@ -57,54 +56,16 @@ class FacultyStudentSeeder extends Seeder
             ],
         ];
 
-        $facultyMap = [];
-        $programMap = [];
-
         foreach ($facultiesData as $fData) {
             $faculty = Faculty::firstOrCreate(
                 ['kode' => $fData['kode']],
                 ['nama' => $fData['nama']]
             );
-            $facultyMap[$fData['kode']] = $faculty;
 
             foreach ($fData['programs'] as $pData) {
-                $program = StudyProgram::firstOrCreate(
+                StudyProgram::firstOrCreate(
                     ['faculty_id' => $faculty->id, 'kode' => $pData['kode']],
                     ['nama' => $pData['nama']]
-                );
-                $programMap[$fData['kode'] . $pData['kode']] = $program;
-            }
-        }
-
-        // Data mahasiswa terdaftar untuk keperluan pengujian & penggunaan awal
-        $studentsData = [
-            ['nrp' => '161124013', 'nama' => 'Andi Pratama'],
-            ['nrp' => '161124011', 'nama' => 'Siti Rahmawati'],
-            ['nrp' => '160421001', 'nama' => 'Budi Santoso'],
-            ['nrp' => '160422015', 'nama' => 'Dewi Lestari'],
-            ['nrp' => '130123008', 'nama' => 'Rizky Maulana'],
-            ['nrp' => '120124005', 'nama' => 'Nadia Putri'],
-        ];
-
-        foreach ($studentsData as $sData) {
-            $nrp = $sData['nrp'];
-            $fCode = substr($nrp, 0, 2);
-            $pCode = substr($nrp, 2, 2);
-            $angkatan = 2000 + (int) substr($nrp, 4, 2);
-
-            $faculty = $facultyMap[$fCode] ?? null;
-            $program = $programMap[$fCode . $pCode] ?? null;
-
-            if ($faculty && $program) {
-                Student::firstOrCreate(
-                    ['nrp' => $nrp],
-                    [
-                        'nama'             => $sData['nama'],
-                        'faculty_id'       => $faculty->id,
-                        'study_program_id' => $program->id,
-                        'angkatan'         => $angkatan,
-                        'is_active'        => true,
-                    ]
                 );
             }
         }

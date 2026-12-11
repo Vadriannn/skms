@@ -18,9 +18,4 @@ class Faculty extends Model
     {
         return $this->hasMany(StudyProgram::class, 'faculty_id')->orderBy('kode');
     }
-
-    public function students()
-    {
-        return $this->hasMany(Student::class, 'faculty_id');
-    }
 }

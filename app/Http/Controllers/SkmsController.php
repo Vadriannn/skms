@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\StudentLoginAlertMail;
 use App\Models\Faq;
 use App\Models\Category;
 use App\Models\Search;
@@ -10,6 +11,8 @@ use App\Models\QuestionSubmission;
 use App\Services\NrpValidationService;
 use App\Services\TfIdfService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 
 class SkmsController extends Controller
 {
@@ -67,19 +70,39 @@ class SkmsController extends Controller
 
         $faculty = $result['faculty'];
         $program = $result['study_program'];
-        $student = $result['student'];
         $angkatan = $result['angkatan'];
 
-        // Simpan data mahasiswa, fakultas, program studi, dan angkatan dalam session
+        // Simpan data NRP, fakultas, program studi, dan angkatan dalam session
         session([
             'student_nrp'                => $nrp,
-            'student_name'               => $student->nama,
             'student_faculty'            => $faculty->nama,
             'student_faculty_code'       => $faculty->kode,
             'student_study_program'      => $program->nama,
             'student_study_program_code' => $program->kode,
             'student_angkatan'           => $angkatan,
         ]);
+
+        // Kirim email peringatan login ke s{nrp}@student.ubaya.ac.id
+        $studentEmail = "s{$nrp}@student.ubaya.ac.id";
+        $loginTime    = now('Asia/Jakarta')->format('l, j F Y, g:i A') . ' WIB';
+        $device       = $request->userAgent() ?: 'Tidak diketahui';
+        $ipAddress    = $request->ip() ?: 'Tidak diketahui';
+
+        try {
+            Mail::to($studentEmail)->send(new StudentLoginAlertMail(
+                nrp: $nrp,
+                studentEmail: $studentEmail,
+                loginTime: $loginTime,
+                device: $device,
+                ipAddress: $ipAddress,
+                facultyName: $faculty->nama,
+                studyProgramName: $program->nama,
+                angkatan: $angkatan,
+            ));
+            Log::info("Email peringatan login SKMS dikirim ke {$studentEmail}");
+        } catch (\Throwable $e) {
+            Log::warning("Gagal mengirim email peringatan login ke {$studentEmail}: " . $e->getMessage());
+        }
 
         $identitySummary = "{$faculty->nama} - {$program->nama} (Angkatan {$angkatan})";
 
@@ -89,7 +112,7 @@ class SkmsController extends Controller
                 ->with('success', "Berhasil masuk dengan NRP {$nrp} ({$identitySummary}). Silakan lanjutkan pengajuan pertanyaan Anda.");
         }
 
-        return redirect()->route('skms.beranda')->with('success', "Selamat datang di SKMS UBAYA! NRP {$nrp} terverifikasi ({$identitySummary}).");
+        return redirect()->route('skms.beranda')->with('success', "Selamat datang di SKMS UBAYA! NRP {$nrp}.");
     }
 
     /**
@@ -597,7 +620,6 @@ class SkmsController extends Controller
         if (!session()->has('student_nrp') || session('student_nrp') !== $nrp) {
             session([
                 'student_nrp'                => $nrp,
-                'student_name'               => $nrpCheck['student']->nama,
                 'student_faculty'            => $nrpCheck['faculty']->nama,
                 'student_faculty_code'       => $nrpCheck['faculty']->kode,
                 'student_study_program'      => $nrpCheck['study_program']->nama,
