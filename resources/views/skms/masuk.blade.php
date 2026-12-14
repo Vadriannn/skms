@@ -123,7 +123,10 @@
 </head>
 <body class="login-wrapper">
 
-    <div class="login-card kiosk-card">
+    <div class="login-card kiosk-card" style="position: relative;">
+        <div style="position: absolute; top: 18px; right: 18px;">
+            @include('skms.partials.help_button', ['variant' => 'light'])
+        </div>
         <!-- Logo & Header -->
         <div class="login-logo">
             <div class="student-portal-badge">
@@ -244,6 +247,7 @@
             }
         });
     </script>
+    @include('skms.partials.help_modal', ['pageContext' => 'masuk'])
     @include('skms.partials.idle_redirect')
 </body>
 </html>
