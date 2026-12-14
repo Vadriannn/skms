@@ -360,6 +360,118 @@ body {
     color: var(--primary);
 }
 
+/* Collapsible Sidebar Groups */
+.sidebar-group-toggle {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    color: var(--text-muted);
+    background: transparent;
+    border: none;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-align: left;
+}
+
+.sidebar-group-toggle svg {
+    color: var(--text-muted);
+    transition: color 0.2s ease, transform 0.2s ease;
+    flex-shrink: 0;
+}
+
+.sidebar-group-toggle:hover {
+    background-color: var(--border-subtle);
+    color: var(--text-heading);
+}
+
+.sidebar-group-toggle:hover svg {
+    color: var(--text-heading);
+}
+
+.sidebar-group.has-active > .sidebar-group-toggle {
+    color: var(--primary);
+    font-weight: 600;
+}
+
+.sidebar-group.has-active > .sidebar-group-toggle svg {
+    color: var(--primary);
+}
+
+.sidebar-group-meta {
+    margin-left: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.sidebar-chevron {
+    width: 15px;
+    height: 15px;
+    transition: transform 0.2s ease;
+}
+
+.sidebar-group.is-open > .sidebar-group-toggle .sidebar-chevron {
+    transform: rotate(180deg);
+}
+
+.sidebar-submenu {
+    list-style: none;
+    margin: 4px 0 6px 22px;
+    padding: 2px 0 2px 10px;
+    border-left: 1.5px solid #ECE4E5;
+    display: none;
+}
+
+.sidebar-group.is-open > .sidebar-submenu {
+    display: block;
+}
+
+.sidebar-submenu li {
+    margin-bottom: 2px;
+}
+
+.sidebar-sublink {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    color: var(--text-muted);
+    text-decoration: none;
+    font-size: 13.5px;
+    font-weight: 500;
+    border-radius: var(--radius-md);
+    transition: all 0.15s ease;
+}
+
+.sidebar-sublink:hover {
+    background-color: var(--border-subtle);
+    color: var(--text-heading);
+}
+
+.sidebar-sublink.active {
+    background-color: var(--primary-light);
+    color: var(--primary);
+    font-weight: 600;
+}
+
+.sidebar-group.is-open .sidebar-group-dot {
+    display: none;
+}
+
+.sidebar-group-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    background-color: #C93535;
+    flex-shrink: 0;
+}
+
 .sidebar-badge {
     margin-left: auto;
     background-color: #D4EDE5;

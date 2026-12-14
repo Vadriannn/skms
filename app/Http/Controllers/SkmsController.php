@@ -113,7 +113,7 @@ class SkmsController extends Controller
                 ->with('success', "Berhasil masuk dengan NRP {$nrp} ({$identitySummary}). Silakan lanjutkan pengajuan pertanyaan Anda.");
         }
 
-        return redirect()->route('skms.beranda')->with('success', "Selamat datang di SKMS UBAYA! NRP {$nrp}.");
+        return redirect()->route('skms.beranda')->with('success', "Selamat datang di SKMS UBAYA!");
     }
 
     /**
@@ -184,7 +184,7 @@ class SkmsController extends Controller
                 $similarity = $tfIdf->checkSimilarity($keyword, $minRelevance, null, 'published');
 
                 $relevantCandidates = collect($similarity['candidates'] ?? [])
-                    ->filter(fn ($c) => ($c['score'] ?? 0) >= $minRelevance)
+                    ->filter(fn($c) => ($c['score'] ?? 0) >= $minRelevance)
                     ->values();
 
                 if ($relevantCandidates->isNotEmpty()) {
@@ -216,7 +216,7 @@ class SkmsController extends Controller
                         ->where('status', 'published')
                         ->where(function ($q) use ($keyword) {
                             $q->where('pertanyaan', 'LIKE', '%' . $keyword . '%')
-                              ->orWhere('jawaban', 'LIKE', '%' . $keyword . '%');
+                                ->orWhere('jawaban', 'LIKE', '%' . $keyword . '%');
                         });
 
                     if (!empty($selectedCategories)) {
@@ -260,7 +260,7 @@ class SkmsController extends Controller
         }
 
         // Ambil daftar FAQ yang sudah ditandai membantu oleh pengguna ini
-        $voterHash = $studentNrp 
+        $voterHash = $studentNrp
             ? hash('sha256', 'nrp_' . $studentNrp)
             : hash('sha256', 'session_' . session()->getId());
 
@@ -288,7 +288,7 @@ class SkmsController extends Controller
         // Jika mahasiswa membuka tautan FAQ lama yang sudah dinonaktifkan dan memiliki versi pengganti terbit, arahkan ke versi terbarunya
         if ($faq->status !== 'published') {
             $lineage = $versionService->getLineageFaqs($faq);
-            $latestPublished = $lineage->last(fn (Faq $f) => $f->status === 'published');
+            $latestPublished = $lineage->last(fn(Faq $f) => $f->status === 'published');
             if ($latestPublished && $latestPublished->id !== $faq->id) {
                 return redirect()->route('skms.faq.show', array_filter([
                     'faq' => $latestPublished->id,
@@ -385,7 +385,7 @@ class SkmsController extends Controller
     {
         $nrp = session('student_nrp', null);
         $ip  = $request->ip();
-        $voterHash = $nrp 
+        $voterHash = $nrp
             ? hash('sha256', 'nrp_' . $nrp)
             : hash('sha256', 'session_' . session()->getId());
 
@@ -463,7 +463,7 @@ class SkmsController extends Controller
     {
         $nrp = session('student_nrp', null);
         $ip  = $request->ip();
-        $voterHash = $nrp 
+        $voterHash = $nrp
             ? hash('sha256', 'nrp_' . $nrp)
             : hash('sha256', 'session_' . session()->getId());
 
@@ -583,9 +583,9 @@ class SkmsController extends Controller
 
         $myQuestions = $studentNrp
             ? QuestionSubmission::with(['faq', 'user'])
-                ->where('nrp', $studentNrp)
-                ->latest()
-                ->get()
+            ->where('nrp', $studentNrp)
+            ->latest()
+            ->get()
             : collect();
 
         return view('skms.tanya', compact(
