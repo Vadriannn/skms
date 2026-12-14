@@ -30,7 +30,7 @@ class FacultyController extends Controller
      */
     public function store(Request $request)
     {
-        $validated = $request->validate([
+        $validated = $request->validateWithBag('faculty', [
             'kode' => ['required', 'regex:/^[0-9]{2}$/', 'unique:faculties,kode'],
             'nama' => ['required', 'string', 'max:150'],
         ], [
@@ -51,7 +51,7 @@ class FacultyController extends Controller
             'fakultas'
         );
 
-        return redirect()->route('faculties.index', ['tab' => 'faculties'])
+        return redirect()->route('faculties.index')
             ->with('success', "Fakultas [{$faculty->kode}] {$faculty->nama} berhasil ditambahkan!");
     }
 
@@ -60,7 +60,7 @@ class FacultyController extends Controller
      */
     public function update(Request $request, Faculty $faculty)
     {
-        $validated = $request->validate([
+        $validated = $request->validateWithBag('faculty', [
             'kode' => ['required', 'regex:/^[0-9]{2}$/', Rule::unique('faculties', 'kode')->ignore($faculty->id)],
             'nama' => ['required', 'string', 'max:150'],
         ], [
@@ -81,7 +81,7 @@ class FacultyController extends Controller
             'fakultas'
         );
 
-        return redirect()->route('faculties.index', ['tab' => 'faculties'])
+        return redirect()->route('faculties.index')
             ->with('success', "Fakultas [{$faculty->kode}] {$faculty->nama} berhasil diperbarui!");
     }
 
@@ -98,7 +98,7 @@ class FacultyController extends Controller
             'fakultas'
         );
 
-        return redirect()->route('faculties.index', ['tab' => 'faculties'])
+        return redirect()->route('faculties.index')
             ->with('success', "Fakultas {$label} berhasil dihapus.");
     }
 
@@ -107,7 +107,7 @@ class FacultyController extends Controller
      */
     public function storeStudyProgram(Request $request)
     {
-        $validated = $request->validate([
+        $validated = $request->validateWithBag('program', [
             'faculty_id' => ['required', 'exists:faculties,id'],
             'kode'       => [
                 'required',
@@ -140,7 +140,7 @@ class FacultyController extends Controller
             'fakultas'
         );
 
-        return redirect()->route('faculties.index', ['tab' => 'faculties'])
+        return redirect()->route('faculties.index')
             ->with('success', "Program Studi [{$program->kode}] {$program->nama} berhasil ditambahkan ke {$faculty->nama}!");
     }
 
@@ -149,7 +149,7 @@ class FacultyController extends Controller
      */
     public function updateStudyProgram(Request $request, StudyProgram $studyProgram)
     {
-        $validated = $request->validate([
+        $validated = $request->validateWithBag('program', [
             'faculty_id' => ['required', 'exists:faculties,id'],
             'kode'       => [
                 'required',
@@ -178,7 +178,7 @@ class FacultyController extends Controller
             'fakultas'
         );
 
-        return redirect()->route('faculties.index', ['tab' => 'faculties'])
+        return redirect()->route('faculties.index')
             ->with('success', "Program Studi [{$studyProgram->kode}] {$studyProgram->nama} berhasil diperbarui!");
     }
 
@@ -195,7 +195,7 @@ class FacultyController extends Controller
             'fakultas'
         );
 
-        return redirect()->route('faculties.index', ['tab' => 'faculties'])
+        return redirect()->route('faculties.index')
             ->with('success', "Program Studi {$label} berhasil dihapus.");
     }
 }

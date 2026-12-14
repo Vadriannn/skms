@@ -65,7 +65,7 @@
                                 <path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>
                                 <path d="M6 12v5c3 3 9 3 12 0v-5"></path>
                             </svg>
-                            <span>Fakultas &amp; NRP</span>
+                            <span>Fakultas &amp; Prodi</span>
                         </a>
                     </li>
                     <li>
@@ -279,7 +279,7 @@
                             elseif (request()->routeIs('validator.semua_faq')) $crumbTitle = 'Riwayat validasi';
                             elseif (request()->routeIs('users.*')) $crumbTitle = 'Kelola pengguna';
                             elseif (request()->routeIs('categories.*')) $crumbTitle = 'Kategori';
-                            elseif (request()->routeIs('faculties.*')) $crumbTitle = 'Fakultas & NRP';
+                            elseif (request()->routeIs('faculties.*')) $crumbTitle = 'Fakultas & Prodi';
                             elseif (request()->routeIs('activity_logs.*')) $crumbTitle = 'Log aktivitas';
                             elseif (request()->routeIs('analytics.performance*')) $crumbTitle = 'Analitik performa sistem';
                             elseif (request()->routeIs('analytics.knowledge_gap*')) $crumbTitle = 'Knowledge Gap';
