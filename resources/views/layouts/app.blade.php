@@ -26,215 +26,241 @@
             </div>
 
             <div class="sidebar-scroll-nav">
+                @php
+                    $role = Auth::check() ? Auth::user()->role : null;
+                @endphp
                 <ul class="sidebar-menu">
                     <li>
-                        <a href="{{ Auth::check() && Auth::user()->role === 'validator' ? route('validator.dashboard') : route('dashboard') }}" class="sidebar-link {{ (request()->routeIs('dashboard*') || request()->routeIs('validator.dashboard')) ? 'active' : '' }}">
-                            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <a href="{{ $role === 'validator' ? route('validator.dashboard') : route('dashboard') }}" class="sidebar-link {{ (request()->routeIs('dashboard*') || request()->routeIs('validator.dashboard')) ? 'active' : '' }}" style="padding: 10px 14px;">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
                                 <polyline points="9 22 9 12 15 12 15 22"></polyline>
                             </svg>
                             <span>Dashboard</span>
                         </a>
                     </li>
-                    @if(Auth::check() && Auth::user()->role === 'super_admin')
-                    <li>
-                        <a href="{{ route('users.index') }}" class="sidebar-link {{ request()->routeIs('users.*') ? 'active' : '' }}">
-                            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-                                <circle cx="9" cy="7" r="4"></circle>
-                                <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
-                                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-                            </svg>
-                            <span>Kelola pengguna</span>
-                        </a>
-                    </li>
-                    <li>
-                        <a href="{{ route('categories.index') }}" class="sidebar-link {{ request()->routeIs('categories.*') ? 'active' : '' }}">
-                            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <rect x="3" y="3" width="7" height="7"></rect>
-                                <rect x="14" y="3" width="7" height="7"></rect>
-                                <rect x="14" y="14" width="7" height="7"></rect>
-                                <rect x="3" y="14" width="7" height="7"></rect>
-                            </svg>
-                            <span>Kategori</span>
-                        </a>
-                    </li>
-                    <li>
-                        <a href="{{ route('faculties.index') }}" class="sidebar-link {{ request()->routeIs('faculties.*') ? 'active' : '' }}">
-                            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>
-                                <path d="M6 12v5c3 3 9 3 12 0v-5"></path>
-                            </svg>
-                            <span>Fakultas &amp; Prodi</span>
-                        </a>
-                    </li>
-                    <li>
-                        <a href="{{ route('activity_logs.index') }}" class="sidebar-link {{ request()->routeIs('activity_logs.*') ? 'active' : '' }}">
-                            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-                                <path d="M9 12l2 2 4-4"></path>
-                            </svg>
-                            <span>Log aktivitas</span>
-                        </a>
-                    </li>
-                    @endif
-                    @if(Auth::check() && Auth::user()->role === 'validator')
-                    {{-- Menu khusus Validator --}}
-                    <li>
-                        <a href="{{ route('faqs.index') }}" class="sidebar-link {{ request()->routeIs('faqs.index') || request()->routeIs('validator.disetujui') ? 'active' : '' }}">
-                            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
-                                <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
-                            </svg>
-                            <span>Daftar informasi</span>
-                        </a>
-                    </li>
-                    <li>
-                        @php $pendingCount = \App\Models\Faq::where('status','pending')->count(); @endphp
-                        <a href="{{ route('validator.antrian') }}" class="sidebar-link {{ request()->routeIs('validator.antrian') || request()->routeIs('validator.faq.*') ? 'active' : '' }}">
-                            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M8 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2h-2"></path>
-                                <rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect>
-                                <line x1="9" y1="12" x2="15" y2="12"></line>
-                                <line x1="9" y1="16" x2="13" y2="16"></line>
-                            </svg>
-                            <span>Antrean validasi</span>
-                            @if($pendingCount > 0)
-                                <span class="sidebar-badge">{{ $pendingCount }}</span>
-                            @endif
-                        </a>
-                    </li>
-                    <li>
-                        <a href="{{ route('validator.semua_faq') }}" class="sidebar-link {{ request()->routeIs('validator.semua_faq') ? 'active' : '' }}">
-                            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <polyline points="1 4 1 10 7 10"></polyline>
-                                <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
-                                <polyline points="12 7 12 12 15 15"></polyline>
-                            </svg>
-                            <span>Riwayat validasi</span>
-                        </a>
-                    </li>
-                    <li>
-                        @php $vUnhelpfulCount = \App\Models\Faq::unhelpful()->count(); @endphp
-                        <a href="{{ route('faqs.unhelpful') }}" class="sidebar-link {{ request()->routeIs('faqs.unhelpful') ? 'active' : '' }}">
-                            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3zm7-13h2.67A2.31 2.31 0 0 1 22 4v7a2.31 2.31 0 0 1-2.33 2H17"></path>
-                            </svg>
-                            <span>FAQ tidak membantu</span>
-                            @if($vUnhelpfulCount > 0)
-                                <span class="sidebar-badge" style="background-color: #FDF2F2; color: #C93535;">{{ $vUnhelpfulCount }}</span>
-                            @endif
-                        </a>
-                    </li>
-                    <li>
-                        <a href="{{ route('analytics.performance') }}" class="sidebar-link {{ request()->routeIs('analytics.performance*') ? 'active' : '' }}">
-                            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
-                            </svg>
-                            <span>Performa sistem</span>
-                        </a>
-                    </li>
-                    @else
-                    <li>
-                        <a href="{{ route('faqs.index') }}" class="sidebar-link {{ request()->routeIs('faqs.index') ? 'active' : '' }}">
-                            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
-                                <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
-                            </svg>
-                            <span>Daftar informasi</span>
-                        </a>
-                    </li>
-                    <li>
-                        @php 
-                            $unhelpfulCount = \App\Models\Faq::unhelpful()->count(); 
-                        @endphp
-                        <a href="{{ route('faqs.unhelpful') }}" class="sidebar-link {{ request()->routeIs('faqs.unhelpful') ? 'active' : '' }}">
-                            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3zm7-13h2.67A2.31 2.31 0 0 1 22 4v7a2.31 2.31 0 0 1-2.33 2H17"></path>
-                            </svg>
-                            <span>FAQ tidak membantu</span>
-                            @if($unhelpfulCount > 0)
-                                <span class="sidebar-badge" style="background-color: #FDF2F2; color: #C93535;" title="{{ $unhelpfulCount }} FAQ dinilai kurang membantu (< 70%)">{{ $unhelpfulCount }}</span>
-                            @endif
-                        </a>
-                    </li>
-                    @if(Auth::check() && in_array(Auth::user()->role, ['data_entry', 'super_admin']))
-                    <li>
-                        @php 
-                            $revisiCount = \App\Models\Faq::where('status', 'rejected')->count(); 
-                        @endphp
-                        <a href="{{ route('faqs.submissions') }}" class="sidebar-link {{ request()->routeIs('faqs.submissions') || request()->routeIs('faqs.create') || request()->routeIs('faqs.edit') || request()->routeIs('faqs.show') ? 'active' : '' }}">
-                            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                                <polyline points="14 2 14 8 20 8"></polyline>
-                                <line x1="16" y1="13" x2="8" y2="13"></line>
-                                <line x1="16" y1="17" x2="8" y2="17"></line>
-                                <polyline points="10 9 9 9 8 9"></polyline>
-                            </svg>
-                            <span>Pengajuan &amp; draf</span>
-                            @if($revisiCount > 0)
-                                <span class="sidebar-badge" style="background-color: #FDF2F2; color: #C93535;" title="{{ $revisiCount }} FAQ perlu revisi">{{ $revisiCount }}</span>
-                            @endif
-                        </a>
-                    </li>
-                    <li>
+
+                    @if($role === 'validator')
                         @php
-                            $pendingTicketCount = \App\Models\QuestionSubmission::where('status', 'pending')->count();
+                            $pendingCount = \App\Models\Faq::where('status', 'pending')->count();
+                            $vUnhelpfulCount = \App\Models\Faq::unhelpful()->count();
+                            $valInfoActive = request()->routeIs('faqs.index')
+                                || request()->routeIs('validator.disetujui')
+                                || request()->routeIs('validator.semua_faq')
+                                || request()->routeIs('faqs.unhelpful');
                         @endphp
-                        <a href="{{ route('questions.index') }}" class="sidebar-link {{ request()->routeIs('questions.*') ? 'active' : '' }}">
-                            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
-                                <line x1="9" y1="9" x2="15" y2="9"></line>
-                                <line x1="9" y1="13" x2="13" y2="13"></line>
-                            </svg>
-                            <span>Tiket pertanyaan</span>
-                            @if($pendingTicketCount > 0)
-                                <span class="sidebar-badge" title="{{ $pendingTicketCount }} pertanyaan mahasiswa menunggu tanggapan">{{ $pendingTicketCount }}</span>
-                            @endif
-                        </a>
-                    </li>
-                    <li>
-                        <a href="{{ route('analytics.performance') }}" class="sidebar-link {{ request()->routeIs('analytics.performance*') ? 'active' : '' }}">
-                            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
-                            </svg>
-                            <span>Performa sistem</span>
-                        </a>
-                    </li>
-                    <li>
-                        <a href="{{ route('analytics.knowledge_gap') }}" class="sidebar-link {{ request()->routeIs('analytics.knowledge_gap*') ? 'active' : '' }}">
-                            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <line x1="18" y1="20" x2="18" y2="10"></line>
-                                <line x1="12" y1="20" x2="12" y2="4"></line>
-                                <line x1="6" y1="20" x2="6" y2="14"></line>
-                            </svg>
-                            <span>Knowledge Gap</span>
-                        </a>
-                    </li>
-                    <li>
-                        <a href="{{ route('faqs.history') }}" class="sidebar-link {{ request()->routeIs('faqs.history') ? 'active' : '' }}">
-                            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <polyline points="1 4 1 10 7 10"></polyline>
-                                <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
-                                <polyline points="12 7 12 12 15 15"></polyline>
-                            </svg>
-                            <span>Riwayat pengajuan</span>
-                        </a>
-                    </li>
-                    @endif
+                        <li>
+                            <a href="{{ route('validator.antrian') }}" class="sidebar-link {{ request()->routeIs('validator.antrian') || request()->routeIs('validator.faq.*') ? 'active' : '' }}" style="padding: 10px 14px;">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M8 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2h-2"></path>
+                                    <rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect>
+                                    <line x1="9" y1="12" x2="15" y2="12"></line>
+                                    <line x1="9" y1="16" x2="13" y2="16"></line>
+                                </svg>
+                                <span>Antrean validasi</span>
+                                @if($pendingCount > 0)
+                                    <span class="sidebar-badge">{{ $pendingCount }}</span>
+                                @endif
+                            </a>
+                        </li>
+
+                        <li class="sidebar-group {{ $valInfoActive ? 'is-open has-active' : '' }}">
+                            <button type="button" class="sidebar-group-toggle" onclick="toggleSidebarGroup(this)" aria-expanded="{{ $valInfoActive ? 'true' : 'false' }}">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+                                    <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+                                </svg>
+                                <span>Informasi &amp; Riwayat</span>
+                                <span class="sidebar-group-meta">
+                                    @if($vUnhelpfulCount > 0)
+                                        <span class="sidebar-group-dot" title="{{ $vUnhelpfulCount }} FAQ dinilai kurang membantu"></span>
+                                    @endif
+                                    <svg class="sidebar-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </button>
+                            <ul class="sidebar-submenu">
+                                <li>
+                                    <a href="{{ route('faqs.index') }}" class="sidebar-sublink {{ request()->routeIs('faqs.index') || request()->routeIs('validator.disetujui') ? 'active' : '' }}">
+                                        <span>Daftar informasi</span>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="{{ route('validator.semua_faq') }}" class="sidebar-sublink {{ request()->routeIs('validator.semua_faq') ? 'active' : '' }}">
+                                        <span>Riwayat validasi</span>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="{{ route('faqs.unhelpful') }}" class="sidebar-sublink {{ request()->routeIs('faqs.unhelpful') ? 'active' : '' }}">
+                                        <span>FAQ tidak membantu</span>
+                                        @if($vUnhelpfulCount > 0)
+                                            <span class="sidebar-badge" style="background-color: #FDF2F2; color: #C93535;">{{ $vUnhelpfulCount }}</span>
+                                        @endif
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+
+                        <li>
+                            <a href="{{ route('analytics.performance') }}" class="sidebar-link {{ request()->routeIs('analytics.performance*') ? 'active' : '' }}" style="padding: 10px 14px;">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+                                </svg>
+                                <span>Performa sistem</span>
+                            </a>
+                        </li>
+                    @else
+                        @php
+                            $unhelpfulCount = \App\Models\Faq::unhelpful()->count();
+                            $revisiCount = \App\Models\Faq::where('status', 'rejected')->count();
+                            $pendingTicketCount = \App\Models\QuestionSubmission::where('status', 'pending')->count();
+
+                            $faqGroupActive = request()->routeIs('faqs.*');
+                            $analyticsGroupActive = request()->routeIs('analytics.*');
+                            $adminGroupActive = request()->routeIs('users.*')
+                                || request()->routeIs('categories.*')
+                                || request()->routeIs('faculties.*')
+                                || request()->routeIs('activity_logs.*');
+                        @endphp
+
+                        {{-- Grup 1: Manajemen FAQ --}}
+                        <li class="sidebar-group {{ $faqGroupActive ? 'is-open has-active' : '' }}">
+                            <button type="button" class="sidebar-group-toggle" onclick="toggleSidebarGroup(this)" aria-expanded="{{ $faqGroupActive ? 'true' : 'false' }}">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+                                    <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+                                </svg>
+                                <span>Manajemen FAQ</span>
+                                <span class="sidebar-group-meta">
+                                    @if(($unhelpfulCount + $revisiCount) > 0)
+                                        <span class="sidebar-group-dot" title="Ada FAQ perlu revisi atau kurang membantu"></span>
+                                    @endif
+                                    <svg class="sidebar-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </button>
+                            <ul class="sidebar-submenu">
+                                <li>
+                                    <a href="{{ route('faqs.index') }}" class="sidebar-sublink {{ request()->routeIs('faqs.index') ? 'active' : '' }}">
+                                        <span>Daftar informasi</span>
+                                    </a>
+                                </li>
+                                @if(in_array($role, ['data_entry', 'super_admin']))
+                                <li>
+                                    <a href="{{ route('faqs.submissions') }}" class="sidebar-sublink {{ request()->routeIs('faqs.submissions') || request()->routeIs('faqs.create') || request()->routeIs('faqs.edit') || request()->routeIs('faqs.show') ? 'active' : '' }}">
+                                        <span>Pengajuan &amp; draf</span>
+                                        @if($revisiCount > 0)
+                                            <span class="sidebar-badge" style="background-color: #FDF2F2; color: #C93535;" title="{{ $revisiCount }} FAQ perlu revisi">{{ $revisiCount }}</span>
+                                        @endif
+                                    </a>
+                                </li>
+                                @endif
+                                <li>
+                                    <a href="{{ route('faqs.unhelpful') }}" class="sidebar-sublink {{ request()->routeIs('faqs.unhelpful') ? 'active' : '' }}">
+                                        <span>FAQ tidak membantu</span>
+                                        @if($unhelpfulCount > 0)
+                                            <span class="sidebar-badge" style="background-color: #FDF2F2; color: #C93535;" title="{{ $unhelpfulCount }} FAQ dinilai kurang membantu (< 70%)">{{ $unhelpfulCount }}</span>
+                                        @endif
+                                    </a>
+                                </li>
+                                @if(in_array($role, ['data_entry', 'super_admin']))
+                                <li>
+                                    <a href="{{ route('faqs.history') }}" class="sidebar-sublink {{ request()->routeIs('faqs.history') ? 'active' : '' }}">
+                                        <span>Riwayat pengajuan</span>
+                                    </a>
+                                </li>
+                                @endif
+                            </ul>
+                        </li>
+
+                        @if(in_array($role, ['data_entry', 'super_admin']))
+                        {{-- Menu Langsung: Tiket Pertanyaan --}}
+                        <li>
+                            <a href="{{ route('questions.index') }}" class="sidebar-link {{ request()->routeIs('questions.*') ? 'active' : '' }}" style="padding: 10px 14px;">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                                    <line x1="9" y1="9" x2="15" y2="9"></line>
+                                    <line x1="9" y1="13" x2="13" y2="13"></line>
+                                </svg>
+                                <span>Tiket pertanyaan</span>
+                                @if($pendingTicketCount > 0)
+                                    <span class="sidebar-badge" title="{{ $pendingTicketCount }} pertanyaan mahasiswa menunggu tanggapan">{{ $pendingTicketCount }}</span>
+                                @endif
+                            </a>
+                        </li>
+
+                        {{-- Grup 2: Analitik --}}
+                        <li class="sidebar-group {{ $analyticsGroupActive ? 'is-open has-active' : '' }}">
+                            <button type="button" class="sidebar-group-toggle" onclick="toggleSidebarGroup(this)" aria-expanded="{{ $analyticsGroupActive ? 'true' : 'false' }}">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+                                </svg>
+                                <span>Analitik</span>
+                                <span class="sidebar-group-meta">
+                                    <svg class="sidebar-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </button>
+                            <ul class="sidebar-submenu">
+                                <li>
+                                    <a href="{{ route('analytics.performance') }}" class="sidebar-sublink {{ request()->routeIs('analytics.performance*') ? 'active' : '' }}">
+                                        <span>Performa sistem</span>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="{{ route('analytics.knowledge_gap') }}" class="sidebar-sublink {{ request()->routeIs('analytics.knowledge_gap*') ? 'active' : '' }}">
+                                        <span>Knowledge Gap</span>
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+                        @endif
+
+                        @if($role === 'super_admin')
+                        {{-- Grup 3: Administrasi (Khusus Super Admin) --}}
+                        <li class="sidebar-group {{ $adminGroupActive ? 'is-open has-active' : '' }}">
+                            <button type="button" class="sidebar-group-toggle" onclick="toggleSidebarGroup(this)" aria-expanded="{{ $adminGroupActive ? 'true' : 'false' }}">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect x="3" y="3" width="7" height="7"></rect>
+                                    <rect x="14" y="3" width="7" height="7"></rect>
+                                    <rect x="14" y="14" width="7" height="7"></rect>
+                                    <rect x="3" y="14" width="7" height="7"></rect>
+                                </svg>
+                                <span>Administrasi</span>
+                                <span class="sidebar-group-meta">
+                                    <svg class="sidebar-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </button>
+                            <ul class="sidebar-submenu">
+                                <li>
+                                    <a href="{{ route('users.index') }}" class="sidebar-sublink {{ request()->routeIs('users.*') ? 'active' : '' }}">
+                                        <span>Kelola pengguna</span>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="{{ route('categories.index') }}" class="sidebar-sublink {{ request()->routeIs('categories.*') ? 'active' : '' }}">
+                                        <span>Kategori</span>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="{{ route('faculties.index') }}" class="sidebar-sublink {{ request()->routeIs('faculties.*') ? 'active' : '' }}">
+                                        <span>Fakultas &amp; Prodi</span>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="{{ route('activity_logs.index') }}" class="sidebar-sublink {{ request()->routeIs('activity_logs.*') ? 'active' : '' }}">
+                                        <span>Log aktivitas</span>
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+                        @endif
                     @endif
                 </ul>
-
             </div>
 
-            <!-- Footer: Tagline, Pengaturan akun & Logout -->
+            <!-- Footer: Pengaturan akun & Logout -->
             <div class="sidebar-bottom-fixed">
-                <div style="padding: 8px 20px 10px 20px; font-size: 11.5px; color: #948486; line-height: 1.45; border-top: 1px solid var(--border-subtle);">
-                    Pengetahuan yang lebih baik,<br>dimulai dari informasi tepercaya.
-                </div>
-                <div class="sidebar-footer" style="display: flex; flex-direction: column; gap: 4px; border-top: none; padding-top: 0;">
-                    <a href="{{ route('settings.profile') }}" class="sidebar-link {{ request()->routeIs('settings.*') ? 'active' : '' }}" style="padding: 10px 12px;">
-                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <div class="sidebar-footer" style="display: flex; flex-direction: column; gap: 6px; padding: 12px;">
+                    <a href="{{ route('settings.profile') }}" class="sidebar-link {{ request()->routeIs('settings.*') ? 'active' : '' }}" style="padding: 9px 12px;">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <circle cx="12" cy="12" r="3"></circle>
                             <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
                         </svg>
@@ -242,8 +268,8 @@
                     </a>
                     <form action="{{ route('logout') }}" method="POST" style="margin: 0;">
                         @csrf
-                        <button type="submit" class="sidebar-logout-btn">
-                            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <button type="submit" class="sidebar-logout-btn" style="padding: 9px 12px;">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
                                 <polyline points="16 17 21 12 16 7"></polyline>
                                 <line x1="21" y1="12" x2="9" y2="12"></line>
@@ -339,6 +365,14 @@
         </main>
     </div>
 
+    <script>
+        function toggleSidebarGroup(btn) {
+            const group = btn.closest('.sidebar-group');
+            if (!group) return;
+            const isOpen = group.classList.toggle('is-open');
+            btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        }
+    </script>
     @stack('scripts')
 </body>
 </html>
