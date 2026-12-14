@@ -7,6 +7,7 @@ use App\Models\ActivityLog;
 use App\Models\Faq;
 use App\Models\QuestionSubmission;
 use App\Models\Review;
+use App\Services\FaqVersionService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
@@ -112,16 +113,17 @@ class ValidatorController extends Controller
     /**
      * Tampilkan detail satu FAQ beserta riwayat review.
      */
-    public function show(Faq $faq)
+    public function show(Faq $faq, FaqVersionService $versionService)
     {
-        $faq->load(['categories', 'user', 'reviews.user', 'latestDuplicateLog.similarFaq.categories']);
-        return view('validator.detail', compact('faq'));
+        $faq->load(['categories', 'user', 'parentFaq', 'reviews.user', 'latestDuplicateLog.similarFaq.categories']);
+        $versionHistory = $versionService->getStaffVersionHistory($faq);
+        return view('validator.detail', compact('faq', 'versionHistory'));
     }
 
     /**
      * Menyetujui FAQ: ubah status menjadi published, simpan review.
      */
-    public function approve(Request $request, Faq $faq)
+    public function approve(Request $request, Faq $faq, FaqVersionService $versionService)
     {
         $request->validate([
             'catatan' => 'nullable|string|max:1000',
@@ -137,6 +139,15 @@ class ValidatorController extends Controller
 
         // Ubah status FAQ menjadi published
         $faq->update(['status' => 'published']);
+
+        $versionService->recordVersion(
+            $faq,
+            'approved',
+            $request->filled('catatan')
+                ? 'Disetujui & dipublikasikan (' . $request->input('catatan') . ')'
+                : 'Disetujui & dipublikasikan oleh ' . Auth::user()->name,
+            Auth::id()
+        );
 
         ActivityLog::log(
             Auth::user()->name . " menyetujui FAQ: \"{$faq->pertanyaan}\"",
@@ -170,7 +181,7 @@ class ValidatorController extends Controller
      * Mengajukan Revisi FAQ ke Data Entry (maksimal 2 kali per FAQ).
      * Status FAQ tetap 'pending' agar Data Entry dapat melakukan revisi.
      */
-    public function revision(Request $request, Faq $faq)
+    public function revision(Request $request, Faq $faq, FaqVersionService $versionService)
     {
         $revisionCount = $faq->reviews()->where('keputusan', 'revision')->count();
         if ($revisionCount >= 2) {
@@ -198,6 +209,13 @@ class ValidatorController extends Controller
         $faq->update(['status' => 'pending']);
 
         $ke = $revisionCount + 1;
+        $versionService->recordVersion(
+            $faq,
+            'revised',
+            "Permintaan revisi ke-{$ke} oleh " . Auth::user()->name . ": {$request->catatan}",
+            Auth::id()
+        );
+
         ActivityLog::log(
             Auth::user()->name . " mengajukan revisi ke-{$ke} untuk FAQ: \"{$faq->pertanyaan}\" (Catatan: {$request->catatan})",
             'validasi'
@@ -211,7 +229,7 @@ class ValidatorController extends Controller
      * Menolak FAQ secara permanen: ubah status menjadi rejected, simpan review beserta alasan penolakan.
      * FAQ yang ditolak tidak dapat direvisi atau diajukan ulang oleh Data Entry.
      */
-    public function reject(Request $request, Faq $faq)
+    public function reject(Request $request, Faq $faq, FaqVersionService $versionService)
     {
         $request->validate([
             'catatan' => 'required|string|min:5|max:1000',
@@ -231,6 +249,13 @@ class ValidatorController extends Controller
 
         // Ubah status FAQ menjadi rejected (final, tidak dapat direvisi)
         $faq->update(['status' => 'rejected']);
+
+        $versionService->recordVersion(
+            $faq,
+            'rejected',
+            'Ditolak oleh ' . Auth::user()->name . ': ' . $request->catatan,
+            Auth::id()
+        );
 
         ActivityLog::log(
             Auth::user()->name . " menolak FAQ: \"{$faq->pertanyaan}\" (Alasan: {$request->catatan})",

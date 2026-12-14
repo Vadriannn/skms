@@ -7,6 +7,7 @@ use App\Models\Category;
 use App\Models\DuplicateLog;
 use App\Models\Faq;
 use App\Models\QuestionSubmission;
+use App\Services\FaqVersionService;
 use App\Services\TfIdfService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -161,20 +162,23 @@ class FaqController extends Controller
     }
 
     /**
-     * Tampilkan halaman detail penuh satu FAQ beserta jejak pembuatan, validasi, duplikasi, dan penonaktifan
+     * Tampilkan halaman detail penuh satu FAQ beserta jejak pembuatan, validasi, duplikasi, penonaktifan, dan riwayat versi
      */
-    public function show(Faq $faq)
+    public function show(Faq $faq, FaqVersionService $versionService)
     {
         $faq->load([
             'categories',
             'user',
+            'parentFaq',
             'deactivatedByUser',
             'latestReview.user',
             'reviews.user',
             'latestDuplicateLog.similarFaq.categories',
         ]);
 
-        return view('faqs.show', compact('faq'));
+        $versionHistory = $versionService->getStaffVersionHistory($faq);
+
+        return view('faqs.show', compact('faq', 'versionHistory'));
     }
 
     /**
@@ -198,15 +202,16 @@ class FaqController extends Controller
     }
 
     /**
-     * Simpan informasi FAQ baru (Mendukung Multi-Kategori & Deteksi TF-IDF)
+     * Simpan informasi FAQ baru (Mendukung Multi-Kategori, Deteksi TF-IDF, & Riwayat Versi)
      */
-    public function store(Request $request, TfIdfService $tfidfService)
+    public function store(Request $request, TfIdfService $tfidfService, FaqVersionService $versionService)
     {
         $request->validate([
             'pertanyaan'     => 'required|string|max:500',
             'jawaban'        => 'required|string',
             'file_lampiran'  => 'nullable|file|max:10240|mimes:pdf,doc,docx,xls,xlsx,ppt,pptx,jpg,jpeg,png,zip',
             'link_video'     => 'nullable|url|max:500',
+            'parent_faq_id'  => 'nullable|exists:faqs,id',
             'category_ids'   => 'nullable|array',
             'category_ids.*' => 'exists:categories,id',
             'category_id'    => 'nullable|exists:categories,id',
@@ -250,8 +255,14 @@ class FaqController extends Controller
         // Jalankan perbandingan teks pertanyaan dengan repositori FAQ via TF-IDF
         $similarity = $tfidfService->checkSimilarity($request->pertanyaan, 0.60);
 
+        $parentFaqId = $request->filled('parent_faq_id') ? (int) $request->input('parent_faq_id') : null;
+        $parentFaq = $parentFaqId ? Faq::find($parentFaqId) : null;
+        $nextVersionNumber = $parentFaq ? ((int) ($parentFaq->version_number ?? 1) + 1) : 1;
+
         $faq = Faq::create([
             'user_id'        => Auth::id(),
+            'parent_faq_id'  => $parentFaq?->id,
+            'version_number' => $nextVersionNumber,
             'pertanyaan'     => $request->pertanyaan,
             'jawaban'        => $request->jawaban,
             'file_lampiran'  => $filePath,
@@ -263,6 +274,15 @@ class FaqController extends Controller
 
         // Hubungkan banyak kategori ke FAQ (Pivot table category_faq)
         $faq->categories()->sync($categoryIds);
+
+        // Catat snapshot versi awal ke tabel faq_versions
+        $versionService->recordVersion(
+            $faq,
+            $parentFaq ? 'replaced' : 'created',
+            $parentFaq
+                ? "Versi pengganti dibuat dari FAQ #{$parentFaq->id}"
+                : ($status === 'pending' ? 'FAQ dibuat dan langsung diajukan ke Validator' : 'Draf FAQ awal dibuat')
+        );
 
         // Catat ke tabel duplicate_logs hanya jika terdeteksi duplikasi (skor >= threshold 60%)
         if ($similarity['is_duplicate'] && !empty($similarity['similar_faq'])) {
@@ -399,7 +419,7 @@ class FaqController extends Controller
     /**
      * Perbarui informasi FAQ dan sinkronisasi multi-kategori (Hanya untuk draf/pending/rejected yang belum terbit)
      */
-    public function update(Request $request, Faq $faq, TfIdfService $tfidfService)
+    public function update(Request $request, Faq $faq, TfIdfService $tfidfService, FaqVersionService $versionService)
     {
         if ($faq->status === 'rejected') {
             return redirect()->route('faqs.submissions', ['status' => 'rejected'])
@@ -516,13 +536,24 @@ class FaqController extends Controller
 
         ActivityLog::log($logMsg, 'faq');
 
+        // Rekam snapshot versi baru ke tabel faq_versions
+        $changeType = ($isRevision && $newStatus === 'pending')
+            ? 'revised'
+            : ($newStatus === 'pending' && $oldStatus !== 'pending' ? 'submitted' : 'updated');
+        $versionNote = match ($changeType) {
+            'revised'   => 'Revisi oleh ' . $user->name . ' dan diajukan kembali ke Validator',
+            'submitted' => 'Diajukan oleh ' . $user->name . ' untuk validasi',
+            default     => 'Pembaruan isi FAQ oleh ' . $user->name,
+        };
+        $versionService->recordVersion($faq, $changeType, $versionNote, $user->id);
+
         return redirect()->route('faqs.submissions', ['status' => $newStatus])->with('success', $successMsg);
     }
 
     /**
      * Nonaktifkan FAQ: matikan FAQ yang sudah terbit (status -> inactive) beserta pencatatan waktu & pelaku
      */
-    public function unpublish(Request $request, Faq $faq)
+    public function unpublish(Request $request, Faq $faq, FaqVersionService $versionService)
     {
         $user = Auth::user();
         if (!in_array($user->role, ['data_entry', 'super_admin'])) {
@@ -534,6 +565,13 @@ class FaqController extends Controller
             'deactivated_at' => now(),
             'deactivated_by' => $user->id,
         ]);
+
+        $versionService->recordVersion(
+            $faq,
+            'deactivated',
+            'FAQ dinonaktifkan (diarsipkan) oleh ' . $user->name,
+            $user->id
+        );
 
         ActivityLog::log(
             $user->name . " menonaktifkan FAQ: \"{$faq->pertanyaan}\" (status: nonaktif)",

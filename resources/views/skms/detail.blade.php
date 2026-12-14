@@ -702,13 +702,20 @@
             <!-- ── KOLOM KIRI: KARTU JAWABAN LENGKAP ──────────────────────── -->
             <article class="skms-answer-card">
                 <div class="skms-answer-top">
-                    @forelse($faq->categories as $cat)
-                        <span class="skms-cat-pill">{{ $cat->nama }}</span>
-                    @empty
-                        <span class="skms-cat-pill">Umum</span>
-                    @endforelse
+                    <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+                        @forelse($faq->categories as $cat)
+                            <span class="skms-cat-pill">{{ $cat->nama }}</span>
+                        @empty
+                            <span class="skms-cat-pill">Umum</span>
+                        @endforelse
+                        <span style="display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 9999px; font-size: 11.5px; font-weight: 700; background: #ECFDF5; color: #047857; border: 1px solid #A7F3D0;">
+                            <span style="width: 6px; height: 6px; border-radius: 50%; background: #059669;"></span>
+                            Versi Terbaru (Berlaku) &bull; v{{ $faq->version_number ?? 1 }}
+                        </span>
+                    </div>
 
                     <span class="skms-answer-stats">
+                        Diperbarui {{ $faq->updated_at ? $faq->updated_at->format('d M Y') : '-' }} &bull;
                         {{ number_format($faq->views) }} Dilihat &bull; <span id="helpfulCountDisplay">{{ number_format($faq->helpful ?? 0) }}</span> Membantu
                     </span>
                 </div>
@@ -830,9 +837,83 @@
                 <div class="skms-note-box">
                     <div class="skms-note-label">Catatan</div>
                     <p class="skms-note-text">
-                        Informasi di atas telah divalidasi oleh tim pengelola pengetahuan SKMS. Ketentuan resmi mengikuti informasi terbaru dari program studi atau layanan akademik UBAYA.
+                        Informasi di atas merupakan <strong>versi terbaru yang berlaku</strong> dan telah divalidasi oleh tim pengelola pengetahuan SKMS. Ketentuan resmi mengikuti informasi terbaru dari program studi atau layanan akademik UBAYA.
                     </p>
                 </div>
+
+                @if(isset($previousVersions) && $previousVersions->isNotEmpty())
+                    <div id="studentVersionHistoryBox" style="margin-top: 18px; border: 1px solid #E5DCDF; border-radius: 12px; background: #FAF7F7; padding: 16px 18px;">
+                        <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;">
+                            <div>
+                                <div style="font-size: 14px; font-weight: 700; color: var(--skms-forest); display: flex; align-items: center; gap: 7px;">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8B0D18" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                        <polyline points="1 4 1 10 7 10"></polyline>
+                                        <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+                                        <polyline points="12 7 12 12 15 15"></polyline>
+                                    </svg>
+                                    <span>Riwayat Versi Jawaban Sebelumnya ({{ $previousVersions->count() }})</span>
+                                </div>
+                                <div style="font-size: 12px; color: var(--skms-muted); margin-top: 2px;">
+                                    Arsip versi jawaban resmi yang pernah berlaku sebelumnya sebagai referensi perbandingan.
+                                </div>
+                            </div>
+                        </div>
+
+                        <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 12px;">
+                            @foreach($previousVersions as $prev)
+                                @php $prevKey = 'student_prev_' . $loop->index; @endphp
+                                <div style="background: #FFFFFF; border: 1px solid #ECE4E5; border-radius: 10px; padding: 12px 14px;">
+                                    <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;">
+                                        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                                            <span style="background: #F1F5F9; color: #475569; border: 1px solid #CBD5E1; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 9999px;">
+                                                {{ $prev['version_label'] }} (Arsip)
+                                            </span>
+                                            <span style="font-size: 12px; color: #6B5B5D;">
+                                                Berlaku: {{ $prev['published_at'] ? $prev['published_at']->format('d M Y') : '-' }}
+                                                @if($prev['archived_at'])
+                                                    &bull; Digantikan: {{ $prev['archived_at']->format('d M Y, H:i') }}
+                                                @endif
+                                            </span>
+                                        </div>
+                                        <button type="button"
+                                                onclick="toggleStudentPrevVersion('{{ $prevKey }}', this)"
+                                                style="background: #FDF2F3; border: 1px solid #F1CFD3; color: #8B0D18; border-radius: 6px; padding: 4px 10px; font-size: 12px; font-weight: 600; cursor: pointer; font-family: inherit;">
+                                            Lihat jawaban versi ini
+                                        </button>
+                                    </div>
+
+                                    <div id="{{ $prevKey }}" style="display: none; margin-top: 10px; padding-top: 10px; border-top: 1px dashed #E5DCDF;">
+                                        <div style="font-size: 13.5px; font-weight: 700; color: #1F1415; margin-bottom: 6px;">
+                                            {{ $prev['pertanyaan'] }}
+                                        </div>
+                                        @if(!empty($prev['categories']))
+                                            <div style="display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px;">
+                                                @foreach($prev['categories'] as $pCat)
+                                                    <span style="background: #F6F0F0; color: #5C4D4F; padding: 2px 8px; border-radius: 6px; font-size: 11px; font-weight: 600;">
+                                                        {{ $pCat }}
+                                                    </span>
+                                                @endforeach
+                                            </div>
+                                        @endif
+                                        <div style="font-size: 13.5px; color: #3E2F30; line-height: 1.6; background: #FAF8F8; padding: 10px 12px; border-radius: 8px; border: 1px solid #F3ECEC;">
+                                            {!! nl2br(e($prev['jawaban'])) !!}
+                                        </div>
+                                        @if(!empty($prev['file_nama_asli']) || !empty($prev['link_video']))
+                                            <div style="margin-top: 8px; font-size: 12px; color: #6B5B5D; display: flex; gap: 14px; flex-wrap: wrap;">
+                                                @if(!empty($prev['file_nama_asli']))
+                                                    <span><strong>Lampiran sebelumnya:</strong> {{ $prev['file_nama_asli'] }}</span>
+                                                @endif
+                                                @if(!empty($prev['link_video']))
+                                                    <span><strong>Video sebelumnya:</strong> {{ $prev['link_video'] }}</span>
+                                                @endif
+                                            </div>
+                                        @endif
+                                    </div>
+                                </div>
+                            @endforeach
+                        </div>
+                    </div>
+                @endif
 
                 <div class="skms-feedback-bar">
                     <div class="skms-feedback-info">
@@ -980,6 +1061,15 @@
                 });
             }
         })();
+        function toggleStudentPrevVersion(id, btn) {
+            const panel = document.getElementById(id);
+            if (!panel) return;
+            const isHidden = panel.style.display === 'none';
+            panel.style.display = isHidden ? 'block' : 'none';
+            if (btn) {
+                btn.textContent = isHidden ? 'Tutup jawaban versi ini' : 'Lihat jawaban versi ini';
+            }
+        }
     </script>
     @include('skms.partials.idle_redirect')
 </body>

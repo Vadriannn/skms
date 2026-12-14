@@ -11,6 +11,8 @@ class Faq extends Model
 
     protected $fillable = [
         'user_id',
+        'parent_faq_id',
+        'version_number',
         'pertanyaan',
         'jawaban',
         'file_lampiran',
@@ -25,6 +27,7 @@ class Faq extends Model
     ];
 
     protected $casts = [
+        'version_number' => 'integer',
         'views'          => 'integer',
         'helpful'        => 'integer',
         'not_helpful'    => 'integer',
@@ -34,6 +37,21 @@ class Faq extends Model
     public function user()
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function parentFaq()
+    {
+        return $this->belongsTo(Faq::class, 'parent_faq_id');
+    }
+
+    public function childFaqs()
+    {
+        return $this->hasMany(Faq::class, 'parent_faq_id');
+    }
+
+    public function versions()
+    {
+        return $this->hasMany(FaqVersion::class, 'faq_id')->orderByDesc('version_number');
     }
 
     public function deactivatedByUser()

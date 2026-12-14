@@ -1,0 +1,160 @@
+@php
+    $versions = $versionHistory['versions'] ?? collect();
+    $latestPublished = $versionHistory['latest_published'] ?? null;
+
+    $changeTypeLabels = [
+        'created'     => ['label' => 'Dibuat',           'style' => 'background: #EEF2FF; color: #4338CA; border: 1px solid #C7D2FE;'],
+        'updated'     => ['label' => 'Diperbarui',       'style' => 'background: #EFF6FF; color: #1D4ED8; border: 1px solid #BFDBFE;'],
+        'submitted'   => ['label' => 'Diajukan',         'style' => 'background: #FFF8EB; color: #B4690E; border: 1px solid #FDE68A;'],
+        'revised'     => ['label' => 'Direvisi',         'style' => 'background: #FEF3C7; color: #92400E; border: 1px solid #FDE68A;'],
+        'approved'    => ['label' => 'Disetujui',        'style' => 'background: #ECFDF5; color: #047857; border: 1px solid #A7F3D0;'],
+        'rejected'    => ['label' => 'Ditolak',          'style' => 'background: #FDF2F2; color: #C93535; border: 1px solid #F5C6C6;'],
+        'deactivated' => ['label' => 'Dinonaktifkan',    'style' => 'background: #F1F5F9; color: #475569; border: 1px solid #CBD5E1;'],
+        'replaced'    => ['label' => 'Versi Pengganti',  'style' => 'background: #FDF2F3; color: #8B0D18; border: 1px solid #F1CFD3;'],
+    ];
+
+    $statusTexts = [
+        'draft'     => 'Draft',
+        'pending'   => 'Menunggu Validasi',
+        'published' => 'Dipublikasikan',
+        'rejected'  => 'Ditolak',
+        'inactive'  => 'Nonaktif',
+    ];
+@endphp
+
+<div class="vd-detail-card" style="margin-top: 16px;">
+    <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 12px;">
+        <div>
+            <div style="display: flex; align-items: center; gap: 8px;">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#8B0D18" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="1 4 1 10 7 10"></polyline>
+                    <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+                    <polyline points="12 7 12 12 15 15"></polyline>
+                </svg>
+                <h3 style="margin: 0; font-size: 15.5px; font-weight: 700; color: #1F1415;">
+                    Riwayat Versi &amp; Perubahan FAQ
+                </h3>
+                <span style="background: #FDF2F3; color: #8B0D18; font-size: 11.5px; font-weight: 700; padding: 2px 9px; border-radius: 9999px;">
+                    {{ $versions->count() }} catatan
+                </span>
+            </div>
+            <p style="margin: 4px 0 0 0; font-size: 12.5px; color: #6B5B5D;">
+                Rekaman kronologis seluruh perubahan isi, status, pelaku, serta waktu pembaruan FAQ beserta versi sebelumnya.
+            </p>
+        </div>
+    </div>
+
+    @if($latestPublished && $latestPublished->id !== $faq->id)
+        <div style="background: #ECFDF5; border: 1px solid #A7F3D0; border-radius: 10px; padding: 11px 14px; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;">
+            <div style="font-size: 12.5px; color: #065F46;">
+                <strong>Informasi Berlaku Terbaru:</strong> Terdapat versi terbaru yang sedang aktif tayang (FAQ #{{ $latestPublished->id }} &bull; v{{ $latestPublished->version_number ?? 1 }}).
+            </div>
+            <a href="{{ route('faqs.show', $latestPublished->id) }}" style="font-size: 12.5px; font-weight: 700; color: #047857; text-decoration: none; white-space: nowrap;">
+                Buka versi berlaku &rarr;
+            </a>
+        </div>
+    @endif
+
+    <div style="display: flex; flex-direction: column; gap: 10px;">
+        @foreach($versions as $v)
+            @php
+                $badgeCfg = $changeTypeLabels[$v->change_type] ?? ['label' => ucfirst($v->change_type), 'style' => 'background: #F1F5F9; color: #475569; border: 1px solid #CBD5E1;'];
+                $isActiveSnapshot = $loop->first && ($latestPublished ? $v->faq_id === $latestPublished->id && $v->status === 'published' : $v->faq_id === $faq->id);
+                $snapKey = 'ver_' . ($v->id ?: $loop->index);
+                $cats = is_array($v->categories_snapshot) ? $v->categories_snapshot : [];
+            @endphp
+            <div style="border: 1px solid {{ $isActiveSnapshot ? '#A7F3D0' : '#ECE4E5' }}; background: {{ $isActiveSnapshot ? '#F7FEFC' : '#FFFFFF' }}; border-radius: 10px; padding: 12px 15px;">
+                <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; flex-wrap: wrap;">
+                    <div style="display: flex; align-items: center; gap: 7px; flex-wrap: wrap;">
+                        <span style="font-size: 12px; font-weight: 800; color: #1F1415;">
+                            FAQ #{{ $v->faq_id }} &bull; v{{ $v->version_number }}
+                        </span>
+                        <span style="padding: 2px 8px; border-radius: 9999px; font-size: 11px; font-weight: 700; {{ $badgeCfg['style'] }}">
+                            {{ $badgeCfg['label'] }}
+                        </span>
+                        <span style="padding: 2px 8px; border-radius: 9999px; font-size: 11px; font-weight: 600; background: #F6F0F0; color: #5C4D4F;">
+                            Status: {{ $statusTexts[$v->status] ?? ucfirst($v->status) }}
+                        </span>
+                        @if($isActiveSnapshot)
+                            <span style="padding: 2px 8px; border-radius: 9999px; font-size: 11px; font-weight: 700; background: #0F766E; color: #FFFFFF;">
+                                Versi Berlaku Saat Ini
+                            </span>
+                        @endif
+                    </div>
+
+                    <div style="font-size: 11.5px; color: #6B5B5D; white-space: nowrap;">
+                        {{ $v->changed_at ? $v->changed_at->format('d M Y, H:i:s') : '-' }} WIB
+                    </div>
+                </div>
+
+                <div style="margin-top: 6px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;">
+                    <div style="font-size: 12.5px; color: #3E2F30;">
+                        Oleh <strong>{{ $v->changedByUser?->name ?? 'Sistem' }}</strong>
+                        @if(!empty($v->change_note))
+                            &mdash; <span style="color: #6B5B5D;">{{ $v->change_note }}</span>
+                        @endif
+                    </div>
+
+                    <button type="button"
+                            onclick="toggleVersionDetail('{{ $snapKey }}', this)"
+                            style="background: none; border: 1px solid #DFD5D6; border-radius: 6px; padding: 4px 10px; font-size: 11.5px; font-weight: 600; color: #8B0D18; cursor: pointer; font-family: inherit;">
+                        Lihat isi versi ini
+                    </button>
+                </div>
+
+                <div id="{{ $snapKey }}" style="display: none; margin-top: 12px; padding-top: 12px; border-top: 1px dashed #E5DCDF;">
+                    <div style="font-size: 11px; font-weight: 700; color: #948486; text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 4px;">
+                        Pertanyaan (Snapshot Versi)
+                    </div>
+                    <div style="font-size: 13.5px; font-weight: 700; color: #1F1415; margin-bottom: 8px;">
+                        {{ $v->pertanyaan }}
+                    </div>
+
+                    @if(!empty($cats))
+                        <div style="display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px;">
+                            @foreach($cats as $catName)
+                                <span style="background: #F6F0F0; color: #5C4D4F; padding: 2px 8px; border-radius: 6px; font-size: 11px; font-weight: 600;">
+                                    {{ $catName }}
+                                </span>
+                            @endforeach
+                        </div>
+                    @endif
+
+                    <div style="font-size: 11px; font-weight: 700; color: #948486; text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 4px;">
+                        Jawaban (Snapshot Versi)
+                    </div>
+                    <div style="background: #FAF7F7; border: 1px solid #EFE7E8; border-radius: 8px; padding: 10px 12px; font-size: 13px; color: #2D2223; line-height: 1.55;">
+                        {!! nl2br(e($v->jawaban)) !!}
+                    </div>
+
+                    @if(!empty($v->file_nama_asli) || !empty($v->link_video))
+                        <div style="margin-top: 8px; font-size: 12px; color: #5C4D4F; display: flex; gap: 14px; flex-wrap: wrap;">
+                            @if(!empty($v->file_nama_asli))
+                                <span><strong>Lampiran:</strong> {{ $v->file_nama_asli }}</span>
+                            @endif
+                            @if(!empty($v->link_video))
+                                <span><strong>Video:</strong> {{ $v->link_video }}</span>
+                            @endif
+                        </div>
+                    @endif
+                </div>
+            </div>
+        @endforeach
+    </div>
+</div>
+
+@once
+@push('scripts')
+<script>
+    function toggleVersionDetail(id, btn) {
+        const panel = document.getElementById(id);
+        if (!panel) return;
+        const isHidden = panel.style.display === 'none';
+        panel.style.display = isHidden ? 'block' : 'none';
+        if (btn) {
+            btn.textContent = isHidden ? 'Tutup isi versi' : 'Lihat isi versi ini';
+        }
+    }
+</script>
+@endpush
+@endonce

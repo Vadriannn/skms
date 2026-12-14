@@ -186,6 +186,9 @@
                 @endif
             </div>
 
+            {{-- 4. Panel Riwayat Versi & Perubahan FAQ (Untuk Pengguna Berwenang) --}}
+            @include('faqs.partials.version_history')
+
         </div>
 
         {{-- ── Panel Kanan: Status/Tindakan & Riwayat Review (Sesuai Gambar 4) ── --}}

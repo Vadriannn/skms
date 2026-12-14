@@ -7,6 +7,7 @@ use App\Models\Category;
 use App\Models\Search;
 use App\Models\FaqHelpfulVote;
 use App\Models\QuestionSubmission;
+use App\Services\FaqVersionService;
 use App\Services\NrpValidationService;
 use App\Services\TfIdfService;
 use Illuminate\Http\Request;
@@ -259,9 +260,18 @@ class SkmsController extends Controller
     /**
      * Halaman Detail Jawaban FAQ Mahasiswa (Image 3).
      */
-    public function show(Request $request, Faq $faq)
+    public function show(Request $request, Faq $faq, FaqVersionService $versionService)
     {
+        // Jika mahasiswa membuka tautan FAQ lama yang sudah dinonaktifkan dan memiliki versi pengganti terbit, arahkan ke versi terbarunya
         if ($faq->status !== 'published') {
+            $lineage = $versionService->getLineageFaqs($faq);
+            $latestPublished = $lineage->last(fn (Faq $f) => $f->status === 'published');
+            if ($latestPublished && $latestPublished->id !== $faq->id) {
+                return redirect()->route('skms.faq.show', array_filter([
+                    'faq' => $latestPublished->id,
+                    'q'   => $request->query('q'),
+                ]));
+            }
             abort(404);
         }
 
@@ -318,12 +328,15 @@ class SkmsController extends Controller
         $isHelpful = ($userVote && ($userVote->vote_type ?? 'helpful') === 'helpful') || in_array($faq->id, $sessionHelpful);
         $isNotHelpful = ($userVote && ($userVote->vote_type ?? '') === 'not_helpful') || in_array($faq->id, $sessionNotHelpful);
 
+        $previousVersions = $versionService->getStudentPreviousVersions($faq);
+
         return view('skms.detail', compact(
             'faq',
             'relatedFaqs',
             'studentNrp',
             'isHelpful',
-            'isNotHelpful'
+            'isNotHelpful',
+            'previousVersions'
         ));
     }
 

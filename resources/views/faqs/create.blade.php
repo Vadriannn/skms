@@ -42,8 +42,9 @@
             @endif
 
             @if(!empty($prefillFaq))
+                <input type="hidden" name="parent_faq_id" value="{{ $prefillFaq->id }}">
                 <div style="background-color: #EFF6FF; border: 1px solid #BFDBFE; border-radius: 10px; padding: 14px 18px; margin-bottom: 20px; font-size: 13px; color: #1E3A8A;">
-                    <strong>Pembuatan FAQ Pengganti:</strong> Formulir di bawah ini telah diisi awal dari FAQ lama <em>&ldquo;{{ $prefillFaq->pertanyaan }}&rdquo;</em> yang telah dinonaktifkan. Silakan sesuaikan isinya dan ajukan sebagai FAQ baru.
+                    <strong>Pembuatan FAQ Pengganti (Versi Baru dari FAQ #{{ $prefillFaq->id }}):</strong> Formulir di bawah ini telah diisi awal dari FAQ lama <em>&ldquo;{{ $prefillFaq->pertanyaan }}&rdquo;</em> yang telah dinonaktifkan. Riwayat versi sebelumnya akan tetap tersimpan dan tertaut pada FAQ baru ini.
                 </div>
             @endif
 
