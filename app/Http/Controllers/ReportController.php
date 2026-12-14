@@ -8,7 +8,6 @@ use App\Models\Faculty;
 use App\Models\Faq;
 use App\Models\QuestionSubmission;
 use App\Models\Search;
-use App\Models\Student;
 use App\Models\StudyProgram;
 use App\Models\User;
 use Barryvdh\DomPDF\Facade\Pdf;
@@ -218,7 +217,6 @@ class ReportController extends Controller
         if (Auth::user()?->role === 'super_admin') {
             $summaryRows[] = ['Total Akun Staf Sistem', User::count(), 'Aktif: ' . User::where('is_active', true)->count() . ', Nonaktif: ' . User::where('is_active', false)->count()];
             $summaryRows[] = ['Total Fakultas & Program Studi', Faculty::count() . ' / ' . StudyProgram::count(), 'Fakultas / Program Studi terdaftar'];
-            $summaryRows[] = ['Total Mahasiswa (NRP) Terdaftar', Student::count(), 'Aktif: ' . Student::where('is_active', true)->count()];
         }
 
         foreach ($summaryRows as $idx => $sRow) {

@@ -19,9 +19,4 @@ class StudyProgram extends Model
     {
         return $this->belongsTo(Faculty::class, 'faculty_id');
     }
-
-    public function students()
-    {
-        return $this->hasMany(Student::class, 'study_program_id');
-    }
 }
