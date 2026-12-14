@@ -1414,6 +1414,7 @@
                 </nav>
 
                 <div class="skms-nav-right">
+                    @include('skms.partials.help_button', ['variant' => 'hero'])
                     @if($studentNrp)
                         <div class="skms-nrp-pill" title="{{ session('student_faculty') ? session('student_faculty') . ' - ' . session('student_study_program') . ' (Angkatan ' . session('student_angkatan') . ')' : '' }}">
                             <span>
@@ -2007,5 +2008,6 @@
         </div>
         <button type="button" id="searchToastClose" class="skms-search-toast-close" title="Tutup">&times;</button>
     </div>
+    @include('skms.partials.help_modal', ['pageContext' => 'beranda'])
 </body>
 </html>
