@@ -138,7 +138,7 @@
                         Diajukan oleh <strong style="color: #1F1415;">{{ $ticket->nrp ? 'NRP ' . $ticket->nrp : 'Anonim (Tanpa NRP)' }}</strong>
                         &bull; {{ $ticket->created_at->format('d F Y, H:i') }}
                     </div>
-                    <div>
+                    <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
                         @if($ticket->status === 'answered')
                             <span style="background: #FDF2F3; color: #8B0D18; border: 1px solid #F1CFD3; font-size: 11.5px; font-weight: 700; padding: 3px 10px; border-radius: 999px;">
                                 &bull; Sudah dijawab
@@ -147,6 +147,11 @@
                             <span style="background: #FFF4EB; color: #B4690E; border: 1px solid #F5DFB0; font-size: 11.5px; font-weight: 700; padding: 3px 10px; border-radius: 999px;">
                                 Menunggu tanggapan
                             </span>
+                            @if($ticket->is_overdue)
+                                <span style="background: #FEE2E2; color: #991B1B; border: 1px solid #FCA5A5; font-size: 11.5px; font-weight: 700; padding: 3px 10px; border-radius: 999px;">
+                                    Overdue (Batas: {{ $ticket->due_at->format('d M Y, H:i') }} WIB)
+                                </span>
+                            @endif
                         @endif
                     </div>
                 </div>

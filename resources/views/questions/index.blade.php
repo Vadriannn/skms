@@ -11,7 +11,12 @@
             <h1 class="skmk-page-main-title">Tiket pertanyaan mahasiswa</h1>
             <p class="skmk-page-subtitle">Daftar antrean pertanyaan baru yang diajukan mahasiswa beridentitas NRP melalui portal Tanya Staf.</p>
         </div>
-        <div>
+        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+            @if($countOverdue > 0)
+                <span style="background: #FEE2E2; color: #991B1B; border: 1px solid #FCA5A5; font-size: 12px; font-weight: 700; padding: 5px 12px; border-radius: 9999px;">
+                    {{ $countOverdue }} overdue (&gt;3x24 jam kerja)
+                </span>
+            @endif
             <span style="background: {{ $countPending > 0 ? '#FFF4EB' : '#FDF2F3' }}; color: {{ $countPending > 0 ? '#B4690E' : '#8B0D18' }}; border: 1px solid {{ $countPending > 0 ? '#F5DFB0' : '#F1CFD3' }}; font-size: 12px; font-weight: 600; padding: 5px 12px; border-radius: 9999px;">
                 {{ $countPending }} menunggu tanggapan
             </span>
@@ -33,6 +38,18 @@
                style="padding-bottom: 12px; text-decoration: none; font-size: 13.5px; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; border-bottom: 2px solid {{ $status === 'pending' ? '#8B0D18' : 'transparent' }}; color: {{ $status === 'pending' ? '#8B0D18' : '#6B5B5D' }};">
                 <span>Menunggu tanggapan</span>
                 <span style="background: {{ $status === 'pending' ? '#FFF4EB' : '#F6F0F0' }}; color: {{ $status === 'pending' ? '#B4690E' : '#6B5B5D' }}; font-size: 11.5px; padding: 1px 8px; border-radius: 9999px;">{{ $countPending }}</span>
+            </a>
+
+            <a href="{{ route('questions.index', array_merge(request()->except('page'), ['status' => 'overdue'])) }}"
+               style="padding-bottom: 12px; text-decoration: none; font-size: 13.5px; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; border-bottom: 2px solid {{ $status === 'overdue' ? '#991B1B' : 'transparent' }}; color: {{ $status === 'overdue' ? '#991B1B' : '#6B5B5D' }};">
+                <span>Overdue</span>
+                <span style="background: {{ $countOverdue > 0 ? '#FEE2E2' : '#F6F0F0' }}; color: {{ $countOverdue > 0 ? '#991B1B' : '#6B5B5D' }}; font-size: 11.5px; padding: 1px 8px; border-radius: 9999px;">{{ $countOverdue }}</span>
+            </a>
+
+            <a href="{{ route('questions.index', array_merge(request()->except('page'), ['status' => 'not_overdue'])) }}"
+               style="padding-bottom: 12px; text-decoration: none; font-size: 13.5px; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; border-bottom: 2px solid {{ $status === 'not_overdue' ? '#047857' : 'transparent' }}; color: {{ $status === 'not_overdue' ? '#047857' : '#6B5B5D' }};">
+                <span>Tidak Overdue</span>
+                <span style="background: {{ $status === 'not_overdue' ? '#ECFDF5' : '#F6F0F0' }}; color: {{ $status === 'not_overdue' ? '#047857' : '#6B5B5D' }}; font-size: 11.5px; padding: 1px 8px; border-radius: 9999px;">{{ $countOnTime }}</span>
             </a>
 
             <a href="{{ route('questions.index', array_merge(request()->except('page'), ['status' => 'answered'])) }}"
@@ -98,7 +115,7 @@
             </thead>
             <tbody>
                 @forelse($tickets as $ticket)
-                    <tr>
+                    <tr style="{{ $ticket->is_overdue ? 'background-color: #FEF2F2;' : '' }}">
                         <td class="col-pertanyaan" style="padding: 16px 24px; max-width: 440px;">
                             <a href="{{ route('questions.show', $ticket->id) }}" class="validator-faq-link" style="font-weight: 600; font-size: 14px; color: #1F1415; display: block; margin-bottom: 4px; overflow-wrap: anywhere; word-break: break-word;">
                                 {{ \Illuminate\Support\Str::limit($ticket->pertanyaan, 110) }}
@@ -147,10 +164,21 @@
                                     </div>
                                 @endif
                             @else
-                                <span style="display: inline-flex; align-items: center; gap: 6px; background-color: #FFF4EB; color: #B4690E; border: 1px solid #F5DFB0; font-size: 11.5px; padding: 3px 10px; border-radius: 999px; font-weight: 600;">
-                                    <span style="width: 6px; height: 6px; border-radius: 50%; background: #D97706;"></span>
-                                    Menunggu tanggapan
-                                </span>
+                                <div style="display: flex; flex-direction: column; align-items: flex-start; gap: 5px;">
+                                    <span style="display: inline-flex; align-items: center; gap: 6px; background-color: #FFF4EB; color: #B4690E; border: 1px solid #F5DFB0; font-size: 11.5px; padding: 3px 10px; border-radius: 999px; font-weight: 600;">
+                                        <span style="width: 6px; height: 6px; border-radius: 50%; background: #D97706;"></span>
+                                        Menunggu tanggapan
+                                    </span>
+                                    @if($ticket->is_overdue)
+                                        <span style="display: inline-flex; align-items: center; gap: 5px; background-color: #FEE2E2; color: #991B1B; border: 1px solid #FCA5A5; font-size: 11px; padding: 2px 9px; border-radius: 999px; font-weight: 700;">
+                                            <span style="width: 6px; height: 6px; border-radius: 50%; background: #DC2626;"></span>
+                                            Overdue
+                                        </span>
+                                    @endif
+                                    <div style="font-size: 11px; color: {{ $ticket->is_overdue ? '#991B1B' : '#948486' }};">
+                                        Batas: {{ $ticket->due_at->format('d M Y, H:i') }} WIB
+                                    </div>
+                                </div>
                             @endif
                         </td>
 

@@ -38,15 +38,32 @@ class QuestionSubmissionController extends Controller
             $perPage = 10;
         }
 
-        // Hitung jumlah tiket untuk tab navigasi
+        // Hitung jumlah tiket untuk tab navigasi & status overdue (3x24 jam hari kerja)
         $countAll      = QuestionSubmission::count();
         $countPending  = QuestionSubmission::where('status', 'pending')->count();
         $countAnswered = QuestionSubmission::where('status', 'answered')->count();
+
+        $overdueIds = QuestionSubmission::where('status', 'pending')
+            ->get()
+            ->filter(fn (QuestionSubmission $ticket) => $ticket->is_overdue)
+            ->pluck('id')
+            ->all();
+
+        $countOverdue = count($overdueIds);
+        $countOnTime  = max(0, $countPending - $countOverdue);
 
         $query = QuestionSubmission::with(['faq', 'user']);
 
         if (in_array($status, ['pending', 'answered'], true)) {
             $query->where('status', $status);
+        } elseif ($status === 'overdue') {
+            $query->where('status', 'pending')
+                ->whereIn('id', empty($overdueIds) ? [0] : $overdueIds);
+        } elseif ($status === 'not_overdue') {
+            $query->where('status', 'pending');
+            if (!empty($overdueIds)) {
+                $query->whereNotIn('id', $overdueIds);
+            }
         }
 
         if ($search !== '') {
@@ -57,9 +74,15 @@ class QuestionSubmissionController extends Controller
             });
         }
 
-        // Prioritaskan tiket yang masih pending di urutan atas, lalu urutkan terbaru
+        // Prioritaskan tiket overdue di urutan paling atas, lalu pending lainnya, lalu yang sudah dijawab
+        if (!empty($overdueIds)) {
+            $idList = implode(',', array_map('intval', $overdueIds));
+            $query->orderByRaw("CASE WHEN id IN ({$idList}) THEN 0 WHEN status = 'pending' THEN 1 ELSE 2 END");
+        } else {
+            $query->orderByRaw("CASE WHEN status = 'pending' THEN 0 ELSE 1 END");
+        }
+
         $tickets = $query
-            ->orderByRaw("CASE WHEN status = 'pending' THEN 0 ELSE 1 END")
             ->latest()
             ->paginate($perPage)
             ->withQueryString();
@@ -71,6 +94,8 @@ class QuestionSubmissionController extends Controller
             'perPage',
             'countAll',
             'countPending',
+            'countOverdue',
+            'countOnTime',
             'countAnswered'
         ));
     }

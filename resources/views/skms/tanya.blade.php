@@ -810,12 +810,16 @@
                         Terima kasih telah menghubungi tim pengelola pengetahuan SKMS UBAYA. <strong>Mohon menunggu</strong>, staf kami akan meninjau pertanyaan Anda dan <strong>mengirimkan jawaban resminya ke email kampus Anda</strong>:
                     </p>
 
-                    <div style="display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; background: var(--skms-cloud); border: 1px solid var(--skms-border); border-radius: 10px; font-size: 14px; font-weight: 700; color: var(--skms-teal); margin-bottom: 22px;">
+                    <div style="display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; background: var(--skms-cloud); border: 1px solid var(--skms-border); border-radius: 10px; font-size: 14px; font-weight: 700; color: var(--skms-teal); margin-bottom: 14px;">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
                             <polyline points="22,6 12,13 2,6"></polyline>
                         </svg>
                         <span>{{ $ticket['email'] }}</span>
+                    </div>
+
+                    <div style="max-width: 540px; margin: 0 auto 20px; padding: 10px 16px; background: #FFF8EB; border: 1px solid #F5DFB0; border-radius: 10px; font-size: 13px; color: #8A4F08; line-height: 1.5;">
+                        <strong>Estimasi Waktu Tanggapan:</strong> Pertanyaan Anda akan dijawab maksimal dalam <strong>3&times;24 jam hari kerja</strong> (Senin&ndash;Jumat).
                     </div>
                 @else
                     <div style="display: inline-flex; align-items: center; gap: 8px; padding: 5px 14px; border-radius: 999px; background: #F1F5F4; color: #6B5B5D; font-size: 12px; font-weight: 700; margin-bottom: 14px;">
@@ -840,35 +844,14 @@
                     </div>
                 </div>
 
-                <p style="font-size: 12.5px; color: var(--skms-muted); margin: 0 0 18px;">
-                    Anda akan dialihkan otomatis kembali ke halaman Beranda dalam <strong id="redirectCountdown" style="color: var(--skms-teal);">5</strong> detik...
-                </p>
-
                 <a href="{{ route('skms.beranda') }}" class="skms-btn-submit-q" style="text-decoration: none;">
-                    <span>Kembali ke Beranda Sekarang</span>
+                    <span>Kembali ke Beranda</span>
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                         <line x1="5" y1="12" x2="19" y2="12"></line>
                         <polyline points="12 5 19 12 12 19"></polyline>
                     </svg>
                 </a>
             </div>
-
-            <script>
-                (function () {
-                    let seconds = 5;
-                    const el = document.getElementById('redirectCountdown');
-                    const timer = setInterval(function () {
-                        seconds--;
-                        if (el && seconds >= 0) {
-                            el.textContent = seconds;
-                        }
-                        if (seconds <= 0) {
-                            clearInterval(timer);
-                            window.location.href = "{{ route('skms.beranda') }}";
-                        }
-                    }, 1000);
-                })();
-            </script>
         @else
             @if(session('success'))
                 <div style="margin-bottom: 22px; padding: 14px 18px; border-radius: 12px; background: #FDF2F3; border: 1px solid #E5A032; color: #8B0D18; font-size: 13.5px; font-weight: 600; display: flex; align-items: center; gap: 10px;">

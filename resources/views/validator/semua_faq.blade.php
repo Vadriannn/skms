@@ -81,7 +81,7 @@
                            autocomplete="off">
                 </div>
                 <div class="faq-select-wrapper" style="width: 170px;">
-                    <select name="scope" id="scopeSelect" onchange="document.getElementById('semuaFaqFilterForm').submit()" class="faq-category-dropdown">
+                    <select name="scope" id="scopeSelect" class="faq-category-dropdown">
                         <option value="all"  {{ ($scope ?? 'all') === 'all'  ? 'selected' : '' }}>Semua validator</option>
                         <option value="mine" {{ ($scope ?? 'all') === 'mine' ? 'selected' : '' }}>Validasi saya saja</option>
                     </select>
@@ -90,7 +90,7 @@
                     </svg>
                 </div>
                 <div class="faq-select-wrapper" style="width: 165px;">
-                    <select name="status" id="statusSelect" onchange="document.getElementById('semuaFaqFilterForm').submit()" class="faq-category-dropdown">
+                    <select name="status" id="statusSelect" class="faq-category-dropdown">
                         <option value="">Semua status</option>
                         <option value="published" {{ ($status ?? '') === 'published' ? 'selected' : '' }}>Disetujui</option>
                         <option value="rejected"  {{ ($status ?? '') === 'rejected'  ? 'selected' : '' }}>Ditolak</option>
@@ -101,7 +101,7 @@
                     </svg>
                 </div>
                 <div class="faq-select-wrapper" style="width: 175px;">
-                    <select name="category_id" id="categorySelectSemua" onchange="document.getElementById('semuaFaqFilterForm').submit()" class="faq-category-dropdown">
+                    <select name="category_id" id="categorySelectSemua" class="faq-category-dropdown">
                         <option value="">Semua kategori</option>
                         @foreach($categories as $category)
                             <option value="{{ $category->id }}" {{ (string)($categoryId ?? '') === (string)$category->id ? 'selected' : '' }}>

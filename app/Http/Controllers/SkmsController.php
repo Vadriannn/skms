@@ -12,6 +12,7 @@ use App\Services\FaqVersionService;
 use App\Services\NrpValidationService;
 use App\Services\TfIdfService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 
@@ -84,25 +85,32 @@ class SkmsController extends Controller
         ]);
 
         // Kirim email peringatan login ke s{nrp}@student.ubaya.ac.id
+        // Cooldown 45 menit per kombinasi NRP + IP + perangkat (User-Agent)
         $studentEmail = "s{$nrp}@student.ubaya.ac.id";
         $loginTime    = now('Asia/Jakarta')->format('l, j F Y, g:i A') . ' WIB';
         $device       = $request->userAgent() ?: 'Tidak diketahui';
         $ipAddress    = $request->ip() ?: 'Tidak diketahui';
+        $cooldownKey  = 'skms_login_alert_cooldown:' . sha1($nrp . '|' . $ipAddress . '|' . $device);
 
-        try {
-            Mail::to($studentEmail)->send(new StudentLoginAlertMail(
-                nrp: $nrp,
-                studentEmail: $studentEmail,
-                loginTime: $loginTime,
-                device: $device,
-                ipAddress: $ipAddress,
-                facultyName: $faculty->nama,
-                studyProgramName: $program->nama,
-                angkatan: $angkatan,
-            ));
-            Log::info("Email peringatan login SKMS dikirim ke {$studentEmail}");
-        } catch (\Throwable $e) {
-            Log::warning("Gagal mengirim email peringatan login ke {$studentEmail}: " . $e->getMessage());
+        if (!Cache::has($cooldownKey)) {
+            try {
+                Mail::to($studentEmail)->send(new StudentLoginAlertMail(
+                    nrp: $nrp,
+                    studentEmail: $studentEmail,
+                    loginTime: $loginTime,
+                    device: $device,
+                    ipAddress: $ipAddress,
+                    facultyName: $faculty->nama,
+                    studyProgramName: $program->nama,
+                    angkatan: $angkatan,
+                ));
+                Cache::put($cooldownKey, true, now()->addMinutes(45));
+                Log::info("Email peringatan login SKMS dikirim ke {$studentEmail} (IP: {$ipAddress})");
+            } catch (\Throwable $e) {
+                Log::warning("Gagal mengirim email peringatan login ke {$studentEmail}: " . $e->getMessage());
+            }
+        } else {
+            Log::info("Email peringatan login SKMS dilewati untuk {$studentEmail} (cooldown 45 menit aktif untuk IP & perangkat yang sama)");
         }
 
         $identitySummary = "{$faculty->nama} - {$program->nama} (Angkatan {$angkatan})";

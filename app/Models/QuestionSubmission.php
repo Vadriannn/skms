@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -26,6 +27,32 @@ class QuestionSubmission extends Model
     public function getStudentEmailAttribute(): ?string
     {
         return $this->nrp ? 's' . $this->nrp . '@student.ubaya.ac.id' : null;
+    }
+
+    /**
+     * Batas waktu maksimal jawaban tiket: 3x24 jam hari kerja (Senin-Jumat) sejak pengajuan.
+     */
+    public function getDueAtAttribute(): Carbon
+    {
+        $cursor = ($this->created_at ?? now())->copy()->timezone('Asia/Jakarta');
+
+        if ($cursor->isWeekend()) {
+            $cursor = $cursor->nextWeekday()->startOfDay();
+        }
+
+        return $cursor->addWeekdays(3);
+    }
+
+    /**
+     * Cek apakah tiket berstatus overdue (masih pending dan melewati batas 3x24 jam hari kerja).
+     */
+    public function getIsOverdueAttribute(): bool
+    {
+        if ($this->status !== 'pending') {
+            return false;
+        }
+
+        return now('Asia/Jakarta')->greaterThan($this->due_at);
     }
 
     public function faq()
