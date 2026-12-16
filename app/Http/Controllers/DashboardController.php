@@ -40,7 +40,7 @@ class DashboardController extends Controller
     }
 
     /**
-     * Dashboard khusus peran Penyusun Informasi (Data Entry)
+     * Dashboard khusus peran Data Entry
      */
     public function dataEntry()
     {

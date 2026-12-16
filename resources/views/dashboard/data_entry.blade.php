@@ -6,7 +6,7 @@
 <div>
     <div class="skmk-page-intro">
         <div>
-            <h1 class="skmk-page-main-title">Ruang kerja penyusun informasi</h1>
+            <h1 class="skmk-page-main-title">Ruang kerja Data Entry</h1>
             <p class="skmk-page-subtitle">Susun draf baru, pantau antrean validasi, dan tindak lanjuti revisi.</p>
         </div>
         <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">

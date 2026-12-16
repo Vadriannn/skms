@@ -7,7 +7,7 @@
 
     <div class="skmk-page-intro">
         <div>
-            <h1 class="skmk-page-main-title">Ruang kerja validator</h1>
+            <h1 class="skmk-page-main-title">Ruang kerja Validator</h1>
             <p class="skmk-page-subtitle">Jaga kualitas dan akurasi informasi sebelum diterbitkan untuk mahasiswa.</p>
         </div>
         <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">

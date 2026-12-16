@@ -319,9 +319,9 @@
                         @php
                             $user = Auth::user();
                             $roleLabels = [
-                                'super_admin' => 'Administrator utama',
-                                'validator'   => 'Pengelola pengetahuan',
-                                'data_entry'  => 'Penyusun informasi',
+                                'super_admin' => 'Super Admin',
+                                'validator'   => 'Validator',
+                                'data_entry'  => 'Data Entry',
                             ];
                         @endphp
                         <a href="{{ route('skms.beranda') }}" target="_blank" title="Buka Portal Mahasiswa" style="color: var(--text-muted); display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; text-decoration: none; padding: 5px 10px; border-radius: 6px; border: 1px solid var(--border-color); background: var(--bg-page);">

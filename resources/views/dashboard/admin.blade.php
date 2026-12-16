@@ -3,7 +3,7 @@
 @section('content')
     <div class="skmk-page-intro">
         <div>
-            <h1 class="skmk-page-main-title">Ruang kerja administrator</h1>
+            <h1 class="skmk-page-main-title">Ruang kerja Super Admin</h1>
             <p class="skmk-page-subtitle">Pantau seluruh ekosistem pengetahuan, pengguna, dan aktivitas sistem.</p>
         </div>
         <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">

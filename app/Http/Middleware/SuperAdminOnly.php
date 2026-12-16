@@ -19,7 +19,7 @@ class SuperAdminOnly
         }
 
         if (Auth::user()->role !== 'super_admin') {
-            abort(403, 'Akses ditolak. Modul ini hanya dapat diakses oleh Administrator Utama (Super Admin).');
+            abort(403, 'Akses ditolak. Modul ini hanya dapat diakses oleh Super Admin.');
         }
 
         return $next($request);

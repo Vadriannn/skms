@@ -21,7 +21,7 @@ class KnowledgeGapAccess
         $userRole = Auth::user()->role;
 
         if (!in_array($userRole, ['super_admin', 'data_entry'])) {
-            abort(403, 'Akses ditolak. Modul ini hanya dapat diakses oleh Administrator Utama (Super Admin) dan Penyusun Informasi (Data Entry).');
+            abort(403, 'Akses ditolak. Modul ini hanya dapat diakses oleh Super Admin dan Data Entry.');
         }
 
         return $next($request);
