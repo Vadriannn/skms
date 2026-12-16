@@ -189,13 +189,18 @@
                 </div>
             @endif
 
-            <!-- Form Pertanyaan Lanjutan (Hanya Aktif Saat Status Answered) -->
+            <!-- Form Pertanyaan Lanjutan (Hanya Aktif Saat Status Terjawab & Belum Melebihi 2 Kali) -->
             @if($canSubmit)
                 <form action="{{ $submitUrl }}" method="POST" style="border-top: 1px solid #F3ECEC; padding-top: 20px;">
                     @csrf
-                    <label for="followup_message" style="display: block; font-size: 14px; font-weight: 700; color: #1F1415; margin-bottom: 6px;">
-                        Ajukan Pertanyaan Lanjutan
-                    </label>
+                    <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 6px;">
+                        <label for="followup_message" style="display: block; font-size: 14px; font-weight: 700; color: #1F1415;">
+                            Ajukan Pertanyaan Lanjutan
+                        </label>
+                        <span style="background: #EEF2FF; color: #3730A3; border: 1px solid #C7D2FE; font-size: 11.5px; font-weight: 700; padding: 3px 10px; border-radius: 999px;">
+                            Pertanyaan lanjutan ke-{{ $studentFollowupCount + 1 }} dari maks. {{ $maxFollowups }} kali
+                        </span>
+                    </div>
                     <p style="font-size: 12.5px; color: #6B5B5D; margin: 0 0 12px;">
                         Jelaskan bagian mana yang belum terjawab atau masih perlu klarifikasi dari jawaban sebelumnya.
                     </p>
@@ -220,6 +225,15 @@
                         </button>
                     </div>
                 </form>
+            @elseif($limitReached)
+                <div style="background: #FEF2F2; border: 1px solid #FCA5A5; border-radius: 12px; padding: 16px 18px; text-align: center;">
+                    <div style="font-size: 14px; font-weight: 700; color: #991B1B; margin-bottom: 4px;">
+                        Batas Maksimal Pertanyaan Lanjutan Tercapai ({{ $maxFollowups }}/{{ $maxFollowups }})
+                    </div>
+                    <div style="font-size: 13px; color: #6B5B5D;">
+                        Anda sudah mengajukan pertanyaan lanjutan sebanyak {{ $maxFollowups }} kali pada tiket ini. Jika masih ada kendala baru, silakan cari FAQ atau ajukan pertanyaan baru melalui Beranda SKMS.
+                    </div>
+                </div>
             @else
                 <div style="background: #FFF8EB; border: 1px solid #F5DFB0; border-radius: 12px; padding: 16px 18px; text-align: center;">
                     <div style="font-size: 14px; font-weight: 700; color: #8A4F08; margin-bottom: 4px;">

@@ -251,10 +251,11 @@ class QuestionSubmissionController extends Controller
         $this->ensureAuthorized();
 
         $validated = $request->validate([
-            'note'          => ['nullable', 'string', 'max:5000'],
+            'note'          => ['required', 'string', 'max:5000'],
             'foto_lampiran' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
             'link_video'    => ['nullable', 'url', 'max:500'],
         ], [
+            'note.required'       => 'Jawaban teks wajib diisi.',
             'note.max'            => 'Jawaban teks maksimal 5000 karakter.',
             'foto_lampiran.image' => 'Lampiran harus berupa file gambar/foto.',
             'foto_lampiran.mimes' => 'Format foto harus JPG, JPEG, PNG, atau WEBP.',
@@ -263,15 +264,14 @@ class QuestionSubmissionController extends Controller
             'link_video.max'      => 'Tautan video maksimal 500 karakter.',
         ]);
 
-        $noteText  = trim((string) ($validated['note'] ?? ''));
+        $noteText  = trim((string) $validated['note']);
         $videoUrl  = trim((string) ($validated['link_video'] ?? ''));
         $hasNewImg = $request->hasFile('foto_lampiran');
-        $hasOldImg = !empty($questionSubmission->foto_lampiran);
 
-        if ($noteText === '' && $videoUrl === '' && !$hasNewImg && !$hasOldImg) {
+        if ($noteText === '') {
             return back()
                 ->withInput()
-                ->withErrors(['direct_reply' => 'Isi minimal satu bentuk jawaban: teks, foto, atau link video.']);
+                ->withErrors(['note' => 'Jawaban teks wajib diisi dan tidak boleh hanya berisi spasi.']);
         }
 
         $fotoPath = $questionSubmission->foto_lampiran;

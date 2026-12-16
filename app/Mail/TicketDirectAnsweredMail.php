@@ -40,12 +40,16 @@ class TicketDirectAnsweredMail extends Mailable
                 ? $this->submission->followups()->where('sender_type', 'student')->latest('id')->first()
                 : null);
 
+        $followupUrl = $this->submission->student_followup_count < \App\Models\QuestionSubmission::MAX_STUDENT_FOLLOWUPS
+            ? $this->submission->followup_url
+            : null;
+
         return new Content(
             view: 'emails.ticket_direct_answered',
             with: [
                 'submission'     => $this->submission,
                 'studentEmail'   => $this->submission->student_email,
-                'followupUrl'    => $this->submission->followup_url,
+                'followupUrl'    => $followupUrl,
                 'latestFollowup' => $latestFollowup,
             ],
         );

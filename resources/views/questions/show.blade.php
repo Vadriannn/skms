@@ -446,11 +446,12 @@
 
                     <div class="form-group" style="margin-bottom: 12px;">
                         <label for="direct_note" style="display: block; font-size: 12.5px; font-weight: 600; color: #1F1415; margin-bottom: 6px;">
-                            Jawaban Teks (Opsional)
+                            Jawaban Teks <span style="color: #DC2626;">*</span>
                         </label>
                         <textarea id="direct_note"
                                   name="note"
                                   rows="4"
+                                  required
                                   placeholder="Tulis jawaban langsung untuk mahasiswa..."
                                   style="width: 100%; padding: 10px 12px; border: 1px solid var(--border-color); border-radius: 8px; font-family: inherit; font-size: 13px; resize: vertical;">{{ old('note', $ticket->faq_id ? '' : $ticket->note) }}</textarea>
                         @error('note')

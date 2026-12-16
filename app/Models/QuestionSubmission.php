@@ -11,6 +11,8 @@ class QuestionSubmission extends Model
 {
     use HasFactory;
 
+    public const MAX_STUDENT_FOLLOWUPS = 2;
+
     protected $table = 'question_submissions';
 
     protected $fillable = [
@@ -38,6 +40,29 @@ class QuestionSubmission extends Model
     public function getStudentEmailAttribute(): ?string
     {
         return $this->nrp ? 's' . $this->nrp . '@student.ubaya.ac.id' : null;
+    }
+
+    /**
+     * Hitung jumlah pertanyaan lanjutan yang sudah diajukan mahasiswa pada tiket ini.
+     */
+    public function getStudentFollowupCountAttribute(): int
+    {
+        if ($this->relationLoaded('followups')) {
+            return $this->followups->where('sender_type', 'student')->count();
+        }
+
+        return $this->exists
+            ? $this->followups()->where('sender_type', 'student')->count()
+            : 0;
+    }
+
+    /**
+     * Cek apakah mahasiswa masih boleh mengajukan pertanyaan lanjutan (status terjawab & maksimal 2 kali).
+     */
+    public function getCanSubmitFollowupAttribute(): bool
+    {
+        return $this->status === 'terjawab'
+            && $this->student_followup_count < self::MAX_STUDENT_FOLLOWUPS;
     }
 
     /**

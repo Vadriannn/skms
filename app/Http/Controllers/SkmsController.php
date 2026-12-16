@@ -696,15 +696,21 @@ class SkmsController extends Controller
 
         $questionSubmission->load(['faq.categories', 'user', 'followups.user', 'followups.faq']);
 
-        $canSubmit = ($questionSubmission->status === 'terjawab');
-        $submitUrl = URL::signedRoute('skms.tiket.followup.store', [
+        $studentFollowupCount = $questionSubmission->student_followup_count;
+        $maxFollowups         = QuestionSubmission::MAX_STUDENT_FOLLOWUPS;
+        $limitReached         = $studentFollowupCount >= $maxFollowups;
+        $canSubmit            = $questionSubmission->can_submit_followup;
+        $submitUrl            = URL::signedRoute('skms.tiket.followup.store', [
             'questionSubmission' => $questionSubmission->id,
         ]);
 
         return view('skms.followup', [
-            'ticket'    => $questionSubmission,
-            'canSubmit' => $canSubmit,
-            'submitUrl' => $submitUrl,
+            'ticket'               => $questionSubmission,
+            'canSubmit'            => $canSubmit,
+            'limitReached'         => $limitReached,
+            'studentFollowupCount' => $studentFollowupCount,
+            'maxFollowups'         => $maxFollowups,
+            'submitUrl'            => $submitUrl,
         ]);
     }
 
@@ -715,6 +721,11 @@ class SkmsController extends Controller
     {
         if (empty($questionSubmission->nrp)) {
             abort(403, 'Pertanyaan lanjutan hanya tersedia untuk pengajuan yang mencantumkan NRP.');
+        }
+
+        if ($questionSubmission->student_followup_count >= QuestionSubmission::MAX_STUDENT_FOLLOWUPS) {
+            return redirect($questionSubmission->followup_url)
+                ->with('error', 'Batas maksimal pertanyaan lanjutan (2 kali) untuk tiket ini telah tercapai.');
         }
 
         if ($questionSubmission->status !== 'terjawab') {
