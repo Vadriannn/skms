@@ -1,5 +1,5 @@
 @extends('layouts.app', [
-    'title' => 'Analitik Kesenjangan Pengetahuan - SKMS'
+    'title' => 'Knowledge Gap Analytics - SKMS'
 ])
 
 @section('content')
@@ -11,7 +11,7 @@
             <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 4px;">
                 <span class="badge badge-emerald" style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px;">MODUL ANALITIK PENCARIAN</span>
             </div>
-            <h1 class="skmk-page-main-title">Analitik Kesenjangan Pengetahuan</h1>
+            <h1 class="skmk-page-main-title">Knowledge Gap Analytics</h1>
             <p class="skmk-page-subtitle">Deteksi dan analisis kata kunci pencarian mahasiswa yang belum terjawab atau belum memiliki FAQ relevan di sistem.</p>
         </div>
         <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
@@ -186,7 +186,7 @@
                     <line x1="9" y1="9" x2="9.01" y2="9"></line>
                     <line x1="15" y1="9" x2="15.01" y2="9"></line>
                 </svg>
-                <div style="font-size: 14px; font-weight: 700; color: #1F1415; margin-bottom: 4px;">Tidak Ada Kesenjangan Pengetahuan Aktif</div>
+                <div style="font-size: 14px; font-weight: 700; color: #1F1415; margin-bottom: 4px;">Tidak Ada Knowledge Gap Aktif</div>
                 <div style="font-size: 12.5px; color: var(--text-muted); max-width: 440px; margin: 0 auto;">
                     Luar biasa! Seluruh riwayat pencarian mahasiswa pada rentang waktu ini telah memiliki FAQ yang relevan di sistem.
                 </div>

@@ -206,7 +206,7 @@
                                 </li>
                                 <li>
                                     <a href="{{ route('analytics.knowledge_gap') }}" class="sidebar-sublink {{ request()->routeIs('analytics.knowledge_gap*') ? 'active' : '' }}">
-                                        <span>Kesenjangan pengetahuan</span>
+                                        <span>Knowledge Gap</span>
                                     </a>
                                 </li>
                             </ul>
@@ -308,7 +308,7 @@
                             elseif (request()->routeIs('faculties.*')) $crumbTitle = 'Fakultas & Prodi';
                             elseif (request()->routeIs('activity_logs.*')) $crumbTitle = 'Log aktivitas';
                             elseif (request()->routeIs('analytics.performance*')) $crumbTitle = 'Analitik performa sistem';
-                            elseif (request()->routeIs('analytics.knowledge_gap*')) $crumbTitle = 'Kesenjangan pengetahuan';
+                            elseif (request()->routeIs('analytics.knowledge_gap*')) $crumbTitle = 'Knowledge Gap';
                             elseif (request()->routeIs('settings.*')) $crumbTitle = 'Pengaturan akun';
                         @endphp
                         {{ $crumbTitle }}

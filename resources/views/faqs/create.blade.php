@@ -56,7 +56,7 @@
                             <line x1="12" y1="8" x2="12" y2="12"></line>
                             <line x1="12" y1="16" x2="12.01" y2="16"></line>
                         </svg>
-                        <strong style="color: #0D7F74;">Penyusunan FAQ dari Kesenjangan Pengetahuan</strong>
+                        <strong style="color: #0D7F74;">Penyusunan FAQ dari Knowledge Gap</strong>
                     </div>
                     <div style="color: #3D524E; line-height: 1.5;">
                         Pertanyaan di bawah ini telah diisi awal dari kata kunci pencarian mahasiswa: <strong>&ldquo;{{ request()->query('pertanyaan') }}&rdquo;</strong>. Silakan lengkapi atau sesuaikan redaksi pertanyaan dan masukkan jawaban resmi sebelum diajukan ke Validator.

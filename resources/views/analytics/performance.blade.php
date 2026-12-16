@@ -23,7 +23,7 @@
             @include('reports.partials.export_buttons')
             @if(Auth::check() && in_array(Auth::user()->role, ['super_admin', 'data_entry']))
                 <a href="{{ route('analytics.knowledge_gap') }}" class="btn-secondary" style="display: inline-flex; align-items: center; gap: 6px; padding: 9px 14px; font-size: 13px; font-weight: 600; color: #1F1415; text-decoration: none;">
-                    <span>Kesenjangan Pengetahuan</span>
+                    <span>Knowledge Gap</span>
                     <span>&rarr;</span>
                 </a>
             @endif
