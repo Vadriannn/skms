@@ -214,9 +214,20 @@
 
                             <!-- Box Pertanyaan Mahasiswa -->
                             <div class="box-pertanyaan">
-                                <div class="box-title">Pertanyaan yang Anda Ajukan:</div>
+                                <div class="box-title">Pertanyaan {{ !empty($latestFollowup) ? 'Awal ' : '' }}yang Anda Ajukan:</div>
                                 <p>&ldquo;{{ $submission->pertanyaan }}&rdquo;</p>
                             </div>
+
+                            @if(!empty($latestFollowup))
+                                <div style="background-color: #F5F7FF; border: 1px solid #C7D2FE; border-radius: 10px; padding: 14px 16px; margin-bottom: 16px;">
+                                    <div style="font-size: 11px; font-weight: 700; color: #3730A3; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px;">
+                                        Pertanyaan Lanjutan Anda{{ $latestFollowup->created_at ? ' (' . $latestFollowup->created_at->format('d M Y, H:i') . ')' : '' }}:
+                                    </div>
+                                    <div style="font-size: 13.5px; font-weight: 600; color: #1F1415; line-height: 1.55;">
+                                        &ldquo;{!! nl2br(e($latestFollowup->message)) !!}&rdquo;
+                                    </div>
+                                </div>
+                            @endif
 
                             <!-- Box Jawaban Resmi / FAQ -->
                             <div class="box-jawaban">
@@ -267,6 +278,20 @@
                                     {{ route('skms.faq.show', $faq->id) }}
                                 </a>
                             </div>
+
+                            @if(!empty($followupUrl))
+                                <div style="margin-top: 22px; padding: 18px 16px; background-color: #FFF8EB; border: 1px solid #F5DFB0; border-radius: 10px; text-align: center;">
+                                    <div style="font-size: 13.5px; font-weight: 700; color: #8A4F08; margin-bottom: 6px;">
+                                        Apakah jawaban di atas belum menyelesaikan permasalahan Anda?
+                                    </div>
+                                    <div style="font-size: 12.5px; color: #6B5B5D; margin-bottom: 14px; line-height: 1.5;">
+                                        Jika masih ada bagian yang belum terjawab, Anda dapat mengajukan pertanyaan lanjutan langsung pada tiket ini tanpa perlu login ulang.
+                                    </div>
+                                    <a href="{{ $followupUrl }}" target="_blank" style="display: inline-block; padding: 10px 20px; background-color: #8B0D18; color: #FFFFFF; font-size: 13px; font-weight: 700; text-decoration: none; border-radius: 8px;">
+                                        Ajukan Pertanyaan Lanjutan &rarr;
+                                    </a>
+                                </div>
+                            @endif
                         </div>
 
                         <!-- Footer -->

@@ -1056,8 +1056,26 @@
                                     Baca Panduan FAQ Terkait: &ldquo;{{ $qItem->faq->pertanyaan }}&rdquo; &rarr;
                                 </a>
                             </div>
-                            @elseif($qItem->note)
-                            <div>{!! nl2br(e($qItem->note)) !!}</div>
+                            @elseif($qItem->note || $qItem->foto_lampiran || $qItem->link_video)
+                                @if($qItem->note)
+                                    <div style="margin-bottom: {{ ($qItem->foto_lampiran || $qItem->link_video) ? '10px' : '0' }};">{!! nl2br(e($qItem->note)) !!}</div>
+                                @endif
+                                @if($qItem->foto_lampiran)
+                                    <div style="margin-bottom: {{ $qItem->link_video ? '10px' : '0' }};">
+                                        <a href="{{ route('skms.tiket.foto', $qItem->id) }}" target="_blank" style="display: inline-block;">
+                                            <img src="{{ route('skms.tiket.foto', $qItem->id) }}"
+                                                 alt="{{ $qItem->foto_nama_asli ?: 'Foto Jawaban' }}"
+                                                 style="max-width: 100%; max-height: 220px; border-radius: 8px; border: 1px solid var(--skms-border); display: block;">
+                                        </a>
+                                    </div>
+                                @endif
+                                @if($qItem->link_video)
+                                    <div>
+                                        <a href="{{ $qItem->link_video }}" target="_blank" rel="noopener noreferrer" style="font-size: 12.5px; font-weight: 700; color: var(--skms-teal); text-decoration: none; word-break: break-all;">
+                                            &#9654; Tonton Video Terkait: {{ $qItem->link_video }}
+                                        </a>
+                                    </div>
+                                @endif
                             @endif
                         </div>
                         @elseif($qItem->faq && in_array($qItem->faq->status, ['menunggu', 'revisi', 'draf']))

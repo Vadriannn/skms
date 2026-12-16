@@ -3,14 +3,17 @@
 namespace App\Http\Controllers;
 
 use App\Mail\FaqAnsweredMail;
+use App\Mail\TicketDirectAnsweredMail;
 use App\Models\ActivityLog;
 use App\Models\Faq;
+use App\Models\QuestionFollowup;
 use App\Models\QuestionSubmission;
 use App\Services\TfIdfService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 
 class QuestionSubmissionController extends Controller
@@ -64,7 +67,7 @@ class QuestionSubmissionController extends Controller
         $countOverdue = count($overdueIds);
         $countOnTime  = max(0, $countPending - $countOverdue);
 
-        $query = QuestionSubmission::with(['faq', 'user']);
+        $query = QuestionSubmission::with(['faq', 'user', 'followups']);
 
         if (in_array($status, ['menunggu', 'terjawab'], true)) {
             $query->where('status', $status);
@@ -118,7 +121,7 @@ class QuestionSubmissionController extends Controller
     {
         $this->ensureAuthorized();
 
-        $questionSubmission->load(['faq.categories', 'user']);
+        $questionSubmission->load(['faq.categories', 'user', 'followups.user', 'followups.faq']);
 
         $similarity = $tfIdf->checkSimilarity($questionSubmission->pertanyaan, 0.20, null, 'terbit');
         $similarCandidates = collect($similarity['candidates'] ?? [])->take(5);
@@ -201,12 +204,24 @@ class QuestionSubmissionController extends Controller
 
         $faq = Faq::findOrFail($validated['faq_id']);
 
+        $hadFollowup = $questionSubmission->is_followup || $questionSubmission->followups()->exists();
+
         $questionSubmission->update([
             'faq_id'  => $faq->id,
             'user_id' => Auth::id(),
             'note'    => null,
             'status'  => 'terjawab',
         ]);
+
+        if ($hadFollowup) {
+            QuestionFollowup::create([
+                'question_submission_id' => $questionSubmission->id,
+                'sender_type'            => 'staff',
+                'user_id'                => Auth::id(),
+                'faq_id'                 => $faq->id,
+                'message'                => 'Ditautkan ke FAQ #' . $faq->id . ': ' . $faq->pertanyaan,
+            ]);
+        }
 
         ActivityLog::log(
             Auth::user()->name . " menyelesaikan Tiket Pertanyaan #{$questionSubmission->id}" . ($questionSubmission->nrp ? " (NRP {$questionSubmission->nrp})" : "") . " dengan menautkan ke FAQ #{$faq->id}: \"{$faq->pertanyaan}\"",
@@ -224,7 +239,106 @@ class QuestionSubmissionController extends Controller
         }
 
         return redirect()
-            ->route('questions.show', $questionSubmission->id)
-            ->with('success', 'Tiket #' . $questionSubmission->id . ' berhasil ditautkan ke FAQ #' . $faq->id . ' dan ditandai sebagai Terjawab!');
+            ->route('questions.index')
+            ->with('success', 'Tiket #' . $questionSubmission->id . ' berhasil ditautkan ke FAQ #' . $faq->id . ' dan sudah berhasil dijawab!');
+    }
+
+    /**
+     * Alur Kerja Penanganan Tiket 3: Jawab Langsung Tanpa FAQ (Teks, Foto, dan/atau Link Video).
+     */
+    public function replyDirect(Request $request, QuestionSubmission $questionSubmission)
+    {
+        $this->ensureAuthorized();
+
+        $validated = $request->validate([
+            'note'          => ['nullable', 'string', 'max:5000'],
+            'foto_lampiran' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+            'link_video'    => ['nullable', 'url', 'max:500'],
+        ], [
+            'note.max'            => 'Jawaban teks maksimal 5000 karakter.',
+            'foto_lampiran.image' => 'Lampiran harus berupa file gambar/foto.',
+            'foto_lampiran.mimes' => 'Format foto harus JPG, JPEG, PNG, atau WEBP.',
+            'foto_lampiran.max'   => 'Ukuran foto maksimal 5 MB.',
+            'link_video.url'      => 'Format tautan video tidak valid (harus diawali http:// atau https://).',
+            'link_video.max'      => 'Tautan video maksimal 500 karakter.',
+        ]);
+
+        $noteText  = trim((string) ($validated['note'] ?? ''));
+        $videoUrl  = trim((string) ($validated['link_video'] ?? ''));
+        $hasNewImg = $request->hasFile('foto_lampiran');
+        $hasOldImg = !empty($questionSubmission->foto_lampiran);
+
+        if ($noteText === '' && $videoUrl === '' && !$hasNewImg && !$hasOldImg) {
+            return back()
+                ->withInput()
+                ->withErrors(['direct_reply' => 'Isi minimal satu bentuk jawaban: teks, foto, atau link video.']);
+        }
+
+        $fotoPath = $questionSubmission->foto_lampiran;
+        $fotoName = $questionSubmission->foto_nama_asli;
+
+        if ($hasNewImg) {
+            if ($fotoPath && Storage::disk('public')->exists($fotoPath)) {
+                Storage::disk('public')->delete($fotoPath);
+            }
+            $file     = $request->file('foto_lampiran');
+            $fotoPath = $file->store('ticket-attachments', 'public');
+            $fotoName = $file->getClientOriginalName();
+        }
+
+        $hadFollowup = $questionSubmission->is_followup || $questionSubmission->followups()->exists();
+
+        $questionSubmission->update([
+            'faq_id'         => null,
+            'user_id'        => Auth::id(),
+            'note'           => $noteText !== '' ? $noteText : null,
+            'foto_lampiran'  => $fotoPath,
+            'foto_nama_asli' => $fotoName,
+            'link_video'     => $videoUrl !== '' ? $videoUrl : null,
+            'status'         => 'terjawab',
+        ]);
+
+        if ($hadFollowup) {
+            QuestionFollowup::create([
+                'question_submission_id' => $questionSubmission->id,
+                'sender_type'            => 'staff',
+                'user_id'                => Auth::id(),
+                'message'                => $noteText !== '' ? $noteText : null,
+                'foto_lampiran'          => $fotoPath,
+                'foto_nama_asli'         => $fotoName,
+                'link_video'             => $videoUrl !== '' ? $videoUrl : null,
+            ]);
+        }
+
+        ActivityLog::log(
+            Auth::user()->name . " menjawab langsung Tiket Pertanyaan #{$questionSubmission->id}" . ($questionSubmission->nrp ? " (NRP {$questionSubmission->nrp})" : "") . " tanpa menautkan ke FAQ.",
+            'faq'
+        );
+
+        if (!empty($questionSubmission->nrp)) {
+            $recipientEmail = $questionSubmission->student_email;
+            try {
+                Mail::to($recipientEmail)->send(new TicketDirectAnsweredMail($questionSubmission->fresh(['user'])));
+                Log::info("Email jawaban langsung berhasil dikirim ke {$recipientEmail} untuk Tiket #{$questionSubmission->id}");
+            } catch (\Throwable $e) {
+                Log::error("Gagal mengirim email jawaban langsung ke {$recipientEmail} untuk Tiket #{$questionSubmission->id}: " . $e->getMessage());
+            }
+        }
+
+        return redirect()
+            ->route('questions.index')
+            ->with('success', 'Tiket #' . $questionSubmission->id . ' sudah berhasil dijawab langsung!');
+    }
+
+    /**
+     * Tampilkan foto lampiran jawaban langsung tiket secara aman.
+     */
+    public function viewFoto(QuestionSubmission $questionSubmission)
+    {
+        if (empty($questionSubmission->foto_lampiran) || !Storage::disk('public')->exists($questionSubmission->foto_lampiran)) {
+            abort(404, 'Foto lampiran tidak ditemukan.');
+        }
+
+        return Storage::disk('public')->response($questionSubmission->foto_lampiran);
     }
 }

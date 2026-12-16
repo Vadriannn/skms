@@ -5,6 +5,7 @@ namespace App\Models;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\URL;
 
 class QuestionSubmission extends Model
 {
@@ -16,9 +17,19 @@ class QuestionSubmission extends Model
         'nrp',
         'pertanyaan',
         'status',
+        'is_followup',
+        'last_followup_at',
         'note',
+        'foto_lampiran',
+        'foto_nama_asli',
+        'link_video',
         'faq_id',
         'user_id',
+    ];
+
+    protected $casts = [
+        'is_followup'      => 'boolean',
+        'last_followup_at' => 'datetime',
     ];
 
     /**
@@ -30,11 +41,25 @@ class QuestionSubmission extends Model
     }
 
     /**
-     * Batas waktu maksimal jawaban tiket: 3x24 jam hari kerja (Senin-Jumat) sejak pengajuan.
+     * Signed URL khusus agar mahasiswa dapat mengajukan pertanyaan lanjutan dari email.
+     */
+    public function getFollowupUrlAttribute(): ?string
+    {
+        if (empty($this->nrp) || empty($this->id)) {
+            return null;
+        }
+
+        return URL::signedRoute('skms.tiket.followup', ['questionSubmission' => $this->id]);
+    }
+
+    /**
+     * Batas waktu maksimal jawaban tiket: 3x24 jam hari kerja (Senin-Jumat)
+     * dihitung dari waktu pertanyaan lanjutan terakhir (jika ada) atau created_at.
      */
     public function getDueAtAttribute(): Carbon
     {
-        $cursor = ($this->created_at ?? now())->copy()->timezone('Asia/Jakarta');
+        $baseTime = $this->last_followup_at ?? $this->created_at ?? now();
+        $cursor   = $baseTime->copy()->timezone('Asia/Jakarta');
 
         if ($cursor->isWeekend()) {
             $cursor = $cursor->nextWeekday()->startOfDay();
@@ -63,5 +88,10 @@ class QuestionSubmission extends Model
     public function user()
     {
         return $this->belongsTo(User::class, 'user_id');
+    }
+
+    public function followups()
+    {
+        return $this->hasMany(QuestionFollowup::class, 'question_submission_id')->oldest();
     }
 }

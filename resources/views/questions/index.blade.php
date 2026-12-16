@@ -145,6 +145,10 @@
                                     <span>FAQ #{{ $ticket->faq->id }}</span>
                                     <span>&#8599;</span>
                                 </a>
+                            @elseif($ticket->status === 'terjawab')
+                                <span style="display: inline-flex; align-items: center; gap: 5px; background: #ECFDF5; color: #047857; border: 1px solid #A7F3D0; font-size: 11.5px; font-weight: 600; padding: 3px 10px; border-radius: 6px;">
+                                    Dijawab Langsung
+                                </span>
                             @elseif($ticket->user)
                                 <span style="font-size: 12.5px; color: #3E2F30;">
                                     Ditangani oleh <strong>{{ $ticket->user->name }}</strong>
@@ -168,6 +172,12 @@
                                         <span style="width: 6px; height: 6px; border-radius: 50%; background: #D97706;"></span>
                                         Menunggu tanggapan
                                     </span>
+                                    @if($ticket->is_followup)
+                                        <span style="display: inline-flex; align-items: center; gap: 5px; background-color: #EEF2FF; color: #3730A3; border: 1px solid #C7D2FE; font-size: 11px; padding: 2px 9px; border-radius: 999px; font-weight: 700;">
+                                            <span style="width: 6px; height: 6px; border-radius: 50%; background: #4F46E5;"></span>
+                                            Pertanyaan Lanjutan
+                                        </span>
+                                    @endif
                                     @if($ticket->is_overdue)
                                         <span style="display: inline-flex; align-items: center; gap: 5px; background-color: #FEE2E2; color: #991B1B; border: 1px solid #FCA5A5; font-size: 11px; padding: 2px 9px; border-radius: 999px; font-weight: 700;">
                                             <span style="width: 6px; height: 6px; border-radius: 50%; background: #DC2626;"></span>

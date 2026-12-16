@@ -45,13 +45,21 @@ class FaqAnsweredMail extends Mailable
      */
     public function content(): Content
     {
+        $latestFollowup = $this->submission->relationLoaded('followups')
+            ? $this->submission->followups->where('sender_type', 'student')->sortByDesc('id')->first()
+            : ($this->submission->exists
+                ? $this->submission->followups()->where('sender_type', 'student')->latest('id')->first()
+                : null);
+
         return new Content(
             view: 'emails.faq_answered',
             with: [
-                'submission'   => $this->submission,
-                'faq'          => $this->faq,
-                'scenario'     => $this->scenario,
-                'studentEmail' => $this->submission->student_email,
+                'submission'     => $this->submission,
+                'faq'            => $this->faq,
+                'scenario'       => $this->scenario,
+                'studentEmail'   => $this->submission->student_email,
+                'followupUrl'    => $this->submission->followup_url,
+                'latestFollowup' => $latestFollowup,
             ],
         );
     }

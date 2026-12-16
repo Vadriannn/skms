@@ -147,6 +147,11 @@
                             <span style="background: #FFF4EB; color: #B4690E; border: 1px solid #F5DFB0; font-size: 11.5px; font-weight: 700; padding: 3px 10px; border-radius: 999px;">
                                 Menunggu tanggapan
                             </span>
+                            @if($ticket->is_followup)
+                                <span style="background: #EEF2FF; color: #3730A3; border: 1px solid #C7D2FE; font-size: 11.5px; font-weight: 700; padding: 3px 10px; border-radius: 999px;">
+                                    Pertanyaan Lanjutan (Follow-Up)
+                                </span>
+                            @endif
                             @if($ticket->is_overdue)
                                 <span style="background: #FEE2E2; color: #991B1B; border: 1px solid #FCA5A5; font-size: 11.5px; font-weight: 700; padding: 3px 10px; border-radius: 999px;">
                                     Terlambat (Batas: {{ $ticket->due_at->format('d M Y, H:i') }} WIB)
@@ -178,7 +183,7 @@
                 @endif
             </div>
 
-            @if($ticket->note || $ticket->faq)
+            @if($ticket->note || $ticket->faq || $ticket->foto_lampiran || $ticket->link_video)
                 <!-- Kartu Riwayat Tanggapan Staf (Jika Sudah Pernah Ditangani) -->
                 <div style="background: #FDF2F3; border: 1px solid #F1CFD3; border-radius: 14px; padding: 20px 24px; margin-bottom: 20px;">
                     <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 8px;">
@@ -198,6 +203,30 @@
                         </div>
                     @endif
 
+                    @if($ticket->foto_lampiran)
+                        <div style="background: #FFFFFF; border: 1px solid #F1CFD3; border-radius: 10px; padding: 12px 14px; margin-bottom: 12px;">
+                            <div style="font-size: 11px; font-weight: 700; color: #8B0D18; text-transform: uppercase; margin-bottom: 8px;">
+                                Lampiran Foto ({{ $ticket->foto_nama_asli ?: 'Foto Jawaban' }})
+                            </div>
+                            <a href="{{ route('skms.tiket.foto', $ticket->id) }}" target="_blank" style="display: inline-block;">
+                                <img src="{{ route('skms.tiket.foto', $ticket->id) }}"
+                                     alt="{{ $ticket->foto_nama_asli ?: 'Foto Jawaban' }}"
+                                     style="max-width: 100%; max-height: 280px; border-radius: 8px; border: 1px solid #ECE4E5; display: block;">
+                            </a>
+                        </div>
+                    @endif
+
+                    @if($ticket->link_video)
+                        <div style="background: #FFFFFF; border: 1px solid #F1CFD3; border-radius: 10px; padding: 10px 14px; margin-bottom: 12px; font-size: 13px;">
+                            <span style="font-size: 11px; font-weight: 700; color: #8B0D18; text-transform: uppercase; display: block; margin-bottom: 4px;">
+                                Tautan Video
+                            </span>
+                            <a href="{{ $ticket->link_video }}" target="_blank" rel="noopener noreferrer" style="color: #8B0D18; font-weight: 600; word-break: break-all;">
+                                {{ $ticket->link_video }}
+                            </a>
+                        </div>
+                    @endif
+
                     @if($ticket->faq)
                         <div style="background: #FFFFFF; border: 1px solid #F1CFD3; border-radius: 10px; padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
                             <div>
@@ -214,6 +243,44 @@
                             </a>
                         </div>
                     @endif
+                </div>
+            @endif
+
+            @if($ticket->followups->count() > 0)
+                <!-- Kartu Kronologi Pertanyaan Lanjutan (Follow-Up) -->
+                <div style="background: #FFFFFF; border: 1px solid var(--border-color); border-radius: 14px; padding: 22px 26px; margin-bottom: 20px;">
+                    <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 14px;">
+                        <h3 style="font-size: 15px; font-weight: 700; color: #1F1415; margin: 0;">
+                            Kronologi Pertanyaan Lanjutan (Follow-Up)
+                        </h3>
+                        <span style="background: #EEF2FF; color: #3730A3; border: 1px solid #C7D2FE; font-size: 11.5px; font-weight: 700; padding: 2px 10px; border-radius: 999px;">
+                            {{ $ticket->followups->count() }} riwayat lanjutan
+                        </span>
+                    </div>
+
+                    @foreach($ticket->followups as $item)
+                        <div style="padding: 12px 15px; border-radius: 10px; margin-bottom: 10px; border: 1px solid {{ $item->sender_type === 'student' ? '#C7D2FE' : '#F1CFD3' }}; background: {{ $item->sender_type === 'student' ? '#F5F7FF' : '#FDF2F3' }};">
+                            <div style="font-size: 11.5px; font-weight: 700; color: {{ $item->sender_type === 'student' ? '#3730A3' : '#8B0D18' }}; margin-bottom: 4px;">
+                                {{ $item->sender_type === 'student' ? 'Pertanyaan Lanjutan Mahasiswa (NRP ' . $ticket->nrp . ')' : 'Tanggapan Staf (' . ($item->user?->name ?? 'Staf') . ')' }}
+                                &bull; {{ $item->created_at->format('d M Y, H:i') }}
+                            </div>
+                            @if($item->message)
+                                <div style="font-size: 13.5px; color: #1F1415; line-height: 1.55;">
+                                    {!! nl2br(e($item->message)) !!}
+                                </div>
+                            @endif
+                            @if($item->faq)
+                                <div style="font-size: 12px; color: #8B0D18; font-weight: 600; margin-top: 4px;">
+                                    FAQ #{{ $item->faq->id }}: {{ $item->faq->pertanyaan }}
+                                </div>
+                            @endif
+                            @if($item->link_video)
+                                <div style="font-size: 12px; margin-top: 4px;">
+                                    <a href="{{ $item->link_video }}" target="_blank" style="color: #8B0D18;">{{ $item->link_video }}</a>
+                                </div>
+                            @endif
+                        </div>
+                    @endforeach
                 </div>
             @endif
 
@@ -338,7 +405,7 @@
             </div>
 
             <!-- KARTU 2: BUAT DRAF FAQ BARU DARI TIKET -->
-            <div style="background: #FDF2F3; border: 1px solid #F1CFD3; border-radius: 14px; padding: 22px;">
+            <div style="background: #FDF2F3; border: 1px solid #F1CFD3; border-radius: 14px; padding: 22px; margin-bottom: 16px;">
                 <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
                     <span style="width: 24px; height: 24px; border-radius: 6px; background: #8B0D18; color: #FFFFFF; font-size: 12px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center;">2</span>
                     <h3 style="font-size: 15px; font-weight: 700; color: #1F1415; margin: 0;">
@@ -354,6 +421,82 @@
                     </svg>
                     <span>Buat Draf FAQ Baru dari Tiket Ini</span>
                 </a>
+            </div>
+
+            <!-- KARTU 3: JAWAB LANGSUNG TANPA FAQ (TEKS, FOTO, ATAU LINK VIDEO) -->
+            <div style="background: #FFFFFF; border: 1px solid var(--border-color); border-radius: 14px; padding: 22px;">
+                <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
+                    <span style="width: 24px; height: 24px; border-radius: 6px; background: #047857; color: #FFFFFF; font-size: 12px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center;">3</span>
+                    <h3 style="font-size: 15px; font-weight: 700; color: #1F1415; margin: 0;">
+                        Jawab Langsung (Tanpa FAQ)
+                    </h3>
+                </div>
+                <p style="font-size: 12.5px; color: #6B5B5D; margin: 0 0 14px; line-height: 1.5;">
+                    Balas pertanyaan mahasiswa secara langsung menggunakan teks, foto, dan/atau link video tanpa membuat atau menautkan FAQ.
+                </p>
+
+                <form action="{{ route('questions.reply_direct', $ticket->id) }}" method="POST" enctype="multipart/form-data">
+                    @csrf
+
+                    @error('direct_reply')
+                        <div style="background: #FEE2E2; color: #991B1B; border: 1px solid #FCA5A5; border-radius: 8px; padding: 8px 12px; font-size: 12px; margin-bottom: 12px;">
+                            {{ $message }}
+                        </div>
+                    @enderror
+
+                    <div class="form-group" style="margin-bottom: 12px;">
+                        <label for="direct_note" style="display: block; font-size: 12.5px; font-weight: 600; color: #1F1415; margin-bottom: 6px;">
+                            Jawaban Teks (Opsional)
+                        </label>
+                        <textarea id="direct_note"
+                                  name="note"
+                                  rows="4"
+                                  placeholder="Tulis jawaban langsung untuk mahasiswa..."
+                                  style="width: 100%; padding: 10px 12px; border: 1px solid var(--border-color); border-radius: 8px; font-family: inherit; font-size: 13px; resize: vertical;">{{ old('note', $ticket->faq_id ? '' : $ticket->note) }}</textarea>
+                        @error('note')
+                            <div style="color: #DC2626; font-size: 12px; margin-top: 4px;">{{ $message }}</div>
+                        @enderror
+                    </div>
+
+                    <div class="form-group" style="margin-bottom: 12px;">
+                        <label for="direct_foto" style="display: block; font-size: 12.5px; font-weight: 600; color: #1F1415; margin-bottom: 6px;">
+                            Lampiran Foto (Opsional, JPG/PNG/WEBP, Maks 5 MB)
+                        </label>
+                        <input type="file"
+                               id="direct_foto"
+                               name="foto_lampiran"
+                               accept="image/jpeg,image/png,image/webp"
+                               style="width: 100%; padding: 8px 10px; border: 1px solid var(--border-color); border-radius: 8px; font-size: 12.5px; background: #FAF8F7;">
+                        @if($ticket->foto_lampiran)
+                            <div style="font-size: 11.5px; color: #047857; margin-top: 4px;">
+                                Foto saat ini: <strong>{{ $ticket->foto_nama_asli ?: basename($ticket->foto_lampiran) }}</strong> (unggah baru untuk mengganti)
+                            </div>
+                        @endif
+                        @error('foto_lampiran')
+                            <div style="color: #DC2626; font-size: 12px; margin-top: 4px;">{{ $message }}</div>
+                        @enderror
+                    </div>
+
+                    <div class="form-group" style="margin-bottom: 16px;">
+                        <label for="direct_video" style="display: block; font-size: 12.5px; font-weight: 600; color: #1F1415; margin-bottom: 6px;">
+                            Link Video (Opsional)
+                        </label>
+                        <input type="url"
+                               id="direct_video"
+                               name="link_video"
+                               value="{{ old('link_video', $ticket->link_video) }}"
+                               placeholder="https://youtube.com/watch?v=..."
+                               style="width: 100%; padding: 9px 12px; border: 1px solid var(--border-color); border-radius: 8px; font-family: inherit; font-size: 13px;">
+                        @error('link_video')
+                            <div style="color: #DC2626; font-size: 12px; margin-top: 4px;">{{ $message }}</div>
+                        @enderror
+                    </div>
+
+                    <button type="submit"
+                            style="width: 100%; padding: 11px 16px; background: #047857; color: #FFFFFF; border: none; border-radius: 9px; font-size: 13px; font-weight: 700; cursor: pointer; font-family: inherit;">
+                        {{ ($ticket->status === 'terjawab' && !$ticket->faq_id) ? 'Perbarui Jawaban Langsung' : 'Kirim Jawaban Langsung' }}
+                    </button>
+                </form>
             </div>
 
         </aside>

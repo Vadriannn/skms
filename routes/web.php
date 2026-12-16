@@ -30,12 +30,21 @@ Route::middleware('skms.timeout')->group(function () {
     Route::get('/skms', [SkmsController::class, 'index'])->name('skms.beranda');
     Route::get('/skms/tanya', [SkmsController::class, 'showQuestionForm'])->name('skms.tanya');
     Route::post('/skms/tanya', [SkmsController::class, 'submitQuestion'])->middleware('throttle:6,1')->name('skms.tanya.store');
+    Route::get('/skms/tiket/{questionSubmission}/foto', [QuestionSubmissionController::class, 'viewFoto'])->name('skms.tiket.foto');
     Route::get('/skms/faq/{faq}', [SkmsController::class, 'show'])->name('skms.faq.show');
     Route::get('/skms/faq/{faq}/download', [FaqController::class, 'downloadAttachment'])->name('skms.faq.download');
     Route::post('/skms/faq/{faq}/view', [SkmsController::class, 'incrementView'])->middleware('throttle:30,1')->name('skms.faq.view');
     Route::post('/skms/faq/{faq}/helpful', [SkmsController::class, 'toggleHelpful'])->middleware('throttle:20,1')->name('skms.faq.helpful');
     Route::post('/skms/faq/{faq}/not-helpful', [SkmsController::class, 'toggleNotHelpful'])->middleware('throttle:20,1')->name('skms.faq.not_helpful');
 });
+
+// ─── PERTANYAAN LANJUTAN TIKET DARI EMAIL (SIGNED URL TANPA LOGIN ULANG) ────
+Route::get('/skms/tiket/{questionSubmission}/lanjutan', [SkmsController::class, 'showFollowupForm'])
+    ->name('skms.tiket.followup')
+    ->middleware('signed');
+Route::post('/skms/tiket/{questionSubmission}/lanjutan', [SkmsController::class, 'submitFollowup'])
+    ->name('skms.tiket.followup.store')
+    ->middleware('signed');
 
 Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:8,1');
@@ -67,6 +76,7 @@ Route::middleware(['auth', 'active.user'])->group(function () {
         Route::get('/questions/search-faqs', [QuestionSubmissionController::class, 'searchFaqs'])->name('questions.search_faqs');
         Route::get('/questions/{questionSubmission}', [QuestionSubmissionController::class, 'show'])->name('questions.show');
         Route::post('/questions/{questionSubmission}/link-faq', [QuestionSubmissionController::class, 'linkFaq'])->name('questions.link_faq');
+        Route::post('/questions/{questionSubmission}/reply-direct', [QuestionSubmissionController::class, 'replyDirect'])->name('questions.reply_direct');
 
         Route::get('/analytics/knowledge-gap', [KnowledgeGapController::class, 'index'])->name('analytics.knowledge_gap');
         Route::get('/analytics/knowledge-gap/export', [KnowledgeGapController::class, 'export'])->name('analytics.knowledge_gap.export');

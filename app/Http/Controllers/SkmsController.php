@@ -7,6 +7,7 @@ use App\Models\Faq;
 use App\Models\Category;
 use App\Models\Search;
 use App\Models\FaqHelpfulVote;
+use App\Models\QuestionFollowup;
 use App\Models\QuestionSubmission;
 use App\Services\FaqVersionService;
 use App\Services\NrpValidationService;
@@ -15,6 +16,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\URL;
 
 class SkmsController extends Controller
 {
@@ -681,5 +683,67 @@ class SkmsController extends Controller
                 'email'      => $studentEmail,
                 'pertanyaan' => $submission->pertanyaan,
             ]);
+    }
+
+    /**
+     * Halaman Pertanyaan Lanjutan dari Signed URL di email jawaban tiket (tanpa login ulang).
+     */
+    public function showFollowupForm(QuestionSubmission $questionSubmission)
+    {
+        if (empty($questionSubmission->nrp)) {
+            abort(403, 'Pertanyaan lanjutan hanya tersedia untuk pengajuan yang mencantumkan NRP.');
+        }
+
+        $questionSubmission->load(['faq.categories', 'user', 'followups.user', 'followups.faq']);
+
+        $canSubmit = ($questionSubmission->status === 'terjawab');
+        $submitUrl = URL::signedRoute('skms.tiket.followup.store', [
+            'questionSubmission' => $questionSubmission->id,
+        ]);
+
+        return view('skms.followup', [
+            'ticket'    => $questionSubmission,
+            'canSubmit' => $canSubmit,
+            'submitUrl' => $submitUrl,
+        ]);
+    }
+
+    /**
+     * Simpan pertanyaan lanjutan mahasiswa dan buka kembali tiket (re-open) ke antrean staf.
+     */
+    public function submitFollowup(Request $request, QuestionSubmission $questionSubmission)
+    {
+        if (empty($questionSubmission->nrp)) {
+            abort(403, 'Pertanyaan lanjutan hanya tersedia untuk pengajuan yang mencantumkan NRP.');
+        }
+
+        if ($questionSubmission->status !== 'terjawab') {
+            return redirect($questionSubmission->followup_url)
+                ->with('error', 'Pertanyaan lanjutan Anda sebelumnya masih menunggu tanggapan staf. Form terkunci sementara agar tidak terjadi duplikasi.');
+        }
+
+        $validated = $request->validate([
+            'message' => ['required', 'string', 'min:5', 'max:2000'],
+        ], [
+            'message.required' => 'Detail pertanyaan lanjutan wajib diisi.',
+            'message.min'      => 'Pertanyaan lanjutan minimal 5 karakter.',
+            'message.max'      => 'Pertanyaan lanjutan maksimal 2000 karakter.',
+        ]);
+
+        QuestionFollowup::create([
+            'question_submission_id' => $questionSubmission->id,
+            'sender_type'            => 'student',
+            'message'                => trim($validated['message']),
+        ]);
+
+        // Re-open tiket: status kembali menunggu, tandai follow-up, dan reset patokan SLA 3x24 jam hari kerja
+        $questionSubmission->update([
+            'status'           => 'menunggu',
+            'is_followup'      => true,
+            'last_followup_at' => now(),
+        ]);
+
+        return redirect($questionSubmission->followup_url)
+            ->with('success', 'Pertanyaan lanjutan Anda berhasil dikirim! Tiket #' . $questionSubmission->id . ' telah dibuka kembali dan akan ditanggapi staf maksimal dalam 3x24 jam hari kerja.');
     }
 }
