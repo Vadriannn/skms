@@ -28,45 +28,44 @@
 @endphp
 
 <style>
-    .skms-help-btn {
-        width: 40px;
-        height: 40px;
-        border-radius: 9999px;
+    .skms-help-fab {
+        position: fixed;
+        right: 26px;
+        bottom: 26px;
+        z-index: 9980;
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        background: #FFFFFF;
+        border: 1px solid rgba(31, 20, 21, 0.08);
+        color: #8B0D18;
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.16), 0 2px 6px rgba(0, 0, 0, 0.08);
         display: inline-flex;
         align-items: center;
         justify-content: center;
         cursor: pointer;
-        transition: all 0.16s ease;
-        flex-shrink: 0;
         padding: 0;
+        transition: transform 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease, color 0.18s ease;
     }
 
-    .skms-help-btn-hero {
-        background: rgba(255, 255, 255, 0.22);
-        border: 1.5px solid rgba(255, 255, 255, 0.55);
-        color: #FFFFFF;
-        backdrop-filter: blur(8px);
-        box-shadow: 0 6px 16px -6px rgba(0, 0, 0, 0.25);
+    .skms-help-fab:hover {
+        transform: translateY(-2px) scale(1.04);
+        box-shadow: 0 10px 26px rgba(139, 13, 24, 0.24), 0 4px 10px rgba(0, 0, 0, 0.1);
+        background: #FFFDFD;
+        color: #700912;
     }
 
-    .skms-help-btn-hero:hover {
-        background: #FFFFFF;
-        border-color: #FFFFFF;
-        color: #8B0D18;
-        transform: translateY(-1px);
+    .skms-help-fab:active {
+        transform: translateY(0) scale(0.98);
     }
 
-    .skms-help-btn-light {
-        background: #FDF2F3;
-        border: 1.5px solid #F1CFD3;
-        color: #8B0D18;
-    }
-
-    .skms-help-btn-light:hover {
-        background: #8B0D18;
-        border-color: #8B0D18;
-        color: #FFFFFF;
-        transform: translateY(-1px);
+    @media (max-width: 640px) {
+        .skms-help-fab {
+            right: 18px;
+            bottom: 18px;
+            width: 54px;
+            height: 54px;
+        }
     }
 
     .skms-help-modal-backdrop {
@@ -170,6 +169,8 @@
         }
     }
 </style>
+
+@include('skms.partials.help_button')
 
 <div id="skmsHelpModal"
      class="skms-help-modal-backdrop"

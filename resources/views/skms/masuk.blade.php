@@ -121,12 +121,10 @@
         }
     </style>
 </head>
+
 <body class="login-wrapper">
 
-    <div class="login-card kiosk-card" style="position: relative;">
-        <div style="position: absolute; top: 18px; right: 18px;">
-            @include('skms.partials.help_button', ['variant' => 'light'])
-        </div>
+    <div class="login-card kiosk-card">
         <!-- Logo & Header -->
         <div class="login-logo">
             <div class="student-portal-badge">
@@ -138,29 +136,29 @@
             </div>
             <!-- SKMK Dual-Tone Book Logo -->
             <svg width="52" height="52" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" style="margin-bottom: 12px;">
-                <path d="M4 7.5C4 6.11929 5.11929 5 6.5 5C10.5 5 14.5 6.5 17.5 9V14.5L21 17.5L17.5 20.5V29.5C14.5 27 10.5 25.5 6.5 25.5C5.11929 25.5 4 24.3807 4 23V7.5Z" fill="#8B0D18"/>
-                <path d="M32 7.5C32 6.11929 30.8807 5 29.5 5C25.5 5 21.5 6.5 18.5 9V14L22 17.5L18.5 21V29.5C21.5 27 25.5 25.5 29.5 25.5C30.8807 25.5 32 24.3807 32 23V7.5Z" fill="#E5A032"/>
+                <path d="M4 7.5C4 6.11929 5.11929 5 6.5 5C10.5 5 14.5 6.5 17.5 9V14.5L21 17.5L17.5 20.5V29.5C14.5 27 10.5 25.5 6.5 25.5C5.11929 25.5 4 24.3807 4 23V7.5Z" fill="#8B0D18" />
+                <path d="M32 7.5C32 6.11929 30.8807 5 29.5 5C25.5 5 21.5 6.5 18.5 9V14L22 17.5L18.5 21V29.5C21.5 27 25.5 25.5 29.5 25.5C30.8807 25.5 32 24.3807 32 23V7.5Z" fill="#E5A032" />
             </svg>
             <h1 style="color: #1F1415;">SKMS UBAYA</h1>
-            <p style="color: #6B5B5D;">Pusat Pengetahuan Mahasiswa &mdash; Masukkan 9 Digit NRP</p>
+            <p style="color: #6B5B5D;">Pusat Pengetahuan Mahasiswa</p>
         </div>
 
         <!-- Alert Notifikasi Server -->
         @if(session('info'))
-            <div class="alert" style="background-color: #EFF6FF; border: 1px solid #BFDBFE; color: #1D4ED8; margin-bottom: 18px;">
-                {{ session('info') }}
-            </div>
+        <div class="alert" style="background-color: #EFF6FF; border: 1px solid #BFDBFE; color: #1D4ED8; margin-bottom: 18px;">
+            {{ session('info') }}
+        </div>
         @endif
 
         @if(session('error'))
-            <div class="alert-warning-box">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <circle cx="12" cy="12" r="10"></circle>
-                    <line x1="12" y1="8" x2="12" y2="12"></line>
-                    <line x1="12" y1="16" x2="12.01" y2="16"></line>
-                </svg>
-                <span>{{ session('error') }}</span>
-            </div>
+        <div class="alert-warning-box">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="8" x2="12" y2="12"></line>
+                <line x1="12" y1="16" x2="12.01" y2="16"></line>
+            </svg>
+            <span>{{ session('error') }}</span>
+        </div>
         @endif
 
         <!-- Alert Peringatan Client-Side (Instant Validation) -->
@@ -187,16 +185,16 @@
                         <line x1="7" y1="12" x2="17" y2="12"></line>
                         <line x1="7" y1="16" x2="11" y2="16"></line>
                     </svg>
-                    <input type="text" 
-                           id="nrpInput" 
-                           name="nrp" 
-                           value="{{ old('nrp') }}" 
-                           placeholder="Masukkan 9 Digit NRP (contoh: 161124013)" 
-                           maxlength="9" 
-                           inputmode="numeric" 
-                           required
-                           autofocus
-                           autocomplete="off">
+                    <input type="text"
+                        id="nrpInput"
+                        name="nrp"
+                        value="{{ old('nrp') }}"
+                        placeholder="Masukkan 9 Digit NRP"
+                        maxlength="9"
+                        inputmode="numeric"
+                        required
+                        autofocus
+                        autocomplete="off">
                 </div>
             </div>
 
@@ -250,4 +248,5 @@
     @include('skms.partials.help_modal', ['pageContext' => 'masuk'])
     @include('skms.partials.idle_redirect')
 </body>
+
 </html>

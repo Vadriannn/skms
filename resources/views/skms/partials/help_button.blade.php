@@ -1,15 +1,14 @@
-@php
-    $variant = $variant ?? 'light'; // 'hero' (beranda) | 'light' (detail, tanya, masuk)
-@endphp
-
 <button type="button"
         onclick="openSkmsHelpModal()"
-        class="skms-help-btn {{ $variant === 'hero' ? 'skms-help-btn-hero' : 'skms-help-btn-light' }}"
+        class="skms-help-fab"
         title="Bantuan &amp; Cara Kerja Portal SKMS"
         aria-label="Bantuan dan Cara Kerja Portal SKMS">
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="12" cy="12" r="10"></circle>
-        <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
-        <line x1="12" y1="17" x2="12.01" y2="17"></line>
+    <svg width="29" height="29" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M9.1 8.6C9.45 7.22 10.72 6.25 12.22 6.25C14.02 6.25 15.35 7.42 15.35 9.05C15.35 10.35 14.58 11.12 13.42 11.78C12.52 12.28 12.15 12.78 12.15 13.75V14.1"
+              stroke="currentColor"
+              stroke-width="2.7"
+              stroke-linecap="round"
+              stroke-linejoin="round"/>
+        <circle cx="12.15" cy="17.6" r="1.45" fill="currentColor"/>
     </svg>
 </button>

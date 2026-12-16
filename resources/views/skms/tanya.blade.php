@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -283,7 +284,7 @@
             align-items: start;
         }
 
-        .skms-tanya-grid > * {
+        .skms-tanya-grid>* {
             min-width: 0;
         }
 
@@ -674,6 +675,7 @@
         }
 
         @media (min-width: 1440px) {
+
             .skms-navbar-shell,
             .skms-tanya-main,
             .skms-footer-inner {
@@ -681,13 +683,28 @@
                 padding-left: 36px;
                 padding-right: 36px;
             }
+
             .skms-navbar-inner {
                 padding: 15px 28px;
             }
-            .skms-logo-title { font-size: 19px; }
-            .skms-logo-sub { font-size: 12.5px; }
-            .skms-seg-link { padding: 12px 28px; font-size: 15px; }
-            .skms-btn-nrp { padding: 13px 24px; font-size: 15px; }
+
+            .skms-logo-title {
+                font-size: 19px;
+            }
+
+            .skms-logo-sub {
+                font-size: 12.5px;
+            }
+
+            .skms-seg-link {
+                padding: 12px 28px;
+                font-size: 15px;
+            }
+
+            .skms-btn-nrp {
+                padding: 13px 24px;
+                font-size: 15px;
+            }
         }
 
         @media (max-width: 960px) {
@@ -696,18 +713,23 @@
                 flex-wrap: wrap;
                 justify-content: space-between;
             }
+
             .skms-tanya-grid {
                 grid-template-columns: 1fr;
             }
+
             .skms-form-row-2 {
                 grid-template-columns: 1fr;
             }
+
             .skms-tanya-hero {
                 padding: 26px 22px;
             }
+
             .skms-tanya-title {
                 font-size: 24px;
             }
+
             .skms-navbar-shell {
                 margin-top: 10px;
                 padding: 0 14px;
@@ -715,6 +737,7 @@
         }
     </style>
 </head>
+
 <body class="skms-student-body">
 
     <!-- ─── FLOATING TOP NAVBAR ────────────────────────────────────────────── -->
@@ -723,8 +746,8 @@
             <div class="skms-navbar-inner">
                 <a href="{{ route('skms.beranda') }}" class="skms-logo-link">
                     <svg width="34" height="34" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M4 7.5C4 6.11929 5.11929 5 6.5 5C10.5 5 14.5 6.5 17.5 9V14.5L21 17.5L17.5 20.5V29.5C14.5 27 10.5 25.5 6.5 25.5C5.11929 25.5 4 24.3807 4 23V7.5Z" fill="#8B0D18"/>
-                        <path d="M32 7.5C32 6.11929 30.8807 5 29.5 5C25.5 5 21.5 6.5 18.5 9V14L22 17.5L18.5 21V29.5C21.5 27 25.5 25.5 29.5 25.5C30.8807 25.5 32 24.3807 32 23V7.5Z" fill="#E5A032"/>
+                        <path d="M4 7.5C4 6.11929 5.11929 5 6.5 5C10.5 5 14.5 6.5 17.5 9V14.5L21 17.5L17.5 20.5V29.5C14.5 27 10.5 25.5 6.5 25.5C5.11929 25.5 4 24.3807 4 23V7.5Z" fill="#8B0D18" />
+                        <path d="M32 7.5C32 6.11929 30.8807 5 29.5 5C25.5 5 21.5 6.5 18.5 9V14L22 17.5L18.5 21V29.5C21.5 27 25.5 25.5 29.5 25.5C30.8807 25.5 32 24.3807 32 23V7.5Z" fill="#E5A032" />
                     </svg>
                     <div class="skms-logo-text">
                         <span class="skms-logo-title">SKMS UBAYA</span>
@@ -738,29 +761,28 @@
                 </nav>
 
                 <div class="skms-nav-right">
-                    @include('skms.partials.help_button', ['variant' => 'light'])
                     @if($studentNrp)
-                        <div class="skms-nrp-pill" title="{{ session('student_faculty') ? session('student_faculty') . ' - ' . session('student_study_program') . ' (Angkatan ' . session('student_angkatan') . ')' : '' }}">
-                            <span>
-                                NRP: {{ $studentNrp }}
-                                @if(session('student_study_program') && session('student_angkatan'))
-                                    <span style="opacity: 0.85; font-weight: 500;">&bull; {{ session('student_study_program') }} '{{ substr((string) session('student_angkatan'), -2) }}</span>
-                                @endif
-                            </span>
-                            <form action="{{ route('skms.logout') }}" method="POST" style="margin: 0; display: inline;">
-                                @csrf
-                                <button type="submit" class="skms-nrp-logout">Keluar</button>
-                            </form>
-                        </div>
+                    <div class="skms-nrp-pill" title="{{ session('student_faculty') ? session('student_faculty') . ' - ' . session('student_study_program') . ' (Angkatan ' . session('student_angkatan') . ')' : '' }}">
+                        <span>
+                            NRP: {{ $studentNrp }}
+                            @if(session('student_study_program') && session('student_angkatan'))
+                            <span style="opacity: 0.85; font-weight: 500;">&bull; {{ session('student_study_program') }} '{{ substr((string) session('student_angkatan'), -2) }}</span>
+                            @endif
+                        </span>
+                        <form action="{{ route('skms.logout') }}" method="POST" style="margin: 0; display: inline;">
+                            @csrf
+                            <button type="submit" class="skms-nrp-logout">Keluar</button>
+                        </form>
+                    </div>
                     @else
-                        <a href="{{ route('skms.login', ['redirect' => 'tanya']) }}" class="skms-btn-nrp">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path>
-                                <polyline points="10 17 15 12 10 7"></polyline>
-                                <line x1="15" y1="12" x2="3" y2="12"></line>
-                            </svg>
-                            <span>Log In</span>
-                        </a>
+                    <a href="{{ route('skms.login', ['redirect' => 'tanya']) }}" class="skms-btn-nrp">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path>
+                            <polyline points="10 17 15 12 10 7"></polyline>
+                            <line x1="15" y1="12" x2="3" y2="12"></line>
+                        </svg>
+                        <span>Log In</span>
+                    </a>
                     @endif
                 </div>
             </div>
@@ -788,83 +810,83 @@
         </div>
 
         @if(session('submitted_ticket'))
-            @php $ticket = session('submitted_ticket'); @endphp
-            <div style="max-width: 680px; margin: 18px auto 36px; background: #FFFFFF; border: 1px solid var(--skms-mint-border); border-radius: 18px; padding: 38px 32px; text-align: center; box-shadow: 0 12px 32px -12px rgba(139, 13, 24, 0.14);">
-                <div style="width: 64px; height: 64px; border-radius: 50%; background: var(--skms-mint-soft); color: var(--skms-teal); display: inline-flex; align-items: center; justify-content: center; margin-bottom: 18px;">
-                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
-                        <polyline points="22 4 12 14.01 9 11.01"></polyline>
-                    </svg>
-                </div>
-
-                @if(!empty($ticket['email']))
-                    <div style="display: inline-flex; align-items: center; gap: 8px; padding: 5px 14px; border-radius: 999px; background: var(--skms-mint-card); color: var(--skms-teal); font-size: 12px; font-weight: 700; margin-bottom: 14px;">
-                        Tiket #{{ $ticket['id'] }} &bull; NRP: {{ $ticket['nrp'] }}
-                    </div>
-
-                    <h2 style="font-size: 24px; font-weight: 800; color: var(--skms-forest); margin: 0 0 10px; letter-spacing: -0.02em;">
-                        Pertanyaan Anda Telah Diajukan!
-                    </h2>
-
-                    <p style="font-size: 14px; color: var(--skms-text); line-height: 1.65; margin: 0 auto 18px; max-width: 540px;">
-                        Terima kasih telah menghubungi tim pengelola pengetahuan SKMS UBAYA. <strong>Mohon menunggu</strong>, staf kami akan meninjau pertanyaan Anda dan <strong>mengirimkan jawaban resminya ke email kampus Anda</strong>:
-                    </p>
-
-                    <div style="display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; background: var(--skms-cloud); border: 1px solid var(--skms-border); border-radius: 10px; font-size: 14px; font-weight: 700; color: var(--skms-teal); margin-bottom: 14px;">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
-                            <polyline points="22,6 12,13 2,6"></polyline>
-                        </svg>
-                        <span>{{ $ticket['email'] }}</span>
-                    </div>
-
-                    <div style="max-width: 540px; margin: 0 auto 20px; padding: 10px 16px; background: #FFF8EB; border: 1px solid #F5DFB0; border-radius: 10px; font-size: 13px; color: #8A4F08; line-height: 1.5;">
-                        <strong>Estimasi Waktu Tanggapan:</strong> Pertanyaan Anda akan dijawab maksimal dalam <strong>3&times;24 jam hari kerja</strong> (Senin&ndash;Jumat).
-                    </div>
-                @else
-                    <div style="display: inline-flex; align-items: center; gap: 8px; padding: 5px 14px; border-radius: 999px; background: #F1F5F4; color: #6B5B5D; font-size: 12px; font-weight: 700; margin-bottom: 14px;">
-                        Tiket #{{ $ticket['id'] }} &bull; Pengajuan Tanpa Email Notifikasi
-                    </div>
-
-                    <h2 style="font-size: 24px; font-weight: 800; color: var(--skms-forest); margin: 0 0 10px; letter-spacing: -0.02em;">
-                        Pertanyaan Anda Telah Diterima!
-                    </h2>
-
-                    <p style="font-size: 14px; color: var(--skms-text); line-height: 1.65; margin: 0 auto 22px; max-width: 540px;">
-                        Pertanyaan Anda telah diteruskan ke antrean staf SKMS UBAYA untuk ditinjau. Anda dapat memantau jawaban yang dipublikasikan secara berkala melalui repositori pencarian FAQ SKMS.
-                    </p>
-                @endif
-
-                <div style="background: var(--skms-mint-soft); border: 1px solid var(--skms-mint-border); border-radius: 12px; padding: 14px 18px; text-align: left; margin-bottom: 24px;">
-                    <div style="font-size: 11.5px; font-weight: 700; color: var(--skms-teal); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px;">
-                        Pertanyaan yang Diajukan
-                    </div>
-                    <div style="font-size: 13.5px; font-weight: 600; color: var(--skms-forest); line-height: 1.5; overflow-wrap: anywhere; word-break: break-word;">
-                        &ldquo;{{ $ticket['pertanyaan'] }}&rdquo;
-                    </div>
-                </div>
-
-                <a href="{{ route('skms.beranda') }}" class="skms-btn-submit-q" style="text-decoration: none;">
-                    <span>Kembali ke Beranda</span>
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                        <line x1="5" y1="12" x2="19" y2="12"></line>
-                        <polyline points="12 5 19 12 12 19"></polyline>
-                    </svg>
-                </a>
+        @php $ticket = session('submitted_ticket'); @endphp
+        <div style="max-width: 680px; margin: 18px auto 36px; background: #FFFFFF; border: 1px solid var(--skms-mint-border); border-radius: 18px; padding: 38px 32px; text-align: center; box-shadow: 0 12px 32px -12px rgba(139, 13, 24, 0.14);">
+            <div style="width: 64px; height: 64px; border-radius: 50%; background: var(--skms-mint-soft); color: var(--skms-teal); display: inline-flex; align-items: center; justify-content: center; margin-bottom: 18px;">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                    <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                </svg>
             </div>
-        @else
-            @if(session('success'))
-                <div style="margin-bottom: 22px; padding: 14px 18px; border-radius: 12px; background: #FDF2F3; border: 1px solid #E5A032; color: #8B0D18; font-size: 13.5px; font-weight: 600; display: flex; align-items: center; gap: 10px;">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0;">
-                        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
-                        <polyline points="22 4 12 14.01 9 11.01"></polyline>
-                    </svg>
-                    <span>{{ session('success') }}</span>
-                </div>
+
+            @if(!empty($ticket['email']))
+            <div style="display: inline-flex; align-items: center; gap: 8px; padding: 5px 14px; border-radius: 999px; background: var(--skms-mint-card); color: var(--skms-teal); font-size: 12px; font-weight: 700; margin-bottom: 14px;">
+                Tiket #{{ $ticket['id'] }} &bull; NRP: {{ $ticket['nrp'] }}
+            </div>
+
+            <h2 style="font-size: 24px; font-weight: 800; color: var(--skms-forest); margin: 0 0 10px; letter-spacing: -0.02em;">
+                Pertanyaan Anda Telah Diajukan!
+            </h2>
+
+            <p style="font-size: 14px; color: var(--skms-text); line-height: 1.65; margin: 0 auto 18px; max-width: 540px;">
+                Terima kasih telah menghubungi tim pengelola pengetahuan SKMS UBAYA. <strong>Mohon menunggu</strong>, staf kami akan meninjau pertanyaan Anda dan <strong>mengirimkan jawaban resminya ke email kampus Anda</strong>:
+            </p>
+
+            <div style="display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; background: var(--skms-cloud); border: 1px solid var(--skms-border); border-radius: 10px; font-size: 14px; font-weight: 700; color: var(--skms-teal); margin-bottom: 14px;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                    <polyline points="22,6 12,13 2,6"></polyline>
+                </svg>
+                <span>{{ $ticket['email'] }}</span>
+            </div>
+
+            <div style="max-width: 540px; margin: 0 auto 20px; padding: 10px 16px; background: #FFF8EB; border: 1px solid #F5DFB0; border-radius: 10px; font-size: 13px; color: #8A4F08; line-height: 1.5;">
+                <strong>Estimasi Waktu Tanggapan:</strong> Pertanyaan Anda akan dijawab maksimal dalam <strong>3&times;24 jam hari kerja</strong> (Senin&ndash;Jumat).
+            </div>
+            @else
+            <div style="display: inline-flex; align-items: center; gap: 8px; padding: 5px 14px; border-radius: 999px; background: #F1F5F4; color: #6B5B5D; font-size: 12px; font-weight: 700; margin-bottom: 14px;">
+                Tiket #{{ $ticket['id'] }} &bull; Pengajuan Tanpa Email Notifikasi
+            </div>
+
+            <h2 style="font-size: 24px; font-weight: 800; color: var(--skms-forest); margin: 0 0 10px; letter-spacing: -0.02em;">
+                Pertanyaan Anda Telah Diterima!
+            </h2>
+
+            <p style="font-size: 14px; color: var(--skms-text); line-height: 1.65; margin: 0 auto 22px; max-width: 540px;">
+                Pertanyaan Anda telah diteruskan ke antrean staf SKMS UBAYA untuk ditinjau. Anda dapat memantau jawaban yang dipublikasikan secara berkala melalui repositori pencarian FAQ SKMS.
+            </p>
             @endif
 
+            <div style="background: var(--skms-mint-soft); border: 1px solid var(--skms-mint-border); border-radius: 12px; padding: 14px 18px; text-align: left; margin-bottom: 24px;">
+                <div style="font-size: 11.5px; font-weight: 700; color: var(--skms-teal); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px;">
+                    Pertanyaan yang Diajukan
+                </div>
+                <div style="font-size: 13.5px; font-weight: 600; color: var(--skms-forest); line-height: 1.5; overflow-wrap: anywhere; word-break: break-word;">
+                    &ldquo;{{ $ticket['pertanyaan'] }}&rdquo;
+                </div>
+            </div>
 
-            <div class="skms-tanya-grid">
+            <a href="{{ route('skms.beranda') }}" class="skms-btn-submit-q" style="text-decoration: none;">
+                <span>Kembali ke Beranda</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                    <polyline points="12 5 19 12 12 19"></polyline>
+                </svg>
+            </a>
+        </div>
+        @else
+        @if(session('success'))
+        <div style="margin-bottom: 22px; padding: 14px 18px; border-radius: 12px; background: #FDF2F3; border: 1px solid #E5A032; color: #8B0D18; font-size: 13.5px; font-weight: 600; display: flex; align-items: center; gap: 10px;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0;">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                <polyline points="22 4 12 14.01 9 11.01"></polyline>
+            </svg>
+            <span>{{ session('success') }}</span>
+        </div>
+        @endif
+
+
+        <div class="skms-tanya-grid">
             <!-- ── KOLOM KIRI: FORMULIR PENGAJUAN & RIWAYAT TIKET NRP ─────── -->
             <div>
                 <div class="skms-form-card">
@@ -874,17 +896,17 @@
                             <p class="skms-form-card-sub">Ajukan pertanyaan seputar akademik atau kemahasiswaan kepada staf pengelola pengetahuan.</p>
                         </div>
                         @if($studentNrp)
-                            <span class="skms-verified-nrp-badge">
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
-                                    <polyline points="22 4 12 14.01 9 11.01"></polyline>
-                                </svg>
-                                Sesi NRP: {{ $studentNrp }}
-                            </span>
+                        <span class="skms-verified-nrp-badge">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                                <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                            </svg>
+                            Sesi NRP: {{ $studentNrp }}
+                        </span>
                         @else
-                            <span class="skms-verified-nrp-badge" style="background: #FFF4EB; border-color: #F5DFB0; color: #B4690E;">
-                                Wajib Identitas 9 Digit NRP
-                            </span>
+                        <span class="skms-verified-nrp-badge" style="background: #FFF4EB; border-color: #F5DFB0; color: #B4690E;">
+                            Wajib Identitas 9 Digit NRP
+                        </span>
                         @endif
                     </div>
 
@@ -895,38 +917,38 @@
                         <div class="skms-form-row-2">
                             <div>
                                 @if($studentNrp)
-                                    <label class="skms-field-label" for="nrp">
-                                        NRP Mahasiswa <span class="req">*</span>
-                                        <span style="font-size: 11px; font-weight: 700; color: #8B0D18; background: #FDF2F3; border: 1px solid #F1CFD3; padding: 2px 8px; border-radius: 999px; margin-left: 6px;">
-                                            ✓ Terverifikasi dari Login
-                                        </span>
-                                    </label>
-                                    <input type="text"
-                                           id="nrp"
-                                           name="nrp"
-                                           class="skms-input"
-                                           value="{{ $studentNrp }}"
-                                           readonly>
-                                    <div class="skms-field-hint" style="color: #8B0D18; font-weight: 600;">
-                                        ✓ Terisi otomatis dari sesi masuk Anda (tidak perlu mengetik ulang).
-                                    </div>
+                                <label class="skms-field-label" for="nrp">
+                                    NRP Mahasiswa <span class="req">*</span>
+                                    <span style="font-size: 11px; font-weight: 700; color: #8B0D18; background: #FDF2F3; border: 1px solid #F1CFD3; padding: 2px 8px; border-radius: 999px; margin-left: 6px;">
+                                        ✓ Terverifikasi dari Login
+                                    </span>
+                                </label>
+                                <input type="text"
+                                    id="nrp"
+                                    name="nrp"
+                                    class="skms-input"
+                                    value="{{ $studentNrp }}"
+                                    readonly>
+                                <div class="skms-field-hint" style="color: #8B0D18; font-weight: 600;">
+                                    ✓ Terisi otomatis dari sesi masuk Anda (tidak perlu mengetik ulang).
+                                </div>
                                 @else
-                                    <label class="skms-field-label" for="nrp">
-                                        NRP Mahasiswa <span class="req">*</span>
-                                    </label>
-                                    <input type="text"
-                                           id="nrp"
-                                           name="nrp"
-                                           class="skms-input"
-                                           maxlength="9"
-                                           placeholder="Masukkan 9 digit NRP (contoh: 161124011)"
-                                           value="{{ old('nrp') }}"
-                                           required
-                                           autofocus>
-                                    <div class="skms-field-hint">Wajib memasukkan 9 digit angka NRP Universitas Surabaya aktif.</div>
-                                    @error('nrp')
-                                        <div class="skms-field-error">{{ $message }}</div>
-                                    @enderror
+                                <label class="skms-field-label" for="nrp">
+                                    NRP Mahasiswa <span class="req">*</span>
+                                </label>
+                                <input type="text"
+                                    id="nrp"
+                                    name="nrp"
+                                    class="skms-input"
+                                    maxlength="9"
+                                    placeholder="Masukkan 9 digit NRP"
+                                    value="{{ old('nrp') }}"
+                                    required
+                                    autofocus>
+                                <div class="skms-field-hint">Wajib memasukkan 9 digit angka NRP Universitas Surabaya aktif.</div>
+                                @error('nrp')
+                                <div class="skms-field-error">{{ $message }}</div>
+                                @enderror
                                 @endif
                             </div>
 
@@ -935,15 +957,15 @@
                                     Email Kampus Tujuan Notifikasi
                                 </label>
                                 <input type="text"
-                                       id="emailPreview"
-                                       class="skms-input"
-                                       value="{{ $studentEmail ?: (old('nrp') ? 's' . old('nrp') . '@student.ubaya.ac.id' : '-') }}"
-                                       readonly>
+                                    id="emailPreview"
+                                    class="skms-input"
+                                    value="{{ $studentEmail ?: (old('nrp') ? 's' . old('nrp') . '@student.ubaya.ac.id' : '-') }}"
+                                    readonly>
                                 <div class="skms-field-hint">
                                     @if($studentNrp)
-                                        <span style="color: #8B0D18; font-weight: 600;">✓ Notifikasi jawaban resmi staf akan otomatis dikirimkan ke email ini.</span>
+                                    <span style="color: #8B0D18; font-weight: 600;">✓ Notifikasi jawaban resmi staf akan otomatis dikirimkan ke email ini.</span>
                                     @else
-                                        Format otomatis: <code style="color: var(--skms-teal); font-weight: 700;">s{nrp}@student.ubaya.ac.id</code>
+                                    Format otomatis: <code style="color: var(--skms-teal); font-weight: 700;">s{nrp}@student.ubaya.ac.id</code>
                                     @endif
                                 </div>
                             </div>
@@ -954,17 +976,17 @@
                                 Pertanyaan Anda <span class="req">*</span>
                             </label>
                             <textarea id="pertanyaan"
-                                      name="pertanyaan"
-                                      rows="4"
-                                      class="skms-textarea"
-                                      style="resize: vertical; line-height: 1.6;"
-                                      maxlength="500"
-                                      required
-                                      autofocus
-                                      placeholder="Tuliskan pertanyaan akademik atau kemahasiswaan yang belum Anda temukan jawabannya di daftar FAQ (maks. 500 karakter)...">{{ old('pertanyaan', $prefillQuestion) }}</textarea>
+                                name="pertanyaan"
+                                rows="4"
+                                class="skms-textarea"
+                                style="resize: vertical; line-height: 1.6;"
+                                maxlength="500"
+                                required
+                                autofocus
+                                placeholder="Tuliskan pertanyaan akademik atau kemahasiswaan yang belum Anda temukan jawabannya di daftar FAQ (maks. 500 karakter)...">{{ old('pertanyaan', $prefillQuestion) }}</textarea>
                             <div class="skms-field-hint">Jelaskan pertanyaan Anda dengan spesifik agar staf dapat menautkan atau menyusun jawaban yang tepat.</div>
                             @error('pertanyaan')
-                                <div class="skms-field-error">{{ $message }}</div>
+                            <div class="skms-field-error">{{ $message }}</div>
                             @enderror
                         </div>
 
@@ -1000,70 +1022,70 @@
                     </div>
 
                     @if($studentNrp)
-                        @forelse($myQuestions as $qItem)
-                            <div class="skms-ticket-item">
-                                <div class="skms-ticket-top">
-                                    <div class="skms-ticket-meta">
-                                        <span class="skms-ticket-id">Tiket #{{ $qItem->id }}</span>
-                                        <span>&bull; {{ $qItem->created_at->format('d M Y, H:i') }}</span>
-                                        <span>&bull; Email: <strong>{{ $qItem->student_email ?: '-' }}</strong></span>
-                                    </div>
-
-                                    @if($qItem->status === 'answered' || ($qItem->faq && $qItem->faq->status === 'published'))
-                                        <span class="skms-ticket-status answered">✓ Sudah Terpublikasi</span>
-                                    @elseif($qItem->faq && in_array($qItem->faq->status, ['pending', 'draft']))
-                                        <span class="skms-ticket-status" style="background: #FFF7ED; color: #C2410C; border: 1px solid #FFEDD5;">⏳ Menunggu Persetujuan Validator</span>
-                                    @else
-                                        <span class="skms-ticket-status pending">⏳ Menunggu Tanggapan Staf</span>
-                                    @endif
-                                </div>
-
-                                <h4 class="skms-ticket-q">{{ $qItem->pertanyaan }}</h4>
-
-                                @if(($qItem->faq && $qItem->faq->status === 'published') || $qItem->status === 'answered')
-                                    <div class="skms-ticket-reply">
-                                        <div style="font-size: 11.5px; font-weight: 700; color: var(--skms-teal); margin-bottom: 4px;">
-                                            Catatan / Jawaban Staf SKMS{{ $qItem->user ? ' (' . $qItem->user->name . ')' : '' }}:
-                                        </div>
-                                        @if($qItem->faq && $qItem->faq->status === 'published')
-                                            <div style="font-size: 13px; color: var(--skms-forest); margin-bottom: 8px;">
-                                                Pertanyaan Anda telah resmi dijawab dan <strong>sudah dipublikasikan</strong> ke dalam repositori FAQ.
-                                            </div>
-                                            <div>
-                                                <a href="{{ route('skms.faq.show', $qItem->faq->id) }}" style="font-size: 12.5px; font-weight: 700; color: var(--skms-teal); text-decoration: none;">
-                                                    Baca Panduan FAQ Terkait: &ldquo;{{ $qItem->faq->pertanyaan }}&rdquo; &rarr;
-                                                </a>
-                                            </div>
-                                        @elseif($qItem->note)
-                                            <div>{!! nl2br(e($qItem->note)) !!}</div>
-                                        @endif
-                                    </div>
-                                @elseif($qItem->faq && in_array($qItem->faq->status, ['pending', 'draft']))
-                                    <div class="skms-ticket-reply" style="background: #FFFBF5; border: 1px solid #FED7AA;">
-                                        <div style="font-size: 11.5px; font-weight: 700; color: #C2410C; margin-bottom: 4px;">
-                                            Catatan / Status Tindak Lanjut:
-                                        </div>
-                                        <div style="font-size: 13px; color: #9A3412;">
-                                            Pertanyaan Anda telah ditindaklanjuti menjadi draf FAQ baru dan <strong>sedang menunggu persetujuan Validator</strong> sebelum diterbitkan.
-                                        </div>
-                                    </div>
-                                @endif
+                    @forelse($myQuestions as $qItem)
+                    <div class="skms-ticket-item">
+                        <div class="skms-ticket-top">
+                            <div class="skms-ticket-meta">
+                                <span class="skms-ticket-id">Tiket #{{ $qItem->id }}</span>
+                                <span>&bull; {{ $qItem->created_at->format('d M Y, H:i') }}</span>
+                                <span>&bull; Email: <strong>{{ $qItem->student_email ?: '-' }}</strong></span>
                             </div>
-                        @empty
-                            <div style="text-align: center; padding: 24px 16px; color: var(--skms-muted); font-size: 13px; background: var(--skms-cloud); border-radius: 12px;">
-                                Anda belum pernah mengajukan tiket pertanyaan dengan NRP <strong>{{ $studentNrp }}</strong>.
+
+                            @if($qItem->status === 'answered' || ($qItem->faq && $qItem->faq->status === 'published'))
+                            <span class="skms-ticket-status answered">✓ Sudah Terpublikasi</span>
+                            @elseif($qItem->faq && in_array($qItem->faq->status, ['pending', 'draft']))
+                            <span class="skms-ticket-status" style="background: #FFF7ED; color: #C2410C; border: 1px solid #FFEDD5;">⏳ Menunggu Persetujuan Validator</span>
+                            @else
+                            <span class="skms-ticket-status pending">⏳ Menunggu Tanggapan Staf</span>
+                            @endif
+                        </div>
+
+                        <h4 class="skms-ticket-q">{{ $qItem->pertanyaan }}</h4>
+
+                        @if(($qItem->faq && $qItem->faq->status === 'published') || $qItem->status === 'answered')
+                        <div class="skms-ticket-reply">
+                            <div style="font-size: 11.5px; font-weight: 700; color: var(--skms-teal); margin-bottom: 4px;">
+                                Catatan / Jawaban Staf SKMS{{ $qItem->user ? ' (' . $qItem->user->name . ')' : '' }}:
                             </div>
-                        @endforelse
-                    @else
-                        <div style="text-align: center; padding: 28px 18px; color: var(--skms-muted); font-size: 13px; background: var(--skms-cloud); border-radius: 12px; line-height: 1.55;">
-                            <div style="font-weight: 700; color: var(--skms-forest); margin-bottom: 6px;">Ingin melihat riwayat pertanyaan Anda?</div>
-                            Silakan masuk menggunakan identitas 9 digit NRP untuk melacak status dan balasan tiket yang pernah Anda ajukan.
-                            <div style="margin-top: 12px;">
-                                <a href="{{ route('skms.login', ['redirect' => 'tanya']) }}" class="skms-btn-secondary" style="font-size: 12px; padding: 6px 14px;">
-                                    Masuk dengan NRP &rarr;
+                            @if($qItem->faq && $qItem->faq->status === 'published')
+                            <div style="font-size: 13px; color: var(--skms-forest); margin-bottom: 8px;">
+                                Pertanyaan Anda telah resmi dijawab dan <strong>sudah dipublikasikan</strong> ke dalam repositori FAQ.
+                            </div>
+                            <div>
+                                <a href="{{ route('skms.faq.show', $qItem->faq->id) }}" style="font-size: 12.5px; font-weight: 700; color: var(--skms-teal); text-decoration: none;">
+                                    Baca Panduan FAQ Terkait: &ldquo;{{ $qItem->faq->pertanyaan }}&rdquo; &rarr;
                                 </a>
                             </div>
+                            @elseif($qItem->note)
+                            <div>{!! nl2br(e($qItem->note)) !!}</div>
+                            @endif
                         </div>
+                        @elseif($qItem->faq && in_array($qItem->faq->status, ['pending', 'draft']))
+                        <div class="skms-ticket-reply" style="background: #FFFBF5; border: 1px solid #FED7AA;">
+                            <div style="font-size: 11.5px; font-weight: 700; color: #C2410C; margin-bottom: 4px;">
+                                Catatan / Status Tindak Lanjut:
+                            </div>
+                            <div style="font-size: 13px; color: #9A3412;">
+                                Pertanyaan Anda telah ditindaklanjuti menjadi draf FAQ baru dan <strong>sedang menunggu persetujuan Validator</strong> sebelum diterbitkan.
+                            </div>
+                        </div>
+                        @endif
+                    </div>
+                    @empty
+                    <div style="text-align: center; padding: 24px 16px; color: var(--skms-muted); font-size: 13px; background: var(--skms-cloud); border-radius: 12px;">
+                        Anda belum pernah mengajukan tiket pertanyaan dengan NRP <strong>{{ $studentNrp }}</strong>.
+                    </div>
+                    @endforelse
+                    @else
+                    <div style="text-align: center; padding: 28px 18px; color: var(--skms-muted); font-size: 13px; background: var(--skms-cloud); border-radius: 12px; line-height: 1.55;">
+                        <div style="font-weight: 700; color: var(--skms-forest); margin-bottom: 6px;">Ingin melihat riwayat pertanyaan Anda?</div>
+                        Silakan masuk menggunakan identitas 9 digit NRP untuk melacak status dan balasan tiket yang pernah Anda ajukan.
+                        <div style="margin-top: 12px;">
+                            <a href="{{ route('skms.login', ['redirect' => 'tanya']) }}" class="skms-btn-secondary" style="font-size: 12px; padding: 6px 14px;">
+                                Masuk dengan NRP &rarr;
+                            </a>
+                        </div>
+                    </div>
                     @endif
                 </div>
             </div>
@@ -1120,7 +1142,7 @@
     </footer>
 
     <script>
-        document.addEventListener('DOMContentLoaded', function () {
+        document.addEventListener('DOMContentLoaded', function() {
             const nrpInput = document.getElementById('nrp');
             const emailPreview = document.getElementById('emailPreview');
 
@@ -1152,4 +1174,5 @@
     @include('skms.partials.help_modal', ['pageContext' => 'tanya'])
     @include('skms.partials.idle_redirect')
 </body>
+
 </html>
