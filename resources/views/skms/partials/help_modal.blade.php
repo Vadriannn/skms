@@ -218,7 +218,7 @@
             <!-- 4 Langkah Cara Kerja Sistem -->
             <div>
                 <div style="font-size: 12px; font-weight: 800; color: #6B5B5D; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 10px;">
-                    How It Works &mdash; Alur Penggunaan Portal Mahasiswa
+                    Cara Kerja &mdash; Alur Penggunaan Portal Mahasiswa
                 </div>
 
                 <div class="skms-help-steps-grid">

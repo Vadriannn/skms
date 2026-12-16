@@ -238,7 +238,7 @@
                                 @if($faq->file_lampiran)
                                     <div style="margin-top: 10px;">
                                         <span style="font-size: 11px; font-weight: 700; color: #6B5B5D; text-transform: uppercase; display: block; margin-bottom: 4px;">File Lampiran:</span>
-                                        <a href="{{ route('faqs.download-attachment', $faq->id) }}" class="attachment-item" target="_blank">
+                                        <a href="{{ route('skms.faq.download', $faq->id) }}" class="attachment-item" target="_blank">
                                             📎 Unduh {{ $faq->file_nama_asli ?: 'File Lampiran' }}
                                         </a>
                                     </div>

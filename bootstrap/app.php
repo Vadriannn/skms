@@ -12,6 +12,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
+            'active.user'          => \App\Http\Middleware\EnsureUserIsActive::class,
             'validator.only'       => \App\Http\Middleware\ValidatorOnly::class,
             'super_admin.only'     => \App\Http\Middleware\SuperAdminOnly::class,
             'knowledge_gap.access' => \App\Http\Middleware\KnowledgeGapAccess::class,
