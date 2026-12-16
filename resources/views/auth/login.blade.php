@@ -18,7 +18,6 @@
             </svg>
             <h1 style="color: #1F1415; font-size: 24px;">SKMS</h1>
             <p style="color: #8B0D18; font-weight: 600; font-size: 13px; margin-bottom: 4px;">Student Knowledge Management System</p>
-            <p style="font-size: 13px; color: #6B5B5D;">Masuk ke ruang kerja akun Anda</p>
         </div>
 
         <!-- Alert Notifikasi -->
