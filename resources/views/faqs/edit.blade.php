@@ -1,6 +1,6 @@
 @php
-    $isRevision = $faq->latestReview && $faq->latestReview->keputusan === 'revision';
-    $revisionCount = $faq->reviews->where('keputusan', 'revision')->count();
+    $isRevision = $faq->status === 'revisi' || ($faq->latestReview && $faq->latestReview->keputusan === 'revisi');
+    $revisionCount = $faq->reviews->where('keputusan', 'revisi')->count();
 @endphp
 
 @extends('layouts.app', [
@@ -10,7 +10,7 @@
 
 @section('topbar_left')
     <div style="display: flex; align-items: center; gap: 12px;">
-        <a href="{{ $faq->status === 'published' ? route('faqs.index') : route('faqs.submissions', ['status' => $faq->status]) }}" 
+        <a href="{{ $faq->status === 'terbit' ? route('faqs.index') : route('faqs.submissions', ['status' => $faq->status]) }}" 
            style="display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 8px; background: #FFFFFF; border: 1px solid var(--border-color); color: var(--text-body); text-decoration: none;" 
            title="Kembali">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -44,12 +44,12 @@
                     <span class="status-pill" style="background-color: #FEF3C7; color: #92400E; border: 1px solid #FDE68A;">
                         Perlu Revisi ({{ $revisionCount }}/2)
                     </span>
-                @elseif($faq->status === 'pending')
+                @elseif($faq->status === 'menunggu')
                     <span class="status-pill status-pending">Menunggu Validasi</span>
-                @elseif($faq->status === 'published')
-                    <span class="status-pill status-approved">Disetujui</span>
+                @elseif($faq->status === 'terbit')
+                    <span class="status-pill status-approved">Diterbitkan</span>
                 @else
-                    <span class="status-pill status-draft">Draft</span>
+                    <span class="status-pill status-draft">Draf</span>
                 @endif
             </div>
         </div>
@@ -78,7 +78,7 @@
         @endif
 
         <!-- Alert Peringatan Re-Validation Jika FAQ Sudah Published -->
-        @if($faq->status === 'published')
+        @if($faq->status === 'terbit')
             <div style="background-color: #EFF6FF; border: 1px solid #BFDBFE; border-radius: 10px; padding: 16px 18px; margin-bottom: 24px;">
                 <div style="display: flex; align-items: flex-start; gap: 10px;">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; margin-top: 2px;">
@@ -88,7 +88,7 @@
                     </svg>
                     <div style="flex: 1;">
                         <div style="font-weight: 700; color: #1E40AF; font-size: 14px; margin-bottom: 4px;">
-                            Perhatian: FAQ Ini Sudah Dipublikasikan
+                            Perhatian: FAQ Ini Sudah Diterbitkan
                         </div>
                         <div style="color: #1E3A8A; font-size: 13.5px; line-height: 1.5;">
                             @if(Auth::user()->role === 'data_entry')
@@ -105,9 +105,9 @@
         <form action="{{ route('faqs.update', $faq->id) }}" method="POST" id="faqEditForm" enctype="multipart/form-data">
             @csrf
             @method('PUT')
-            <input type="hidden" name="action_type" id="actionTypeInput" value="{{ $faq->status === 'rejected' ? 'resubmit' : 'pending' }}">
+            <input type="hidden" name="action_type" id="actionTypeInput" value="{{ $isRevision ? 'ajukan_ulang' : 'menunggu' }}">
 
-            <!-- 1. Pertanyaan + TF-IDF Real-time Check -->
+            <!-- 1. Pertanyaan + Pengecekan Kemiripan Otomatis -->
             <div class="form-group" style="margin-bottom: 22px;">
                 <label class="form-label" for="pertanyaan">
                     Pertanyaan / Judul Informasi <span class="required">*</span>
@@ -124,7 +124,7 @@
                     </div>
                 </div>
 
-                <!-- Feedback TF-IDF -->
+                <!-- Umpan Balik Deteksi Kemiripan -->
                 <div id="tfidfFeedbackBox" class="tfidf-feedback-container" style="display: none; margin-top: 12px;"></div>
                 @error('pertanyaan')
                     <div style="color: #EF4444; font-size: 13px; margin-top: 6px;">{{ $message }}</div>
@@ -239,7 +239,7 @@
 
             <!-- 4. Tombol Aksi Bawah -->
             <div class="faq-create-footer">
-                <a href="{{ $faq->status === 'published' ? route('faqs.index') : route('faqs.submissions', ['status' => $faq->status]) }}" 
+                <a href="{{ $faq->status === 'terbit' ? route('faqs.index') : route('faqs.submissions', ['status' => $faq->status]) }}" 
                    class="btn-modal-cancel" 
                    style="text-decoration: none; display: inline-flex; align-items: center; gap: 6px;">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -250,61 +250,38 @@
                 </a>
 
                 <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-                    @if($isRevision || $faq->status === 'pending')
-                        <!-- Opsi 1: Simpan Draft -->
-                        <button type="button" class="btn-modal-draft" onclick="submitEditForm('draft')">
+                    @if($isRevision || $faq->status === 'menunggu')
+                        <button type="button" class="btn-modal-draft" onclick="submitEditForm('draf')">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
                                 <polyline points="17 21 17 13 7 13 7 21"></polyline>
                                 <polyline points="7 3 7 8 15 8"></polyline>
                             </svg>
-                            <span>Simpan sebagai Draft</span>
+                            <span>Simpan sebagai Draf</span>
                         </button>
-                        <!-- Opsi 2: Ajukan Kembali ke Validator -->
-                        <button type="button" class="btn-modal-submit" onclick="submitEditForm('pending')" style="background-color: #8B0D18;">
+                        <button type="button" class="btn-modal-submit" onclick="submitEditForm('menunggu')" style="background-color: #8B0D18;">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <line x1="22" y1="2" x2="11" y2="13"></line>
                                 <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
                             </svg>
                             <span>{{ $isRevision ? 'Ajukan Revisi ke Validator' : 'Kirim untuk Validasi' }}</span>
                         </button>
-                    @elseif($faq->status === 'draft')
-                        <button type="button" class="btn-modal-draft" onclick="submitEditForm('draft')">
-                            <span>Simpan Perubahan Draft</span>
+                    @elseif($faq->status === 'draf')
+                        <button type="button" class="btn-modal-draft" onclick="submitEditForm('draf')">
+                            <span>Simpan Perubahan Draf</span>
                         </button>
-                        <button type="button" class="btn-modal-submit" onclick="submitEditForm('pending')">
+                        <button type="button" class="btn-modal-submit" onclick="submitEditForm('menunggu')">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <line x1="22" y1="2" x2="11" y2="13"></line>
                                 <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
                             </svg>
                             <span>Kirim untuk Validasi</span>
                         </button>
-                    @elseif($faq->status === 'published')
-                        <button type="button" class="btn-modal-draft" onclick="submitEditForm('draft')">
-                            <span>Tarik ke Draft</span>
-                        </button>
-                        @if(Auth::user()->role === 'super_admin')
-                            <button type="button" class="btn-modal-draft" onclick="submitEditForm('resubmit')" style="color: #2563EB; border-color: #93C5FD;">
-                                <span>Kirim ke Validator (Validasi Ulang)</span>
-                            </button>
-                            <button type="button" class="btn-modal-submit" onclick="submitEditForm('published')">
-                                <span>Simpan Langsung (Tetap Terbit)</span>
-                            </button>
-                        @else
-                            <button type="button" class="btn-modal-submit" onclick="submitEditForm('resubmit')" style="background-color: #2563EB;">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <line x1="22" y1="2" x2="11" y2="13"></line>
-                                    <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
-                                </svg>
-                                <span>Simpan & Ajukan Validasi Ulang</span>
-                            </button>
-                        @endif
                     @else
-                        <!-- Status pending -->
-                        <button type="button" class="btn-modal-draft" onclick="submitEditForm('draft')">
-                            <span>Tarik ke Draft</span>
+                        <button type="button" class="btn-modal-draft" onclick="submitEditForm('draf')">
+                            <span>Tarik ke Draf</span>
                         </button>
-                        <button type="button" class="btn-modal-submit" onclick="submitEditForm('pending')">
+                        <button type="button" class="btn-modal-submit" onclick="submitEditForm('menunggu')">
                             <span>Simpan Perubahan</span>
                         </button>
                     @endif
@@ -372,7 +349,7 @@
             const catsHtml = (sim.categories && sim.categories.length > 0)
                 ? sim.categories.map(c => `<span class="tfidf-cat-chip">${escapeHtml(c)}</span>`).join('')
                 : '';
-            const statusKey = sim.status || 'draft';
+            const statusKey = sim.status || 'draf';
             const statusBadge = sim.status_label
                 ? `<span class="tfidf-status-chip status-${escapeHtml(statusKey)}">${escapeHtml(sim.status_label)}</span>`
                 : '';

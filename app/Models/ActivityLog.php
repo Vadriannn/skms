@@ -25,7 +25,7 @@ class ActivityLog extends Model
     /**
      * Helper statis untuk merekam aktivitas secara cepat.
      */
-    public static function log(string $aktivitas, string $tipe = 'general', ?int $userId = null): self
+    public static function log(string $aktivitas, string $tipe = 'umum', ?int $userId = null): self
     {
         return self::create([
             'user_id'   => $userId ?? auth()->id(),
@@ -40,7 +40,7 @@ class ActivityLog extends Model
     public function scopeInCategory(Builder $query, string $category): Builder
     {
         if ($category === 'auth') {
-            return $query->where('tipe', 'auth');
+            return $query->whereIn('tipe', ['autentikasi', 'auth']);
         }
 
         if ($category === 'validasi') {
@@ -58,8 +58,7 @@ class ActivityLog extends Model
         }
 
         if ($category === 'crud') {
-            return $query->where('tipe', '!=', 'auth')
-                         ->where('tipe', '!=', 'validasi')
+            return $query->whereNotIn('tipe', ['autentikasi', 'auth', 'validasi'])
                          ->where(function (Builder $q) {
                              $q->where('tipe', '!=', 'faq')
                                ->orWhere(function (Builder $faq) {
@@ -85,6 +84,13 @@ class ActivityLog extends Model
             return 'validasi';
         }
 
-        return $this->tipe ?: 'general';
+        return match ($this->tipe) {
+            'auth'    => 'autentikasi',
+            'user'    => 'pengguna',
+            'general' => 'umum',
+            ''        => 'umum',
+            null      => 'umum',
+            default   => $this->tipe,
+        };
     }
 }

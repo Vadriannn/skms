@@ -139,7 +139,7 @@ class Faq extends Model
      */
     public function scopeUnhelpful($query)
     {
-        return $query->where('status', 'published')
+        return $query->where('status', 'terbit')
             ->whereRaw('(COALESCE(helpful, 0) + COALESCE(not_helpful, 0)) > 0')
             ->whereRaw('((COALESCE(helpful, 0) * 100) / (COALESCE(helpful, 0) + COALESCE(not_helpful, 0))) < 70');
     }
@@ -149,32 +149,32 @@ class Faq extends Model
      */
     public function getRevisionCountAttribute(): int
     {
-        return $this->reviews->where('keputusan', 'revision')->count();
+        return $this->reviews->where('keputusan', 'revisi')->count();
     }
 
     /**
-     * Cek apakah FAQ masih bisa diajukan revisi oleh validator (maksimal 2 kali dan status masih pending).
+     * Cek apakah FAQ masih bisa diajukan revisi oleh validator (maksimal 2 kali dan status masih menunggu).
      */
     public function getCanBeRevisedAttribute(): bool
     {
-        return $this->status === 'pending' && $this->revision_count < 2;
+        return $this->status === 'menunggu' && $this->revision_count < 2;
     }
 
     /**
      * Mengetahui jenis/tipe pengajuan:
-     * - 'edit': Editan dari FAQ yang sudah pernah terbit/disetujui
+     * - 'edit': Pembaruan dari FAQ yang sudah pernah terbit/disetujui atau memiliki parent_faq_id
      * - 'revision': Revisian dari FAQ yang diminta revisi atau ditolak validator
      * - 'new': Pengajuan informasi baru
      */
     public function getSubmissionTypeAttribute()
     {
-        $hasApproved = $this->reviews->contains('keputusan', 'approved');
-        if ($hasApproved) {
+        $hasApproved = $this->reviews->contains('keputusan', 'disetujui') || !empty($this->parent_faq_id);
+        if ($hasApproved && !$this->reviews->contains('keputusan', 'revisi')) {
             return 'edit';
         }
 
         $latest = $this->latestReview;
-        if ($latest && in_array($latest->keputusan, ['revision', 'rejected'])) {
+        if ($latest && in_array($latest->keputusan, ['revisi', 'ditolak'], true)) {
             return 'revision';
         }
 

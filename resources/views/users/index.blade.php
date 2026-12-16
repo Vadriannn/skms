@@ -5,7 +5,7 @@
         <div>
             <h1 class="page-title">Kelola Pengguna</h1>
             <p style="color: var(--text-muted); font-size: 13px; margin-top: 4px;">
-                Manajemen akun Super Admin, Validator, dan Data Entry sistem SKMS.
+                Manajemen akun Administrator Utama, Validator, dan Penyusun Informasi sistem SKMS.
             </p>
         </div>
     </div>
@@ -54,12 +54,12 @@
 
                 <div class="form-group" style="margin-bottom: 22px;">
                     <label style="display: block; font-weight: 500; font-size: 13px; color: var(--text-heading); margin-bottom: 6px;">
-                        Peran (Role) <span style="color: var(--red-text);">*</span>
+                        Peran <span style="color: var(--red-text);">*</span>
                     </label>
                     <select id="userRole" name="role" class="select-filter" style="width: 100%;" required>
-                        <option value="data_entry">Data Entry</option>
+                        <option value="data_entry">Penyusun Informasi</option>
                         <option value="validator">Validator</option>
-                        <option value="super_admin">Super Admin</option>
+                        <option value="super_admin">Administrator Utama</option>
                     </select>
                 </div>
 
@@ -84,7 +84,7 @@
                     <thead>
                         <tr>
                             <th>Pengguna</th>
-                            <th>Role</th>
+                            <th>Peran</th>
                             <th>Status</th>
                             <th style="text-align: center; width: 180px;">Aksi</th>
                         </tr>
@@ -98,11 +98,11 @@
                                 </td>
                                 <td>
                                     @if($u->role === 'super_admin')
-                                        <span class="badge" style="background-color: #F3E8FF; color: #7E22CE;">Super Admin</span>
+                                        <span class="badge" style="background-color: #F3E8FF; color: #7E22CE;">Administrator Utama</span>
                                     @elseif($u->role === 'validator')
                                         <span class="badge badge-indigo">Validator</span>
                                     @else
-                                        <span class="badge badge-amber">Data Entry</span>
+                                        <span class="badge badge-amber">Penyusun Informasi</span>
                                     @endif
                                 </td>
                                 <td>

@@ -2008,25 +2008,31 @@ nav[role="navigation"] svg {
     white-space: nowrap;
 }
 
-.tfidf-status-chip.status-published {
+.tfidf-status-chip.status-published,
+.tfidf-status-chip.status-terbit {
     background: #ECFDF5;
     color: #059669;
     border: 1px solid #A7F3D0;
 }
 
-.tfidf-status-chip.status-pending {
+.tfidf-status-chip.status-pending,
+.tfidf-status-chip.status-menunggu,
+.tfidf-status-chip.status-revisi {
     background: #FFF8EB;
     color: #B4690E;
     border: 1px solid #F5DFB0;
 }
 
-.tfidf-status-chip.status-draft {
+.tfidf-status-chip.status-draft,
+.tfidf-status-chip.status-draf,
+.tfidf-status-chip.status-nonaktif {
     background: #F3F4F6;
     color: #4B5563;
     border: 1px solid #E5E7EB;
 }
 
-.tfidf-status-chip.status-rejected {
+.tfidf-status-chip.status-rejected,
+.tfidf-status-chip.status-ditolak {
     background: #FEF2F2;
     color: #DC2626;
     border: 1px solid #FECACA;

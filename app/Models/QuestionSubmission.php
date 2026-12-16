@@ -48,7 +48,7 @@ class QuestionSubmission extends Model
      */
     public function getIsOverdueAttribute(): bool
     {
-        if ($this->status !== 'pending') {
+        if ($this->status !== 'menunggu') {
             return false;
         }
 

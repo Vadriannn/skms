@@ -5,9 +5,9 @@
 @section('content')
 @php
     $roleLabels = [
-        'super_admin' => 'Super Admin',
+        'super_admin' => 'Administrator Utama',
         'validator'   => 'Validator',
-        'data_entry'  => 'Data Entry',
+        'data_entry'  => 'Penyusun Informasi',
     ];
 
     $roleBadgeStyles = [
@@ -17,14 +17,17 @@
     ];
 
     $typeConfigs = [
-        'auth'      => ['label' => 'Login / Logout', 'style' => 'background-color: #EFF6FF; color: #1D4ED8; border: 1px solid #BFDBFE;'],
-        'validasi'  => ['label' => 'Validasi Staf',  'style' => 'background-color: #ECFDF5; color: #047857; border: 1px solid #A7F3D0;'],
-        'faq'       => ['label' => 'CRUD FAQ',       'style' => 'background-color: #FDF2F3; color: #8B0D18; border: 1px solid #F1CFD3;'],
-        'kategori'  => ['label' => 'CRUD Kategori',  'style' => 'background-color: #FFF7ED; color: #C2410C; border: 1px solid #FED7AA;'],
-        'user'      => ['label' => 'CRUD Pengguna',  'style' => 'background-color: #FAF5FF; color: #7E22CE; border: 1px solid #E9D5FF;'],
-        'fakultas'  => ['label' => 'CRUD Fakultas',  'style' => 'background-color: #F0FDFA; color: #0F766E; border: 1px solid #99F6E4;'],
-        'mahasiswa' => ['label' => 'CRUD Mahasiswa', 'style' => 'background-color: #F0F9FF; color: #0369A1; border: 1px solid #BAE6FD;'],
-        'general'   => ['label' => 'Umum / Ekspor',  'style' => 'background-color: #F1F5F9; color: #475569; border: 1px solid #CBD5E1;'],
+        'autentikasi' => ['label' => 'Masuk / Keluar',   'style' => 'background-color: #EFF6FF; color: #1D4ED8; border: 1px solid #BFDBFE;'],
+        'auth'        => ['label' => 'Masuk / Keluar',   'style' => 'background-color: #EFF6FF; color: #1D4ED8; border: 1px solid #BFDBFE;'],
+        'validasi'    => ['label' => 'Validasi Staf',    'style' => 'background-color: #ECFDF5; color: #047857; border: 1px solid #A7F3D0;'],
+        'faq'         => ['label' => 'Kelola FAQ',       'style' => 'background-color: #FDF2F3; color: #8B0D18; border: 1px solid #F1CFD3;'],
+        'kategori'    => ['label' => 'Kelola Kategori',  'style' => 'background-color: #FFF7ED; color: #C2410C; border: 1px solid #FED7AA;'],
+        'pengguna'    => ['label' => 'Kelola Pengguna',  'style' => 'background-color: #FAF5FF; color: #7E22CE; border: 1px solid #E9D5FF;'],
+        'user'        => ['label' => 'Kelola Pengguna',  'style' => 'background-color: #FAF5FF; color: #7E22CE; border: 1px solid #E9D5FF;'],
+        'fakultas'    => ['label' => 'Kelola Fakultas',  'style' => 'background-color: #F0FDFA; color: #0F766E; border: 1px solid #99F6E4;'],
+        'mahasiswa'   => ['label' => 'Kelola Mahasiswa', 'style' => 'background-color: #F0F9FF; color: #0369A1; border: 1px solid #BAE6FD;'],
+        'umum'        => ['label' => 'Umum / Ekspor',    'style' => 'background-color: #F1F5F9; color: #475569; border: 1px solid #CBD5E1;'],
+        'general'     => ['label' => 'Umum / Ekspor',    'style' => 'background-color: #F1F5F9; color: #475569; border: 1px solid #CBD5E1;'],
     ];
 
     $hasActiveFilters = ($category !== 'all') || ($userId !== '') || ($role !== 'all') || ($search !== '') || ($startDate !== '') || ($endDate !== '');
@@ -36,7 +39,7 @@
     <div class="skmk-page-intro">
         <div>
             <h1 class="skmk-page-main-title">Log aktivitas sistem</h1>
-            <p class="skmk-page-subtitle">Pantau rekaman login/logout, perubahan CRUD data, dan aktivitas validasi staf secara menyeluruh.</p>
+            <p class="skmk-page-subtitle">Pantau rekaman masuk/keluar, perubahan data, dan aktivitas validasi staf secara menyeluruh.</p>
         </div>
         <div>
             <a href="{{ route('activity_logs.export', request()->query()) }}" class="btn-secondary" style="display: inline-flex; align-items: center; gap: 7px; padding: 9px 15px; font-size: 13px; text-decoration: none; color: #3E2F30;">
@@ -63,13 +66,13 @@
 
             <a href="{{ route('activity_logs.index', array_merge(request()->except('page'), ['category' => 'auth'])) }}"
                style="padding-bottom: 12px; text-decoration: none; font-size: 13.5px; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; border-bottom: 2px solid {{ $category === 'auth' ? '#8B0D18' : 'transparent' }}; color: {{ $category === 'auth' ? '#8B0D18' : '#6B5B5D' }};">
-                <span>Login &amp; logout</span>
+                <span>Masuk &amp; keluar</span>
                 <span style="background: {{ $category === 'auth' ? '#EFF6FF' : '#F6F0F0' }}; color: {{ $category === 'auth' ? '#1D4ED8' : '#6B5B5D' }}; font-size: 11.5px; padding: 1px 8px; border-radius: 9999px;">{{ $countAuth }}</span>
             </a>
 
             <a href="{{ route('activity_logs.index', array_merge(request()->except('page'), ['category' => 'crud'])) }}"
                style="padding-bottom: 12px; text-decoration: none; font-size: 13.5px; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; border-bottom: 2px solid {{ $category === 'crud' ? '#8B0D18' : 'transparent' }}; color: {{ $category === 'crud' ? '#8B0D18' : '#6B5B5D' }};">
-                <span>CRUD data</span>
+                <span>Kelola data</span>
                 <span style="background: {{ $category === 'crud' ? '#FDF2F3' : '#F6F0F0' }}; color: {{ $category === 'crud' ? '#8B0D18' : '#6B5B5D' }}; font-size: 11.5px; padding: 1px 8px; border-radius: 9999px;">{{ $countCrud }}</span>
             </a>
 
@@ -121,9 +124,9 @@
                 <div class="faq-select-wrapper" style="width: 155px;">
                     <select name="role" onchange="document.getElementById('logFilterForm').submit()" class="faq-category-dropdown">
                         <option value="all" {{ $role === 'all' ? 'selected' : '' }}>Semua peran</option>
-                        <option value="super_admin" {{ $role === 'super_admin' ? 'selected' : '' }}>Super Admin</option>
+                        <option value="super_admin" {{ $role === 'super_admin' ? 'selected' : '' }}>Administrator Utama</option>
                         <option value="validator" {{ $role === 'validator' ? 'selected' : '' }}>Validator</option>
-                        <option value="data_entry" {{ $role === 'data_entry' ? 'selected' : '' }}>Data Entry</option>
+                        <option value="data_entry" {{ $role === 'data_entry' ? 'selected' : '' }}>Penyusun Informasi</option>
                     </select>
                     <svg class="chevron-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#6B5B5D" stroke-width="2">
                         <polyline points="6 9 12 15 18 9"></polyline>
@@ -157,7 +160,7 @@
 
                 @if($hasActiveFilters)
                     <a href="{{ route('activity_logs.index') }}" class="btn-secondary" style="padding: 8px 13px; font-size: 12.5px; text-decoration: none; color: #6B5B5D;">
-                        Reset
+                        Atur ulang
                     </a>
                 @endif
             </form>
@@ -182,10 +185,10 @@
                                 'label' => ucfirst($normType),
                                 'style' => 'background-color: #F1F5F9; color: #475569; border: 1px solid #CBD5E1;',
                             ];
-                            $isFailedAuth = $normType === 'auth' && \Illuminate\Support\Str::contains($log->aktivitas, 'gagal');
+                            $isFailedAuth = in_array($normType, ['autentikasi', 'auth'], true) && \Illuminate\Support\Str::contains($log->aktivitas, 'gagal');
                             if ($isFailedAuth) {
                                 $typeCfg = [
-                                    'label' => 'Login Gagal',
+                                    'label' => 'Gagal Masuk',
                                     'style' => 'background-color: #FDF2F2; color: #C93535; border: 1px solid #F5C6C6;',
                                 ];
                             }

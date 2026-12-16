@@ -35,7 +35,7 @@ class ReportController extends Controller
         $search = trim((string) $request->query('search', ''));
 
         $query = Faq::with(['categories', 'user'])
-            ->where('status', 'published')
+            ->where('status', 'terbit')
             ->orderBy('pertanyaan');
 
         $selectedCategoryName = 'Semua Kategori';
@@ -68,7 +68,7 @@ class ReportController extends Controller
 
         ActivityLog::log(
             "{$printedBy} mengunduh Buku Panduan FAQ (PDF)" . ($categoryId ? " [Kategori: {$selectedCategoryName}]" : ''),
-            'general'
+            'umum'
         );
 
         $pdf = Pdf::loadView('reports.faq_guidebook_pdf', [
@@ -104,7 +104,18 @@ class ReportController extends Controller
                 $q->where('categories.id', $categoryId);
             });
         }
-        if ($status && in_array($status, ['draft', 'pending', 'published', 'rejected', 'inactive'], true)) {
+        $statusMap = [
+            'draft'     => 'draf',
+            'pending'   => 'menunggu',
+            'revision'  => 'revisi',
+            'published' => 'terbit',
+            'rejected'  => 'ditolak',
+            'inactive'  => 'nonaktif',
+        ];
+        if ($status && isset($statusMap[$status])) {
+            $status = $statusMap[$status];
+        }
+        if ($status && in_array($status, ['draf', 'menunggu', 'revisi', 'terbit', 'ditolak', 'nonaktif'], true)) {
             $faqQuery->where('status', $status);
         }
         if ($search !== '') {
@@ -120,7 +131,7 @@ class ReportController extends Controller
 
         ActivityLog::log(
             "{$exportedBy} mengunduh Rekapitulasi Data SKMS (Excel .xlsx)",
-            'general'
+            'umum'
         );
 
         $tempDir = storage_path('app/temp');
@@ -187,11 +198,12 @@ class ReportController extends Controller
         $writer->addRow(Row::fromValues(['Indikator / Metrik', 'Jumlah', 'Keterangan'], $headerStyle));
 
         $allFaqsCount   = Faq::count();
-        $publishedCount = Faq::where('status', 'published')->count();
-        $pendingCount   = Faq::where('status', 'pending')->count();
-        $draftCount     = Faq::where('status', 'draft')->count();
-        $rejectedCount  = Faq::where('status', 'rejected')->count();
-        $inactiveCount  = Faq::where('status', 'inactive')->count();
+        $publishedCount = Faq::where('status', 'terbit')->count();
+        $pendingCount   = Faq::where('status', 'menunggu')->count();
+        $revisionCount  = Faq::where('status', 'revisi')->count();
+        $draftCount     = Faq::where('status', 'draf')->count();
+        $rejectedCount  = Faq::where('status', 'ditolak')->count();
+        $inactiveCount  = Faq::where('status', 'nonaktif')->count();
         $totalViews     = (int) Faq::sum('views');
         $totalHelpful   = (int) Faq::sum('helpful');
         $totalNotHelp   = (int) Faq::sum('not_helpful');
@@ -200,17 +212,18 @@ class ReportController extends Controller
 
         $summaryRows = [
             ['Total Seluruh FAQ', $allFaqsCount, 'Seluruh status informasi di repositori'],
-            ['FAQ Dipublikasikan (Published)', $publishedCount, 'Tampil di Portal Mahasiswa & Buku Panduan'],
-            ['FAQ Menunggu Validasi (Pending)', $pendingCount, 'Dalam antrean tinjauan Validator'],
-            ['FAQ Draf (Draft)', $draftCount, 'Belum diajukan ke Validator'],
-            ['FAQ Perlu Revisi / Ditolak (Rejected)', $rejectedCount, 'Ditolak permanen atau dikembalikan untuk revisi'],
-            ['FAQ Nonaktif (Inactive)', $inactiveCount, 'Diarsipkan / tidak lagi tampil di portal'],
-            ['Total Kunjungan / Dilihat (Views)', $totalViews, 'Akumulasi pembacaan FAQ oleh mahasiswa'],
-            ['Total Vote Membantu', $totalHelpful, 'Respon positif mahasiswa'],
-            ['Total Vote Tidak Membantu', $totalNotHelp, 'Respon negatif mahasiswa'],
-            ['Tingkat Kepuasan Keseluruhan', $helpfulRatio, 'Rasio suara Membantu dibanding total feedback'],
+            ['FAQ Diterbitkan', $publishedCount, 'Tampil di Portal Mahasiswa & Buku Panduan'],
+            ['FAQ Menunggu Validasi', $pendingCount, 'Dalam antrean tinjauan Validator'],
+            ['FAQ Perlu Revisi', $revisionCount, 'Dikembalikan Validator untuk diperbaiki Penyusun Informasi'],
+            ['FAQ Draf', $draftCount, 'Belum diajukan ke Validator'],
+            ['FAQ Ditolak', $rejectedCount, 'Ditolak secara permanen oleh Validator'],
+            ['FAQ Nonaktif', $inactiveCount, 'Diarsipkan / tidak lagi tampil di portal'],
+            ['Total Kunjungan / Dilihat', $totalViews, 'Akumulasi pembacaan FAQ oleh mahasiswa'],
+            ['Total Suara Membantu', $totalHelpful, 'Respon positif mahasiswa'],
+            ['Total Suara Tidak Membantu', $totalNotHelp, 'Respon negatif mahasiswa'],
+            ['Tingkat Kepuasan Keseluruhan', $helpfulRatio, 'Rasio suara Membantu dibanding total umpan balik'],
             ['Total Kategori Informasi', $categories->count(), 'Taksonomi topik FAQ'],
-            ['Total Tiket Pertanyaan Mahasiswa', $tickets->count(), 'Menunggu: ' . $tickets->where('status', 'pending')->count() . ', Terjawab: ' . $tickets->where('status', 'answered')->count()],
+            ['Total Tiket Pertanyaan Mahasiswa', $tickets->count(), 'Menunggu: ' . $tickets->where('status', 'menunggu')->count() . ', Terjawab: ' . $tickets->where('status', 'terjawab')->count()],
             ['Total Pencarian Portal Mahasiswa', Search::count(), 'Rekaman kata kunci pencarian mahasiswa'],
         ];
 
@@ -261,11 +274,12 @@ class ReportController extends Controller
         ], $headerStyle));
 
         $statusLabels = [
-            'draft'     => 'Draft',
-            'pending'   => 'Menunggu Validasi',
-            'published' => 'Dipublikasikan',
-            'rejected'  => 'Ditolak',
-            'inactive'  => 'Nonaktif',
+            'draf'     => 'Draf',
+            'menunggu' => 'Menunggu Validasi',
+            'revisi'   => 'Perlu Revisi',
+            'terbit'   => 'Diterbitkan',
+            'ditolak'  => 'Ditolak',
+            'nonaktif' => 'Nonaktif',
         ];
 
         foreach ($faqs as $idx => $faq) {
@@ -307,18 +321,20 @@ class ReportController extends Controller
         $sheet3->setColumnWidth(12, 9);
         $sheet3->setColumnWidth(14, 10);
         $sheet3->setColumnWidth(14, 11);
-        $sheet3->setColumnWidth(16, 12);
+        $sheet3->setColumnWidth(14, 12);
+        $sheet3->setColumnWidth(16, 13);
 
         $writer->addRow(Row::fromValues([
             'No',
             'Nama Kategori',
             'Slug',
             'Total FAQ',
-            'Published',
-            'Pending',
-            'Draft',
-            'Rejected',
-            'Inactive',
+            'Diterbitkan',
+            'Menunggu',
+            'Perlu Revisi',
+            'Draf',
+            'Ditolak',
+            'Nonaktif',
             'Total Dilihat',
             'Total Membantu',
             'Total Tidak Membantu',
@@ -331,11 +347,12 @@ class ReportController extends Controller
                 $cat->nama,
                 $cat->slug,
                 $catFaqs->count(),
-                $catFaqs->where('status', 'published')->count(),
-                $catFaqs->where('status', 'pending')->count(),
-                $catFaqs->where('status', 'draft')->count(),
-                $catFaqs->where('status', 'rejected')->count(),
-                $catFaqs->where('status', 'inactive')->count(),
+                $catFaqs->where('status', 'terbit')->count(),
+                $catFaqs->where('status', 'menunggu')->count(),
+                $catFaqs->where('status', 'revisi')->count(),
+                $catFaqs->where('status', 'draf')->count(),
+                $catFaqs->where('status', 'ditolak')->count(),
+                $catFaqs->where('status', 'nonaktif')->count(),
                 (int) $catFaqs->sum('views'),
                 (int) $catFaqs->sum('helpful'),
                 (int) $catFaqs->sum('not_helpful'),
@@ -370,7 +387,7 @@ class ReportController extends Controller
         ], $headerStyle));
 
         foreach ($tickets as $idx => $ticket) {
-            $ticketStatus = $ticket->status === 'answered' ? 'Sudah Dijawab' : 'Menunggu Tanggapan';
+            $ticketStatus = $ticket->status === 'terjawab' ? 'Terjawab' : 'Menunggu Tanggapan';
             $writer->addRow(Row::fromValues([
                 $idx + 1,
                 $ticket->id,

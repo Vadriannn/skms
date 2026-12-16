@@ -4,9 +4,9 @@
 
 @section('content')
 @php
-    $totalKeputusan = \App\Models\Faq::whereIn('status', ['published', 'rejected', 'inactive'])->count();
-    $totalDisetujui = \App\Models\Faq::where('status', 'published')->count();
-    $totalNonaktif  = \App\Models\Faq::where('status', 'inactive')->count();
+    $totalKeputusan = \App\Models\Faq::whereIn('status', ['terbit', 'revisi', 'ditolak', 'nonaktif'])->count();
+    $totalDisetujui = \App\Models\Faq::where('status', 'terbit')->count();
+    $totalNonaktif  = \App\Models\Faq::where('status', 'nonaktif')->count();
 @endphp
 
 <div class="validator-page-container">
@@ -92,9 +92,10 @@
                 <div class="faq-select-wrapper" style="width: 165px;">
                     <select name="status" id="statusSelect" class="faq-category-dropdown">
                         <option value="">Semua status</option>
-                        <option value="published" {{ ($status ?? '') === 'published' ? 'selected' : '' }}>Disetujui</option>
-                        <option value="rejected"  {{ ($status ?? '') === 'rejected'  ? 'selected' : '' }}>Ditolak</option>
-                        <option value="inactive"  {{ ($status ?? '') === 'inactive'  ? 'selected' : '' }}>Nonaktif</option>
+                        <option value="terbit"   {{ ($status ?? '') === 'terbit'   ? 'selected' : '' }}>Diterbitkan</option>
+                        <option value="revisi"   {{ ($status ?? '') === 'revisi'   ? 'selected' : '' }}>Perlu Revisi</option>
+                        <option value="ditolak"  {{ ($status ?? '') === 'ditolak'  ? 'selected' : '' }}>Ditolak</option>
+                        <option value="nonaktif" {{ ($status ?? '') === 'nonaktif' ? 'selected' : '' }}>Nonaktif</option>
                     </select>
                     <svg class="chevron-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#6B5B5D" stroke-width="2">
                         <polyline points="6 9 12 15 18 9"></polyline>
@@ -159,17 +160,19 @@
                             </div>
                         </td>
                         <td style="padding: 16px 20px;">
-                            @if($faq->status === 'published')
-                                <span style="background: #FDF2F3; color: #8B0D18; padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 600;">Disetujui</span>
-                            @elseif($faq->status === 'rejected')
+                            @if($faq->status === 'terbit')
+                                <span style="background: #FDF2F3; color: #8B0D18; padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 600;">Diterbitkan</span>
+                            @elseif($faq->status === 'revisi')
+                                <span style="background: #FEF3C7; color: #92400E; padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 600;">Perlu Revisi</span>
+                            @elseif($faq->status === 'ditolak')
                                 <span style="background: #FDF2F2; color: #C93535; padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 600;">Ditolak</span>
-                            @elseif($faq->status === 'inactive')
+                            @elseif($faq->status === 'nonaktif')
                                 <span style="background: #F6F0F0; color: #6B5B5D; padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 600;">Nonaktif</span>
                             @endif
                         </td>
                         <td style="padding: 16px 24px; font-size: 12px; line-height: 1.45; white-space: nowrap;">
                             <div style="color: #6B5B5D;">{{ $faq->created_at->format('d M Y') }}</div>
-                            @if($faq->status === 'inactive' && $faq->deactivated_at)
+                            @if($faq->status === 'nonaktif' && $faq->deactivated_at)
                                 <div style="color: #B4690E; font-size: 11.5px;">Nonaktif: {{ $faq->deactivated_at->format('d M Y') }}</div>
                             @endif
                             <a href="{{ route('validator.faq.show', $faq->id) }}" class="skmk-link-action" style="font-size: 12px; margin-top: 2px;">

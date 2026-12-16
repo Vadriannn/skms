@@ -72,9 +72,9 @@ class SystemPerformanceService
         // 5. Umpan Balik Kualitas & Tiket Mahasiswa & Aktivitas Validasi
         $feedbackAndTickets = $this->buildQualityAndTicketMetrics();
 
-        // 6. Top 5 FAQ Terpopuler (Published)
+        // 6. Top 5 FAQ Terpopuler (Terbit)
         $topViewedFaqs = Faq::with('categories')
-            ->where('status', 'published')
+            ->where('status', 'terbit')
             ->orderByDesc('views')
             ->take(5)
             ->get();
@@ -87,7 +87,7 @@ class SystemPerformanceService
             : 0.0;
 
         $totalFaqs = $faqStatus['total'];
-        $publishedFaqs = $faqStatus['counts_by_key']['published'];
+        $publishedFaqs = $faqStatus['counts_by_key']['terbit'];
         $publishRate = $totalFaqs > 0 ? round(($publishedFaqs / $totalFaqs) * 100, 1) : 0.0;
 
         return [
@@ -106,7 +106,7 @@ class SystemPerformanceService
                 'search_success_rate' => $searchSuccessRate,
                 'total_faqs'          => $totalFaqs,
                 'published_faqs'      => $publishedFaqs,
-                'pending_faqs'        => $faqStatus['counts_by_key']['pending'],
+                'pending_faqs'        => $faqStatus['counts_by_key']['menunggu'] + $faqStatus['counts_by_key']['revisi'],
                 'publish_rate'        => $publishRate,
                 'duplication_ratio'   => $duplication['ratio_percentage'],
                 'duplicate_faq_count' => $duplication['flagged_faqs_count'],
@@ -198,11 +198,12 @@ class SystemPerformanceService
             ->toArray();
 
         $statuses = [
-            'published' => ['label' => 'Dipublikasikan',    'color' => '#0F766E'],
-            'pending'   => ['label' => 'Menunggu Validasi', 'color' => '#D97706'],
-            'draft'     => ['label' => 'Draf',              'color' => '#4F46E5'],
-            'rejected'  => ['label' => 'Revisi / Ditolak',  'color' => '#C93535'],
-            'inactive'  => ['label' => 'Nonaktif',          'color' => '#64748B'],
+            'terbit'   => ['label' => 'Diterbitkan',       'color' => '#0F766E'],
+            'menunggu' => ['label' => 'Menunggu Validasi', 'color' => '#D97706'],
+            'revisi'   => ['label' => 'Perlu Revisi',      'color' => '#EA580C'],
+            'draf'     => ['label' => 'Draf',              'color' => '#4F46E5'],
+            'ditolak'  => ['label' => 'Ditolak',           'color' => '#C93535'],
+            'nonaktif' => ['label' => 'Nonaktif',          'color' => '#64748B'],
         ];
 
         $labels = [];
@@ -295,8 +296,8 @@ class SystemPerformanceService
             ->orderBy('nama')
             ->get()
             ->map(function (Category $cat) {
-                $published = $cat->faqs->where('status', 'published')->count();
-                $other     = $cat->faqs->where('status', '!=', 'published')->count();
+                $published = $cat->faqs->where('status', 'terbit')->count();
+                $other     = $cat->faqs->where('status', '!=', 'terbit')->count();
                 $views     = (int) $cat->faqs->sum('views');
 
                 return [
@@ -332,14 +333,14 @@ class SystemPerformanceService
         $helpfulPct   = $totalVotes > 0 ? round(($helpful / $totalVotes) * 100, 1) : 0.0;
         $unhelpfulFaqCount = Faq::unhelpful()->count();
 
-        $ticketAnswered = QuestionSubmission::where('status', 'answered')->count();
-        $ticketPending  = QuestionSubmission::where('status', 'pending')->count();
+        $ticketAnswered = QuestionSubmission::where('status', 'terjawab')->count();
+        $ticketPending  = QuestionSubmission::where('status', 'menunggu')->count();
         $totalTickets   = $ticketAnswered + $ticketPending;
         $ticketRate     = $totalTickets > 0 ? round(($ticketAnswered / $totalTickets) * 100, 1) : 0.0;
 
-        $reviewApproved = Review::where('keputusan', 'approved')->count();
-        $reviewRevision = Review::where('keputusan', 'revision')->count();
-        $reviewRejected = Review::where('keputusan', 'rejected')->count();
+        $reviewApproved = Review::where('keputusan', 'disetujui')->count();
+        $reviewRevision = Review::where('keputusan', 'revisi')->count();
+        $reviewRejected = Review::where('keputusan', 'ditolak')->count();
 
         return [
             'total_views'         => $totalViews,

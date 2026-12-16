@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Mail\FaqAnsweredMail;
 use App\Models\ActivityLog;
+use App\Models\Category;
 use App\Models\Faq;
 use App\Models\QuestionSubmission;
 use App\Models\Review;
@@ -20,12 +21,11 @@ class ValidatorController extends Controller
      */
     public function dashboard()
     {
-        $menungguValidasi = Faq::where('status', 'pending')->count();
-        $disetujui        = Faq::where('status', 'published')->count();
+        $menungguValidasi = Faq::where('status', 'menunggu')->count();
+        $disetujui        = Faq::where('status', 'terbit')->count();
 
-        // Daftar terbaru: gabungan pending & published, 5 terakhir
         $daftarTerbaru = Faq::with(['categories', 'user', 'latestDuplicateLog.similarFaq'])
-            ->whereIn('status', ['pending', 'published', 'rejected'])
+            ->whereIn('status', ['menunggu', 'terbit', 'revisi', 'ditolak'])
             ->latest()
             ->take(5)
             ->get();
@@ -34,7 +34,7 @@ class ValidatorController extends Controller
     }
 
     /**
-     * Daftar Antrean FAQ yang menunggu validasi (status = pending).
+     * Daftar Antrean FAQ yang menunggu validasi (status = menunggu).
      */
     public function antrian(Request $request)
     {
@@ -42,7 +42,7 @@ class ValidatorController extends Controller
         $categoryId = $request->query('category_id');
 
         $query = Faq::with(['categories', 'user', 'reviews.user', 'latestDuplicateLog.similarFaq'])
-            ->where('status', 'pending')
+            ->where('status', 'menunggu')
             ->latest();
 
         if ($search) {
@@ -56,13 +56,13 @@ class ValidatorController extends Controller
         }
 
         $faqs       = $query->paginate(10)->withQueryString();
-        $categories = \App\Models\Category::orderBy('nama', 'asc')->get();
+        $categories = Category::orderBy('nama', 'asc')->get();
 
         return view('validator.antrian', compact('faqs', 'categories', 'search', 'categoryId'));
     }
 
     /**
-     * Daftar FAQ yang sudah disetujui (status = published) -> diarahkan ke Daftar Informasi (FAQs) terpadu.
+     * Daftar FAQ yang sudah disetujui (status = terbit) -> diarahkan ke Daftar Informasi terpadu.
      */
     public function disetujui(Request $request)
     {
@@ -70,18 +70,28 @@ class ValidatorController extends Controller
     }
 
     /**
-     * Riwayat Validasi: hanya menampilkan FAQ yang sudah pernah divalidasi (published, rejected, inactive).
-     * Dilengkapi filter "Semua Validator" vs "Validasi Saya" serta informasi Validator pemeriksa.
+     * Riwayat Validasi: menampilkan FAQ yang sudah pernah divalidasi (terbit, revisi, ditolak, nonaktif).
      */
     public function semuaFaq(Request $request)
     {
         $search     = $request->query('search');
         $status     = $request->query('status');
         $categoryId = $request->query('category_id');
-        $scope      = $request->query('scope', 'all'); // 'all' | 'mine'
+        $scope      = $request->query('scope', 'all');
+
+        // Pemetaan alias lama jika masih ada bookmark
+        $statusMap = [
+            'published' => 'terbit',
+            'rejected'  => 'ditolak',
+            'inactive'  => 'nonaktif',
+            'revision'  => 'revisi',
+        ];
+        if ($status && isset($statusMap[$status])) {
+            $status = $statusMap[$status];
+        }
 
         $query = Faq::with(['categories', 'user', 'deactivatedByUser', 'latestReview.user', 'reviews.user'])
-            ->whereIn('status', ['published', 'rejected', 'inactive'])
+            ->whereIn('status', ['terbit', 'revisi', 'ditolak', 'nonaktif'])
             ->latest('updated_at');
 
         if ($scope === 'mine') {
@@ -94,7 +104,7 @@ class ValidatorController extends Controller
             $query->where('pertanyaan', 'like', "%{$search}%");
         }
 
-        if ($status && in_array($status, ['published', 'rejected', 'inactive'])) {
+        if ($status && in_array($status, ['terbit', 'revisi', 'ditolak', 'nonaktif'], true)) {
             $query->where('status', $status);
         }
 
@@ -105,7 +115,7 @@ class ValidatorController extends Controller
         }
 
         $faqs       = $query->paginate(10)->withQueryString();
-        $categories = \App\Models\Category::orderBy('nama', 'asc')->get();
+        $categories = Category::orderBy('nama', 'asc')->get();
 
         return view('validator.semua_faq', compact('faqs', 'categories', 'search', 'status', 'categoryId', 'scope'));
     }
@@ -121,31 +131,51 @@ class ValidatorController extends Controller
     }
 
     /**
-     * Menyetujui FAQ: ubah status menjadi published, simpan review.
+     * Pastikan pemisahan wewenang (Separation of Duties) & status FAQ masih menunggu validasi.
+     */
+    private function guardValidationAction(Faq $faq): ?\Illuminate\Http\RedirectResponse
+    {
+        if ($faq->status !== 'menunggu') {
+            return redirect()->route('validator.faq.show', $faq->id)
+                ->withErrors(['catatan' => 'FAQ ini tidak sedang berada dalam antrean menunggu validasi.']);
+        }
+
+        if (Auth::user()->role !== 'super_admin' && (int) $faq->user_id === (int) Auth::id()) {
+            return redirect()->route('validator.faq.show', $faq->id)
+                ->withErrors(['catatan' => 'Pemisahan wewenang: Anda tidak dapat memvalidasi pengajuan FAQ yang Anda buat sendiri.']);
+        }
+
+        return null;
+    }
+
+    /**
+     * Menyetujui FAQ: ubah status menjadi terbit, simpan review.
      */
     public function approve(Request $request, Faq $faq, FaqVersionService $versionService)
     {
+        if ($resp = $this->guardValidationAction($faq)) {
+            return $resp;
+        }
+
         $request->validate([
             'catatan' => 'nullable|string|max:1000',
         ]);
 
-        // Simpan keputusan ke tabel reviews
         Review::create([
             'faq_id'    => $faq->id,
             'user_id'   => Auth::id(),
-            'keputusan' => 'approved',
+            'keputusan' => 'disetujui',
             'catatan'   => $request->input('catatan'),
         ]);
 
-        // Ubah status FAQ menjadi published
-        $faq->update(['status' => 'published']);
+        $faq->update(['status' => 'terbit']);
 
         $versionService->recordVersion(
             $faq,
-            'approved',
+            'disetujui',
             $request->filled('catatan')
-                ? 'Disetujui & dipublikasikan (' . $request->input('catatan') . ')'
-                : 'Disetujui & dipublikasikan oleh ' . Auth::user()->name,
+                ? 'Disetujui & diterbitkan (' . $request->input('catatan') . ')'
+                : 'Disetujui & diterbitkan oleh ' . Auth::user()->name,
             Auth::id()
         );
 
@@ -154,12 +184,11 @@ class ValidatorController extends Controller
             'validasi'
         );
 
-        // SKENARIO 1: Pemicu pengiriman email otomatis ke email kampus mahasiswa jika FAQ berasal dari pengajuan yang memiliki NRP
         $submissions = QuestionSubmission::where('faq_id', $faq->id)->get();
         foreach ($submissions as $sub) {
             $sub->update([
-                'status' => 'answered',
-                'note'   => 'Pertanyaan Anda telah resmi dijawab dan sudah dipublikasikan ke dalam repositori FAQ.',
+                'status' => 'terjawab',
+                'note'   => 'Pertanyaan Anda telah resmi dijawab dan sudah diterbitkan ke dalam repositori FAQ.',
             ]);
 
             if (!empty($sub->nrp)) {
@@ -174,16 +203,20 @@ class ValidatorController extends Controller
         }
 
         return redirect()->route('validator.antrian')
-            ->with('success', "FAQ \"{$faq->pertanyaan}\" berhasil disetujui dan dipublikasikan!");
+            ->with('success', "FAQ \"{$faq->pertanyaan}\" berhasil disetujui dan diterbitkan!");
     }
 
     /**
-     * Mengajukan Revisi FAQ ke Data Entry (maksimal 2 kali per FAQ).
-     * Status FAQ tetap 'pending' agar Data Entry dapat melakukan revisi.
+     * Mengajukan Revisi FAQ ke Penyusun Informasi (maksimal 2 kali per FAQ).
+     * Status FAQ diubah menjadi 'revisi' agar keluar dari antrean Validator dan masuk ke daftar revisi Penyusun Informasi.
      */
     public function revision(Request $request, Faq $faq, FaqVersionService $versionService)
     {
-        $revisionCount = $faq->reviews()->where('keputusan', 'revision')->count();
+        if ($resp = $this->guardValidationAction($faq)) {
+            return $resp;
+        }
+
+        $revisionCount = $faq->reviews()->where('keputusan', 'revisi')->count();
         if ($revisionCount >= 2) {
             return redirect()->route('validator.faq.show', $faq->id)
                 ->withErrors(['catatan' => 'Batas maksimal revisi (2 kali) telah tercapai. FAQ ini hanya dapat disetujui atau ditolak.']);
@@ -192,26 +225,24 @@ class ValidatorController extends Controller
         $request->validate([
             'catatan' => 'required|string|min:5|max:1000',
         ], [
-            'catatan.required' => 'Deskripsi revisi wajib diisi agar Data Entry mengetahui bagian yang perlu diperbaiki.',
+            'catatan.required' => 'Deskripsi revisi wajib diisi agar Penyusun Informasi mengetahui bagian yang perlu diperbaiki.',
             'catatan.min'      => 'Deskripsi revisi minimal 5 karakter.',
             'catatan.max'      => 'Deskripsi revisi maksimal 1000 karakter.',
         ]);
 
-        // Simpan keputusan ke tabel reviews
         Review::create([
             'faq_id'    => $faq->id,
             'user_id'   => Auth::id(),
-            'keputusan' => 'revision',
+            'keputusan' => 'revisi',
             'catatan'   => $request->input('catatan'),
         ]);
 
-        // Pastikan status FAQ tetap pending agar Data Entry melihatnya sebagai pending (perlu revisi)
-        $faq->update(['status' => 'pending']);
+        $faq->update(['status' => 'revisi']);
 
         $ke = $revisionCount + 1;
         $versionService->recordVersion(
             $faq,
-            'revised',
+            'direvisi',
             "Permintaan revisi ke-{$ke} oleh " . Auth::user()->name . ": {$request->catatan}",
             Auth::id()
         );
@@ -222,15 +253,19 @@ class ValidatorController extends Controller
         );
 
         return redirect()->route('validator.antrian')
-            ->with('success', "Permintaan revisi ke-{$ke} untuk FAQ \"{$faq->pertanyaan}\" telah dikirim ke Data Entry.");
+            ->with('success', "Permintaan revisi ke-{$ke} untuk FAQ \"{$faq->pertanyaan}\" telah dikirim ke Penyusun Informasi.");
     }
 
     /**
-     * Menolak FAQ secara permanen: ubah status menjadi rejected, simpan review beserta alasan penolakan.
-     * FAQ yang ditolak tidak dapat direvisi atau diajukan ulang oleh Data Entry.
+     * Menolak FAQ secara permanen: ubah status menjadi ditolak, simpan review,
+     * dan lepaskan tautan tiket mahasiswa yang masih menunggu agar tiket tidak menggantung.
      */
     public function reject(Request $request, Faq $faq, FaqVersionService $versionService)
     {
+        if ($resp = $this->guardValidationAction($faq)) {
+            return $resp;
+        }
+
         $request->validate([
             'catatan' => 'required|string|min:5|max:1000',
         ], [
@@ -239,20 +274,26 @@ class ValidatorController extends Controller
             'catatan.max'      => 'Alasan penolakan maksimal 1000 karakter.',
         ]);
 
-        // Simpan keputusan ke tabel reviews
         Review::create([
             'faq_id'    => $faq->id,
             'user_id'   => Auth::id(),
-            'keputusan' => 'rejected',
+            'keputusan' => 'ditolak',
             'catatan'   => $request->input('catatan'),
         ]);
 
-        // Ubah status FAQ menjadi rejected (final, tidak dapat direvisi)
-        $faq->update(['status' => 'rejected']);
+        $faq->update(['status' => 'ditolak']);
+
+        // Lepaskan tiket mahasiswa yang masih menunggu agar tidak menunjuk ke FAQ yang ditolak permanen
+        QuestionSubmission::where('faq_id', $faq->id)
+            ->where('status', 'menunggu')
+            ->update([
+                'faq_id' => null,
+                'note'   => "Draf FAQ #{$faq->id} yang sebelumnya diajukan untuk tiket ini ditolak Validator ({$request->catatan}). Silakan tindak lanjuti kembali tiket ini.",
+            ]);
 
         $versionService->recordVersion(
             $faq,
-            'rejected',
+            'ditolak',
             'Ditolak oleh ' . Auth::user()->name . ': ' . $request->catatan,
             Auth::id()
         );
@@ -263,6 +304,6 @@ class ValidatorController extends Controller
         );
 
         return redirect()->route('validator.antrian')
-            ->with('success', "FAQ \"{$faq->pertanyaan}\" telah ditolak secara permanen dan tidak dapat direvisi kembali oleh Data Entry.");
+            ->with('success', "FAQ \"{$faq->pertanyaan}\" telah ditolak secara permanen.");
     }
 }

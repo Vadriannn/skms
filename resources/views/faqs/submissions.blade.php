@@ -24,36 +24,42 @@
         @endif
     </div>
 
-    <!-- Tab Filter Status (Semua, Disetujui, Perlu Revisi, Menunggu Validasi, Draft, Nonaktif) -->
+    <!-- Tab Filter Status -->
     <div class="submission-tabs">
         <a href="{{ route('faqs.submissions', array_merge(request()->except('status', 'page'), [])) }}" 
-           class="sub-tab-btn {{ empty($status) ? 'active' : '' }}">
+           class="sub-tab-btn {{ empty($status) || $status === 'semua' ? 'active' : '' }}">
             <span>Semua pengajuan</span>
             <span class="sub-tab-badge">{{ $countAll }}</span>
         </a>
-        <a href="{{ route('faqs.submissions', array_merge(request()->except('page'), ['status' => 'published'])) }}" 
-           class="sub-tab-btn {{ $status === 'published' ? 'active' : '' }}">
-            <span>Disetujui</span>
+        <a href="{{ route('faqs.submissions', array_merge(request()->except('page'), ['status' => 'terbit'])) }}" 
+           class="sub-tab-btn {{ $status === 'terbit' ? 'active' : '' }}">
+            <span>Diterbitkan</span>
             <span class="sub-tab-badge">{{ $countPublished }}</span>
         </a>
-        <a href="{{ route('faqs.submissions', array_merge(request()->except('page'), ['status' => 'rejected'])) }}" 
-           class="sub-tab-btn {{ $status === 'rejected' ? 'active' : '' }}"
-           style="{{ $status === 'rejected' ? 'background-color: #C93535; border-color: #C93535;' : '' }}">
+        <a href="{{ route('faqs.submissions', array_merge(request()->except('page'), ['status' => 'revisi'])) }}" 
+           class="sub-tab-btn {{ $status === 'revisi' ? 'active' : '' }}"
+           style="{{ $status === 'revisi' ? 'background-color: #D97706; border-color: #D97706;' : '' }}">
             <span>Perlu revisi</span>
-            <span class="sub-tab-badge" style="{{ $countRejected > 0 && $status !== 'rejected' ? 'background-color: #FDF2F2; color: #C93535;' : '' }}">{{ $countRejected }}</span>
+            <span class="sub-tab-badge" style="{{ ($countRevision ?? 0) > 0 && $status !== 'revisi' ? 'background-color: #FEF3C7; color: #92400E;' : '' }}">{{ $countRevision ?? 0 }}</span>
         </a>
-        <a href="{{ route('faqs.submissions', array_merge(request()->except('page'), ['status' => 'pending'])) }}" 
-           class="sub-tab-btn {{ $status === 'pending' ? 'active' : '' }}">
+        <a href="{{ route('faqs.submissions', array_merge(request()->except('page'), ['status' => 'menunggu'])) }}" 
+           class="sub-tab-btn {{ $status === 'menunggu' ? 'active' : '' }}">
             <span>Menunggu validasi</span>
             <span class="sub-tab-badge">{{ $countPending }}</span>
         </a>
-        <a href="{{ route('faqs.submissions', array_merge(request()->except('page'), ['status' => 'draft'])) }}" 
-           class="sub-tab-btn {{ $status === 'draft' ? 'active' : '' }}">
-            <span>Draft</span>
+        <a href="{{ route('faqs.submissions', array_merge(request()->except('page'), ['status' => 'draf'])) }}" 
+           class="sub-tab-btn {{ $status === 'draf' ? 'active' : '' }}">
+            <span>Draf</span>
             <span class="sub-tab-badge">{{ $countDraft }}</span>
         </a>
-        <a href="{{ route('faqs.submissions', array_merge(request()->except('page'), ['status' => 'inactive'])) }}" 
-           class="sub-tab-btn {{ $status === 'inactive' ? 'active' : '' }}">
+        <a href="{{ route('faqs.submissions', array_merge(request()->except('page'), ['status' => 'ditolak'])) }}" 
+           class="sub-tab-btn {{ $status === 'ditolak' ? 'active' : '' }}"
+           style="{{ $status === 'ditolak' ? 'background-color: #C93535; border-color: #C93535;' : '' }}">
+            <span>Ditolak</span>
+            <span class="sub-tab-badge" style="{{ $countRejected > 0 && $status !== 'ditolak' ? 'background-color: #FDF2F2; color: #C93535;' : '' }}">{{ $countRejected }}</span>
+        </a>
+        <a href="{{ route('faqs.submissions', array_merge(request()->except('page'), ['status' => 'nonaktif'])) }}" 
+           class="sub-tab-btn {{ $status === 'nonaktif' ? 'active' : '' }}">
             <span>Nonaktif</span>
             <span class="sub-tab-badge">{{ $countInactive ?? 0 }}</span>
         </a>
@@ -152,16 +158,16 @@
                         <!-- Pertanyaan Bersih & Rapi -->
                         <td class="col-pertanyaan">
                             <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-                                <a href="{{ route('faqs.show', $item->id) }}" class="faq-title-text" style="text-decoration: none; {{ $item->status === 'inactive' ? 'color: #94A3B8; text-decoration: line-through;' : '' }}">
+                                <a href="{{ route('faqs.show', $item->id) }}" class="faq-title-text" style="text-decoration: none; {{ $item->status === 'nonaktif' ? 'color: #94A3B8; text-decoration: line-through;' : '' }}">
                                     {{ Str::limit($item->pertanyaan, 120) }}
                                 </a>
-                                @if($item->latestDuplicateLog && !in_array($item->status, ['published', 'inactive']))
+                                @if($item->latestDuplicateLog && !in_array($item->status, ['terbit', 'nonaktif']))
                                     @php
                                         $dupScoreVal = (float) $item->latestDuplicateLog->score;
                                         $dupPct = $dupScoreVal <= 1 ? round($dupScoreVal * 100) : round($dupScoreVal);
                                         $simTitle = $item->latestDuplicateLog->similarFaq?->pertanyaan ?? 'FAQ lain';
                                     @endphp
-                                    <span style="background-color: #FEF2F2; color: #DC2626; border: 1px solid #FCA5A5; font-size: 11px; padding: 2px 8px; border-radius: 9999px; font-weight: 700; display: inline-flex; align-items: center; gap: 4px;" title="Peringatan duplikasi TF-IDF diabaikan ({{ $dupPct }}% mirip dengan: {{ $simTitle }})">
+                                    <span style="background-color: #FEF2F2; color: #DC2626; border: 1px solid #FCA5A5; font-size: 11px; padding: 2px 8px; border-radius: 9999px; font-weight: 700; display: inline-flex; align-items: center; gap: 4px;" title="Peringatan kemiripan diabaikan ({{ $dupPct }}% mirip dengan: {{ $simTitle }})">
                                         <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
                                         Indikasi Duplikat ({{ $dupPct }}%)
                                     </span>
@@ -169,7 +175,7 @@
                             </div>
                             <div style="font-size: 11.5px; color: #94A3B8; margin-top: 4px;">
                                 Dibuat oleh: <strong>{{ $item->user?->name ?? '-' }}</strong> ({{ $item->created_at->format('d M Y H:i') }})
-                                @if($item->status === 'inactive' && $item->deactivated_at)
+                                @if($item->status === 'nonaktif' && $item->deactivated_at)
                                     &bull; <span style="color: #DC2626;">Dinonaktifkan oleh <strong>{{ $item->deactivatedByUser?->name ?? '-' }}</strong> pada {{ $item->deactivated_at->format('d M Y H:i') }}</span>
                                 @endif
                             </div>
@@ -188,21 +194,19 @@
 
                         <!-- Status Badge (Draft / Menunggu / Ditolak / Disetujui / Nonaktif) -->
                         <td class="col-status" style="text-align: center;">
-                            @if($item->status === 'draft')
-                                <span class="status-pill status-draft">Draft</span>
-                            @elseif($item->status === 'pending')
-                                @if($item->latestReview && $item->latestReview->keputusan === 'revision')
-                                    <span class="status-pill" style="background-color: #FEF3C7; color: #92400E; border: 1px solid #FDE68A;">
-                                        Perlu Revisi ({{ $item->reviews->where('keputusan', 'revision')->count() }}/2)
-                                    </span>
-                                @else
-                                    <span class="status-pill status-pending">Menunggu</span>
-                                @endif
-                            @elseif($item->status === 'published')
-                                <span class="status-pill status-approved">Disetujui</span>
-                            @elseif($item->status === 'rejected')
+                            @if($item->status === 'draf')
+                                <span class="status-pill status-draft">Draf</span>
+                            @elseif($item->status === 'revisi')
+                                <span class="status-pill" style="background-color: #FEF3C7; color: #92400E; border: 1px solid #FDE68A;">
+                                    Perlu Revisi ({{ $item->reviews->where('keputusan', 'revisi')->count() }}/2)
+                                </span>
+                            @elseif($item->status === 'menunggu')
+                                <span class="status-pill status-pending">Menunggu</span>
+                            @elseif($item->status === 'terbit')
+                                <span class="status-pill status-approved">Diterbitkan</span>
+                            @elseif($item->status === 'ditolak')
                                 <span class="status-pill status-rejected">Ditolak</span>
-                            @elseif($item->status === 'inactive')
+                            @elseif($item->status === 'nonaktif')
                                 <span class="status-pill" style="background-color: #F1F5F9; color: #475569; border: 1px solid #CBD5E1;">Nonaktif</span>
                             @else
                                 <span class="status-pill status-draft">{{ ucfirst($item->status) }}</span>
@@ -224,7 +228,7 @@
                                     <a href="{{ route('faqs.show', $item->id) }}" class="action-menu-item" style="text-decoration: none;">
                                         Lihat Detail
                                     </a>
-                                    @if($item->status === 'published')
+                                    @if($item->status === 'terbit')
                                         <form action="{{ route('faqs.unpublish', $item->id) }}" method="POST" onsubmit="return confirm('Nonaktifkan FAQ ini dan langsung buat pengajuan FAQ baru sebagai penggantinya?')">
                                             @csrf
                                             @method('PATCH')
@@ -240,12 +244,11 @@
                                                 Nonaktifkan FAQ
                                             </button>
                                         </form>
-                                    @elseif($item->status === 'inactive')
+                                    @elseif($item->status === 'nonaktif')
                                         <a href="{{ route('faqs.create', ['from_faq' => $item->id]) }}" class="action-menu-item" style="text-decoration: none; color: #4F46E5; font-weight: 600;">
                                             Buat FAQ Baru dari Ini
                                         </a>
-                                    @elseif($item->status === 'rejected')
-                                        {{-- Ditolak: tidak bisa direvisi atau diajukan ulang --}}
+                                    @elseif($item->status === 'ditolak')
                                         <span class="action-menu-item" style="color: #94A3B8; cursor: not-allowed; font-size: 12.5px;">
                                             Ditolak (Tidak dapat direvisi)
                                         </span>
@@ -257,8 +260,8 @@
                                             </button>
                                         </form>
                                     @else
-                                        <a href="{{ route('faqs.edit', $item->id) }}" class="action-menu-item" style="text-decoration: none; {{ ($item->latestReview && $item->latestReview->keputusan === 'revision') ? 'color: #D97706; font-weight: 600;' : '' }}">
-                                            {{ ($item->latestReview && $item->latestReview->keputusan === 'revision') ? 'Revisi Sekarang' : 'Edit' }}
+                                        <a href="{{ route('faqs.edit', $item->id) }}" class="action-menu-item" style="text-decoration: none; {{ $item->status === 'revisi' ? 'color: #D97706; font-weight: 600;' : '' }}">
+                                            {{ $item->status === 'revisi' ? 'Revisi Sekarang' : 'Edit' }}
                                         </a>
                                         <form action="{{ route('faqs.destroy', $item->id) }}" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin menghapus draf pengajuan ini?')">
                                             @csrf
@@ -323,7 +326,7 @@
             <button type="button" class="modal-close-btn" onclick="closeModal('subDetailModal')">&times;</button>
         </div>
         <div class="modal-body">
-            <!-- Box Peringatan Duplikasi TF-IDF (Jika terdeteksi >= 60% saat diajukan) -->
+            <!-- Box Peringatan Indikasi Duplikasi -->
             <div id="subDetailDuplicateBox" style="display: none; background-color: #FEF2F2; border: 1px solid #FCA5A5; border-left: 5px solid #EF4444; border-radius: 8px; padding: 12px 16px; margin-bottom: 16px;">
                 <div style="font-size: 13px; font-weight: 700; color: #991B1B; display: flex; align-items: center; gap: 6px; margin-bottom: 4px;">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
@@ -331,7 +334,7 @@
                         <line x1="12" y1="9" x2="12" y2="13"></line>
                         <line x1="12" y1="17" x2="12.01" y2="17"></line>
                     </svg>
-                    <span id="subDetailDuplicateTitle">Peringatan Indikasi Duplikasi TF-IDF</span>
+                    <span id="subDetailDuplicateTitle">Peringatan Indikasi Duplikasi Pertanyaan</span>
                 </div>
                 <div id="subDetailDuplicateText" style="font-size: 13px; color: #B91C1C; line-height: 1.5;"></div>
             </div>
@@ -436,14 +439,13 @@
         document.getElementById('subDetailJawaban').innerHTML = faq.jawaban;
         
         let statusLabel = faq.status;
-        const revisionReviews = (faq.reviews || []).filter(r => r.keputusan === 'revision');
-        if (faq.status === 'draft') statusLabel = 'Draft';
-        if (faq.status === 'pending') {
-            statusLabel = revisionReviews.length > 0 ? `Perlu Revisi (${revisionReviews.length}/2)` : 'Menunggu Validasi';
-        }
-        if (faq.status === 'rejected') statusLabel = 'Ditolak (Permanen)';
-        if (faq.status === 'published') statusLabel = 'Disetujui / Publik';
-        if (faq.status === 'inactive') statusLabel = 'Nonaktif';
+        const revisionReviews = (faq.reviews || []).filter(r => r.keputusan === 'revisi');
+        if (faq.status === 'draf') statusLabel = 'Draf';
+        if (faq.status === 'menunggu') statusLabel = 'Menunggu Validasi';
+        if (faq.status === 'revisi') statusLabel = `Perlu Revisi (${revisionReviews.length}/2)`;
+        if (faq.status === 'ditolak') statusLabel = 'Ditolak (Permanen)';
+        if (faq.status === 'terbit') statusLabel = 'Diterbitkan';
+        if (faq.status === 'nonaktif') statusLabel = 'Nonaktif';
         document.getElementById('subDetailStatus').textContent = statusLabel;
 
         // Render Kategori
@@ -469,15 +471,14 @@
         actionBtnContainer.innerHTML = '';
         historyList.innerHTML = '';
 
-        // Tampilkan Peringatan Duplikasi TF-IDF jika ada di duplicate_logs
-        if (faq.latest_duplicate_log && faq.status !== 'published') {
+        if (faq.latest_duplicate_log && faq.status !== 'terbit') {
             duplicateBox.style.display = 'block';
             const rawScore = parseFloat(faq.latest_duplicate_log.score || 0);
             const pct = rawScore <= 1 ? Math.round(rawScore * 100) : Math.round(rawScore);
             const simQ = faq.latest_duplicate_log.similar_faq ? faq.latest_duplicate_log.similar_faq.pertanyaan : 'FAQ lain di repositori';
             const simId = faq.latest_duplicate_log.similar_faq ? `#${faq.latest_duplicate_log.similar_faq.id}` : '';
-            document.getElementById('subDetailDuplicateTitle').textContent = `Peringatan Duplikasi TF-IDF Diabaikan (Kemiripan: ${pct}%)`;
-            document.getElementById('subDetailDuplicateText').innerHTML = `Pertanyaan ini terdeteksi mirip dengan <strong>FAQ ${simId}: "${simQ}"</strong> saat diajukan oleh Data Entry.`;
+            document.getElementById('subDetailDuplicateTitle').textContent = `Peringatan Indikasi Duplikasi Diabaikan (Kemiripan: ${pct}%)`;
+            document.getElementById('subDetailDuplicateText').innerHTML = `Pertanyaan ini terdeteksi mirip dengan <strong>FAQ ${simId}: "${simQ}"</strong> saat diajukan.`;
         } else {
             duplicateBox.style.display = 'none';
         }
@@ -494,7 +495,7 @@
         document.getElementById('subDetailAuthor').textContent = (faq.user && faq.user.name) ? faq.user.name : '-';
         document.getElementById('subDetailCreatedAt').textContent = formatDatetime(faq.created_at);
         const deactRow = document.getElementById('subDetailDeactivatedRow');
-        if (faq.status === 'inactive' && faq.deactivated_at) {
+        if (faq.status === 'nonaktif' && faq.deactivated_at) {
             deactRow.style.display = 'block';
             document.getElementById('subDetailDeactivatedBy').textContent = (faq.deactivated_by_user && faq.deactivated_by_user.name) ? faq.deactivated_by_user.name : '-';
             document.getElementById('subDetailDeactivatedAt').textContent = formatDatetime(faq.deactivated_at);
@@ -502,13 +503,12 @@
             deactRow.style.display = 'none';
         }
 
-        // Tampilkan Box Approval jika Disetujui (Published)
-        if (faq.status === 'published') {
+        if (faq.status === 'terbit') {
             approvalBox.style.display = 'block';
-            const approvedReview = (faq.reviews || []).slice().reverse().find(r => r.keputusan === 'approved') || faq.latest_review;
+            const approvedReview = (faq.reviews || []).slice().reverse().find(r => r.keputusan === 'disetujui') || faq.latest_review;
             const reviewerName = (approvedReview && approvedReview.user) ? approvedReview.user.name : 'Validator';
             const reviewDate = approvedReview ? formatDatetime(approvedReview.created_at) : formatDatetime(faq.updated_at);
-            const reviewNote = (approvedReview && approvedReview.catatan) ? approvedReview.catatan : 'FAQ telah diverifikasi dan disetujui untuk dipublikasikan.';
+            const reviewNote = (approvedReview && approvedReview.catatan) ? approvedReview.catatan : 'FAQ telah diverifikasi dan disetujui untuk diterbitkan.';
 
             document.getElementById('subDetailApprovalText').textContent = reviewNote;
             document.getElementById('subDetailApprovalInfo').textContent = `Disetujui oleh: ${reviewerName} \u2022 Pada ${reviewDate}`;
@@ -516,9 +516,8 @@
             approvalBox.style.display = 'none';
         }
 
-        // Tampilkan Box Catatan Revisi jika status pending dan ada review revisi
         const latestRevisionReview = revisionReviews.length > 0 ? revisionReviews[revisionReviews.length - 1] : null;
-        if (faq.status === 'pending' && latestRevisionReview && latestRevisionReview.catatan) {
+        if (faq.status === 'revisi' && latestRevisionReview && latestRevisionReview.catatan) {
             if (revisionBox) {
                 revisionBox.style.display = 'block';
                 document.getElementById('subDetailRevisionTitle').textContent = `Catatan Revisi dari Validator (Revisi ${revisionReviews.length}/2):`;
@@ -531,10 +530,9 @@
             revisionBox.style.display = 'none';
         }
 
-        // Tampilkan Catatan Validator jika Ditolak
-        if (faq.status === 'rejected') {
+        if (faq.status === 'ditolak') {
             rejectionBox.style.display = 'block';
-            const rejectReview = (faq.reviews || []).slice().reverse().find(r => r.keputusan === 'rejected') || faq.latest_review;
+            const rejectReview = (faq.reviews || []).slice().reverse().find(r => r.keputusan === 'ditolak') || faq.latest_review;
             document.getElementById('subDetailRejectionCatatan').textContent = (rejectReview && rejectReview.catatan) ? rejectReview.catatan : 'Pengajuan ditolak oleh validator.';
             
             const reviewerName = (rejectReview && rejectReview.user) ? rejectReview.user.name : 'Validator';
@@ -548,8 +546,8 @@
         if (faq.reviews && faq.reviews.length > 0) {
             historyContainer.style.display = 'block';
             faq.reviews.forEach(rev => {
-                const isApproved = rev.keputusan === 'approved';
-                const isRevision = rev.keputusan === 'revision';
+                const isApproved = rev.keputusan === 'disetujui';
+                const isRevision = rev.keputusan === 'revisi';
                 const revItem = document.createElement('div');
                 revItem.style.padding = '8px 12px';
                 revItem.style.borderRadius = '6px';
@@ -608,7 +606,7 @@
         }
 
         // Tombol aksi di bawah modal detail
-        if (faq.status === 'published' || faq.status === 'inactive') {
+        if (faq.status === 'terbit' || faq.status === 'nonaktif') {
             const btnNew = document.createElement('a');
             btnNew.href = `/faqs/create?from_faq=${faq.id}`;
             btnNew.className = 'btn-modal-submit';
@@ -617,8 +615,7 @@
             btnNew.style.textDecoration = 'none';
             btnNew.textContent = 'Buat FAQ Baru dari Ini';
             actionBtnContainer.appendChild(btnNew);
-        } else if (faq.status === 'rejected') {
-            // TIDAK DAPAT DIREVISI
+        } else if (faq.status === 'ditolak') {
             const spanRejected = document.createElement('span');
             spanRejected.style.fontSize = '12px';
             spanRejected.style.color = '#DC2626';
@@ -637,7 +634,7 @@
             btnEdit.style.padding = '6px 14px';
             btnEdit.style.textDecoration = 'none';
             
-            if (revisionReviews.length > 0) {
+            if (faq.status === 'revisi') {
                 btnEdit.style.backgroundColor = '#D97706';
                 btnEdit.textContent = 'Buka Halaman Revisi';
             } else {

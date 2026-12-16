@@ -25,12 +25,13 @@ class UserController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'name'     => 'required|string|max:100',
+            'name'     => 'required|string|max:100|unique:users,name',
             'email'    => 'required|email|max:150|unique:users,email',
             'password' => 'required|min:6',
             'role'     => 'required|in:super_admin,validator,data_entry',
         ], [
             'name.required'     => 'Nama wajib diisi.',
+            'name.unique'       => 'Nama pengguna tersebut sudah digunakan akun lain.',
             'email.required'    => 'Email wajib diisi.',
             'email.unique'      => 'Email sudah terdaftar.',
             'password.required' => 'Password wajib diisi.',
@@ -47,7 +48,7 @@ class UserController extends Controller
 
         ActivityLog::log(
             "Admin menambahkan pengguna baru: {$user->name} ({$user->role})",
-            'user'
+            'pengguna'
         );
 
         return redirect()->route('users.index')->with('success', "Pengguna {$user->name} berhasil ditambahkan!");
@@ -69,7 +70,7 @@ class UserController extends Controller
 
         ActivityLog::log(
             "Admin mengubah status akun {$user->name} menjadi {$statusStr}",
-            'user'
+            'pengguna'
         );
 
         return back()->with('success', "Akun {$user->name} berhasil {$statusStr}.");
@@ -89,7 +90,7 @@ class UserController extends Controller
 
         ActivityLog::log(
             "Admin menghapus akun pengguna: {$name}",
-            'user'
+            'pengguna'
         );
 
         return redirect()->route('users.index')->with('success', "Pengguna {$name} berhasil dihapus.");
@@ -101,12 +102,13 @@ class UserController extends Controller
     public function update(Request $request, User $user)
     {
         $request->validate([
-            'name'     => 'required|string|max:100',
+            'name'     => 'required|string|max:100|unique:users,name,' . $user->id,
             'email'    => 'required|email|max:150|unique:users,email,' . $user->id,
             'password' => 'nullable|min:6',
             'role'     => 'required|in:super_admin,validator,data_entry',
         ], [
             'name.required'  => 'Nama wajib diisi.',
+            'name.unique'    => 'Nama pengguna tersebut sudah digunakan akun lain.',
             'email.required' => 'Email wajib diisi.',
             'email.unique'   => 'Email sudah digunakan akun lain.',
             'password.min'   => 'Password baru minimal 6 karakter.',
@@ -126,7 +128,7 @@ class UserController extends Controller
 
         ActivityLog::log(
             "Admin memperbarui data pengguna: {$user->name} ({$user->role})",
-            'user'
+            'pengguna'
         );
 
         return redirect()->route('users.index')->with('success', "Data pengguna {$user->name} berhasil diperbarui.");

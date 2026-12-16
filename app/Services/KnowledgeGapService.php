@@ -138,7 +138,7 @@ class KnowledgeGapService
             }
 
             // Catat riwayat penautan FAQ untuk kebutuhan investigasi admin
-            if ($search->faq_id && $search->faq && $search->faq->status === 'published') {
+            if ($search->faq_id && $search->faq && $search->faq->status === 'terbit') {
                 $clusters[$clusterKey]['has_linked_faq'] = true;
                 $clusters[$clusterKey]['linked_faqs'][$search->faq_id] = $search->faq->pertanyaan;
             }
@@ -223,8 +223,8 @@ class KnowledgeGapService
         $highestScore = (float) ($similarity['highest_score'] ?? 0.0);
         $matchedFaq   = $similarity['similar_faq'] ?? null;
 
-        // Validasi ekstra: pastikan FAQ yang cocok memang berstatus published
-        if ($matchedFaq && $matchedFaq->status !== 'published') {
+        // Validasi ekstra: pastikan FAQ yang cocok memang berstatus terbit
+        if ($matchedFaq && $matchedFaq->status !== 'terbit') {
             $highestScore = 0.0;
             $matchedFaq = null;
         }

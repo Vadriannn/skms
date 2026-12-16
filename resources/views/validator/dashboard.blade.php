@@ -66,7 +66,7 @@
                 <div class="vd-recent-item">
                     <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; flex: 1; min-width: 0;">
                         <span class="vd-recent-question" style="flex: unset; font-weight: 600;">{{ Str::limit($faq->pertanyaan, 75) }}</span>
-                        @if($faq->latestDuplicateLog && $faq->status === 'pending')
+                        @if($faq->latestDuplicateLog && $faq->status === 'menunggu')
                             @php
                                 $dupScoreVal = (float) $faq->latestDuplicateLog->score;
                                 $dupPct = $dupScoreVal <= 1 ? round($dupScoreVal * 100) : round($dupScoreVal);
@@ -77,20 +77,18 @@
                         @endif
                     </div>
                     <div class="vd-recent-right">
-                        @if($faq->status === 'pending')
-                            @if($faq->latestReview && $faq->latestReview->keputusan === 'revision')
-                                <span class="vd-status-badge" style="background: #FEF3C7; color: #92400E; border: 1px solid #FDE68A;">Perlu Revisi</span>
-                            @else
-                                <span class="vd-status-badge vd-status-pending">Menunggu</span>
-                            @endif
-                        @elseif($faq->status === 'published')
-                            <span class="vd-status-badge vd-status-approved">Disetujui</span>
-                        @elseif($faq->status === 'rejected')
+                        @if($faq->status === 'revisi')
+                            <span class="vd-status-badge" style="background: #FEF3C7; color: #92400E; border: 1px solid #FDE68A;">Perlu Revisi</span>
+                        @elseif($faq->status === 'menunggu')
+                            <span class="vd-status-badge vd-status-pending">Menunggu</span>
+                        @elseif($faq->status === 'terbit')
+                            <span class="vd-status-badge vd-status-approved">Diterbitkan</span>
+                        @elseif($faq->status === 'ditolak')
                             <span class="vd-status-badge vd-status-rejected">Ditolak</span>
                         @else
-                            <span class="vd-status-badge vd-status-draft">Draft</span>
+                            <span class="vd-status-badge vd-status-draft">Draf</span>
                         @endif
-                        @if($faq->status === 'pending')
+                        @if($faq->status === 'menunggu')
                             <a href="{{ route('validator.faq.show', $faq->id) }}" class="skmk-link-action">Tinjau &rarr;</a>
                         @endif
                     </div>

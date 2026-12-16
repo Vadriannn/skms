@@ -4,7 +4,7 @@
 
 @section('content')
 @php
-    $allPending = \App\Models\Faq::with('reviews')->where('status', 'pending')->get();
+    $allPending = \App\Models\Faq::with('reviews')->where('status', 'menunggu')->get();
     $countAllPending = $allPending->count();
     $countNewPending = $allPending->filter(fn($f) => $f->submission_type === 'new')->count();
     $countUpdatePending = $countAllPending - $countNewPending;
@@ -150,7 +150,7 @@
                                         $dupPct = $dupScoreVal <= 1 ? round($dupScoreVal * 100) : round($dupScoreVal);
                                         $simTitle = $faq->latestDuplicateLog->similarFaq?->pertanyaan ?? 'FAQ lain';
                                     @endphp
-                                    <span style="background-color: #FFF4EB; color: #B4690E; border: 1px solid #F5DFB0; font-size: 11.5px; padding: 3px 10px; border-radius: 6px; font-weight: 600;" title="Data Entry menghiraukan peringatan duplikasi TF-IDF ({{ $dupPct }}% mirip dengan: {{ $simTitle }})">
+                                    <span style="background-color: #FFF4EB; color: #B4690E; border: 1px solid #F5DFB0; font-size: 11.5px; padding: 3px 10px; border-radius: 6px; font-weight: 600;" title="Penyusun Informasi melanjutkan pengajuan meski terdeteksi kemiripan ({{ $dupPct }}% mirip dengan: {{ $simTitle }})">
                                         Mirip {{ $dupPct }}%
                                     </span>
                                 @endif
@@ -161,7 +161,7 @@
                                     </span>
                                 @elseif($faq->submission_type === 'revision')
                                     <span style="background-color: #FEF3C7; color: #92400E; border: 1px solid #FDE68A; font-size: 11.5px; padding: 3px 10px; border-radius: 6px; font-weight: 600;">
-                                        Revisi {{ $faq->reviews->where('keputusan', 'revision')->count() }}/2
+                                        Revisi {{ $faq->reviews->where('keputusan', 'revisi')->count() }}/2
                                     </span>
                                 @elseif(!$faq->latestDuplicateLog)
                                     <span style="background-color: #F6F0F0; color: #6B5B5D; border: 1px solid #ECE4E5; font-size: 11.5px; padding: 3px 10px; border-radius: 6px; font-weight: 500;">

@@ -11,39 +11,51 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Validation\Rule;
 
 class QuestionSubmissionController extends Controller
 {
     /**
-     * Pastikan hanya Data Entry dan Super Admin yang dapat mengakses modul antrean tiket mahasiswa.
+     * Pastikan hanya Penyusun Informasi dan Administrator Utama yang dapat mengakses modul antrean tiket mahasiswa.
      */
     private function ensureAuthorized(): void
     {
         if (!Auth::check() || !in_array(Auth::user()->role, ['data_entry', 'super_admin'], true)) {
-            abort(403, 'Akses ditolak. Halaman ini khusus untuk Data Entry dan Super Admin.');
+            abort(403, 'Akses ditolak. Halaman ini khusus untuk Penyusun Informasi dan Administrator Utama.');
         }
     }
 
     /**
-     * Daftar Antrean Tiket Pengajuan Pertanyaan Mahasiswa (SB-027).
+     * Daftar Antrean Tiket Pengajuan Pertanyaan Mahasiswa.
      */
     public function index(Request $request)
     {
         $this->ensureAuthorized();
 
-        $status  = $request->query('status', 'all');
+        $status  = $request->query('status', 'semua');
         $search  = trim((string) $request->query('search', ''));
         $perPage = (int) $request->query('per_page', 10);
         if (!in_array($perPage, [10, 25, 50, 100], true)) {
             $perPage = 10;
         }
 
-        // Hitung jumlah tiket untuk tab navigasi & status overdue (3x24 jam hari kerja)
-        $countAll      = QuestionSubmission::count();
-        $countPending  = QuestionSubmission::where('status', 'pending')->count();
-        $countAnswered = QuestionSubmission::where('status', 'answered')->count();
+        // Kompatibilitas parameter URL lama & baru Bahasa Indonesia
+        $statusAlias = [
+            'all'         => 'semua',
+            'pending'     => 'menunggu',
+            'answered'    => 'terjawab',
+            'overdue'     => 'terlambat',
+            'not_overdue' => 'tepat_waktu',
+        ];
+        if (isset($statusAlias[$status])) {
+            $status = $statusAlias[$status];
+        }
 
-        $overdueIds = QuestionSubmission::where('status', 'pending')
+        $countAll      = QuestionSubmission::count();
+        $countPending  = QuestionSubmission::where('status', 'menunggu')->count();
+        $countAnswered = QuestionSubmission::where('status', 'terjawab')->count();
+
+        $overdueIds = QuestionSubmission::where('status', 'menunggu')
             ->get()
             ->filter(fn (QuestionSubmission $ticket) => $ticket->is_overdue)
             ->pluck('id')
@@ -54,13 +66,13 @@ class QuestionSubmissionController extends Controller
 
         $query = QuestionSubmission::with(['faq', 'user']);
 
-        if (in_array($status, ['pending', 'answered'], true)) {
+        if (in_array($status, ['menunggu', 'terjawab'], true)) {
             $query->where('status', $status);
-        } elseif ($status === 'overdue') {
-            $query->where('status', 'pending')
+        } elseif ($status === 'terlambat') {
+            $query->where('status', 'menunggu')
                 ->whereIn('id', empty($overdueIds) ? [0] : $overdueIds);
-        } elseif ($status === 'not_overdue') {
-            $query->where('status', 'pending');
+        } elseif ($status === 'tepat_waktu') {
+            $query->where('status', 'menunggu');
             if (!empty($overdueIds)) {
                 $query->whereNotIn('id', $overdueIds);
             }
@@ -74,12 +86,11 @@ class QuestionSubmissionController extends Controller
             });
         }
 
-        // Prioritaskan tiket overdue di urutan paling atas, lalu pending lainnya, lalu yang sudah dijawab
         if (!empty($overdueIds)) {
             $idList = implode(',', array_map('intval', $overdueIds));
-            $query->orderByRaw("CASE WHEN id IN ({$idList}) THEN 0 WHEN status = 'pending' THEN 1 ELSE 2 END");
+            $query->orderByRaw("CASE WHEN id IN ({$idList}) THEN 0 WHEN status = 'menunggu' THEN 1 ELSE 2 END");
         } else {
-            $query->orderByRaw("CASE WHEN status = 'pending' THEN 0 ELSE 1 END");
+            $query->orderByRaw("CASE WHEN status = 'menunggu' THEN 0 ELSE 1 END");
         }
 
         $tickets = $query
@@ -101,7 +112,7 @@ class QuestionSubmissionController extends Controller
     }
 
     /**
-     * Halaman Detail Tiket Pengajuan Pertanyaan Mahasiswa beserta Analisis Kemiripan TF-IDF.
+     * Halaman Detail Tiket Pengajuan Pertanyaan Mahasiswa beserta Rekomendasi FAQ Serupa.
      */
     public function show(QuestionSubmission $questionSubmission, TfIdfService $tfIdf)
     {
@@ -109,13 +120,11 @@ class QuestionSubmissionController extends Controller
 
         $questionSubmission->load(['faq.categories', 'user']);
 
-        // Cari kandidat FAQ yang mirip menggunakan TF-IDF HANYA dari FAQ yang sudah berstatus 'published' (resmi terbit)
-        $similarity = $tfIdf->checkSimilarity($questionSubmission->pertanyaan, 0.20, null, 'published');
+        $similarity = $tfIdf->checkSimilarity($questionSubmission->pertanyaan, 0.20, null, 'terbit');
         $similarCandidates = collect($similarity['candidates'] ?? [])->take(5);
 
-        // Ambil daftar seluruh FAQ yang sudah terbit (published) untuk pilihan penautan manual
         $publishedFaqs = Faq::with('categories')
-            ->where('status', 'published')
+            ->where('status', 'terbit')
             ->orderBy('pertanyaan')
             ->get();
 
@@ -128,7 +137,7 @@ class QuestionSubmissionController extends Controller
     }
 
     /**
-     * Endpoint AJAX untuk mencari & memuat daftar FAQ lama (published) beserta jawaban lengkapnya (SB-028).
+     * Endpoint AJAX untuk mencari & memuat daftar FAQ resmi (terbit) beserta jawaban lengkapnya.
      */
     public function searchFaqs(Request $request)
     {
@@ -137,7 +146,7 @@ class QuestionSubmissionController extends Controller
         $q = trim((string) $request->query('q', ''));
 
         $query = Faq::with('categories')
-            ->where('status', 'published');
+            ->where('status', 'terbit');
 
         if ($q !== '') {
             $cleanId = ltrim($q, '#');
@@ -172,7 +181,7 @@ class QuestionSubmissionController extends Controller
     }
 
     /**
-     * Alur Kerja Penanganan Tiket 1 (SB-028): Tautkan Tiket ke FAQ Lama yang Sudah Ada.
+     * Tautkan Tiket ke FAQ Resmi yang Sudah Ada.
      */
     public function linkFaq(Request $request, QuestionSubmission $questionSubmission)
     {
@@ -181,13 +190,13 @@ class QuestionSubmissionController extends Controller
         $validated = $request->validate([
             'faq_id' => [
                 'required',
-                \Illuminate\Validation\Rule::exists('faqs', 'id')->where(function ($query) {
-                    $query->where('status', 'published');
+                Rule::exists('faqs', 'id')->where(function ($query) {
+                    $query->where('status', 'terbit');
                 }),
             ],
         ], [
             'faq_id.required' => 'Silakan pilih FAQ yang ingin ditautkan ke tiket ini.',
-            'faq_id.exists'   => 'FAQ yang dipilih tidak valid atau belum berstatus Published (resmi terbit).',
+            'faq_id.exists'   => 'FAQ yang dipilih tidak valid atau belum berstatus Terbit.',
         ]);
 
         $faq = Faq::findOrFail($validated['faq_id']);
@@ -196,7 +205,7 @@ class QuestionSubmissionController extends Controller
             'faq_id'  => $faq->id,
             'user_id' => Auth::id(),
             'note'    => null,
-            'status'  => 'answered',
+            'status'  => 'terjawab',
         ]);
 
         ActivityLog::log(
@@ -204,7 +213,6 @@ class QuestionSubmissionController extends Controller
             'faq'
         );
 
-        // SKENARIO 2: Pemicu pengiriman email otomatis ke email kampus mahasiswa jika pengaju mencantumkan NRP
         if (!empty($questionSubmission->nrp)) {
             $recipientEmail = $questionSubmission->student_email;
             try {
@@ -217,6 +225,6 @@ class QuestionSubmissionController extends Controller
 
         return redirect()
             ->route('questions.show', $questionSubmission->id)
-            ->with('success', 'Tiket #' . $questionSubmission->id . ' berhasil ditautkan ke FAQ #' . $faq->id . ' dan ditandai sebagai Sudah Dijawab!');
+            ->with('success', 'Tiket #' . $questionSubmission->id . ' berhasil ditautkan ke FAQ #' . $faq->id . ' dan ditandai sebagai Terjawab!');
     }
 }

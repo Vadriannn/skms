@@ -70,7 +70,7 @@
                     @endif
 
                     <div style="font-size: 11.5px; color: #A66316; font-weight: 500;">
-                        Metode TF-IDF + Cosine Similarity &bull; Ambang kemiripan &ge; 60%
+                        Deteksi Kemiripan Otomatis &bull; Ambang kemiripan &ge; 60%
                     </div>
                 </div>
             @endif
@@ -90,10 +90,10 @@
                 <div style="background-color: #EEF3FA; border: 1px solid #D3E0F2; border-radius: 12px; padding: 16px 20px; margin-bottom: 16px;">
                     <div style="display: flex; align-items: center; gap: 8px; font-weight: 700; color: #2D4E85; font-size: 13.5px; margin-bottom: 4px;">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
-                        <span>Hasil perbaikan dari catatan penolakan</span>
+                        <span>Hasil perbaikan dari catatan revisi</span>
                     </div>
                     <p style="margin: 0; color: #3D5E94; font-size: 12.5px; line-height: 1.55;">
-                        FAQ ini sebelumnya ditolak oleh Validator. Data Entry telah melakukan perbaikan sesuai catatan validator dan mengajukannya kembali untuk diperiksa.
+                        FAQ ini sebelumnya diminta revisi oleh Validator. Penyusun Informasi telah melakukan perbaikan sesuai catatan validator dan mengajukannya kembali untuk diperiksa.
                     </p>
                 </div>
             @endif
@@ -106,16 +106,18 @@
                         &bull; {{ $faq->created_at->format('d F Y, H:i') }}
                     </div>
                     <div>
-                        @if($faq->status === 'pending')
+                        @if($faq->status === 'menunggu')
                             <span class="status-pill status-pending">Menunggu</span>
-                        @elseif($faq->status === 'published')
-                            <span class="status-pill status-approved">Disetujui</span>
-                        @elseif($faq->status === 'rejected')
+                        @elseif($faq->status === 'revisi')
+                            <span class="status-pill" style="background-color: #FEF3C7; color: #92400E; border: 1px solid #FDE68A;">Perlu Revisi</span>
+                        @elseif($faq->status === 'terbit')
+                            <span class="status-pill status-approved">Diterbitkan</span>
+                        @elseif($faq->status === 'ditolak')
                             <span class="status-pill status-rejected">Ditolak</span>
-                        @elseif($faq->status === 'inactive')
+                        @elseif($faq->status === 'nonaktif')
                             <span class="status-pill" style="background-color: #F6F0F0; color: #6B5B5D; border: 1px solid #ECE4E5;">Nonaktif</span>
                         @else
-                            <span class="status-pill status-draft">Draft</span>
+                            <span class="status-pill status-draft">Draf</span>
                         @endif
                     </div>
                 </div>
@@ -188,10 +190,10 @@
         <div class="validator-detail-actions">
 
             @php
-                $revisionCount = $faq->reviews->where('keputusan', 'revision')->count();
+                $revisionCount = $faq->reviews->where('keputusan', 'revisi')->count();
             @endphp
 
-            @if($faq->status === 'pending')
+            @if($faq->status === 'menunggu')
                 {{-- Form Setujui --}}
                 <div class="vd-action-card approve-card" style="border-top-color: #8B0D18;">
                     <div class="vd-action-card-title">
@@ -226,20 +228,20 @@
                                     <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
                                     <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
                                 </svg>
-                                Ajukan Revisi ke Data Entry
+                                Ajukan Revisi ke Penyusun Informasi
                             </div>
                             <span style="background: #FEF3C7; color: #92400E; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 9999px;">
                                 Revisi {{ $revisionCount + 1 }}/2
                             </span>
                         </div>
-                        <p class="vd-action-card-desc">FAQ akan dikembalikan ke Data Entry untuk diperbaiki (muncul sebagai pending) sesuai deskripsi yang Anda berikan.</p>
+                        <p class="vd-action-card-desc">FAQ akan dikembalikan ke Penyusun Informasi dengan status Perlu Revisi sesuai deskripsi yang Anda berikan.</p>
                         <form action="{{ route('validator.faq.revision', $faq->id) }}" method="POST" id="revisionForm">
                             @csrf
                             <div class="form-group" style="margin-bottom: 14px;">
                                 <label class="form-label" for="revision_catatan">
                                     Deskripsi Revisi <span class="required" style="color: #DC2626;">*</span>
                                 </label>
-                                <textarea id="revision_catatan" name="catatan" rows="3" class="form-control vd-textarea" placeholder="Jelaskan secara detail bagian yang perlu diperbaiki oleh Data Entry..." required></textarea>
+                                <textarea id="revision_catatan" name="catatan" rows="3" class="form-control vd-textarea" placeholder="Jelaskan secara detail bagian yang perlu diperbaiki..." required></textarea>
                                 @error('catatan')
                                     <div class="vd-field-error">{{ $message }}</div>
                                 @enderror
@@ -280,7 +282,7 @@
                         </svg>
                         Tolak FAQ (Permanen)
                     </div>
-                    <p class="vd-action-card-desc">FAQ akan ditolak. Data Entry <strong>tidak dapat merevisi atau mengajukan ulang</strong> pengajuan ini.</p>
+                    <p class="vd-action-card-desc">FAQ akan ditolak. Penyusun Informasi <strong>tidak dapat merevisi atau mengajukan ulang</strong> pengajuan ini.</p>
                     <form action="{{ route('validator.faq.reject', $faq->id) }}" method="POST" id="rejectForm">
                         @csrf
                         <div class="form-group" style="margin-bottom: 14px;">
@@ -305,21 +307,23 @@
                 {{-- Kartu Status FAQ Telah Diproses (Persis Gambar 4) --}}
                 <div class="vd-action-card">
                     <div style="margin-bottom: 12px;">
-                        @if($faq->status === 'published')
-                            <span style="background: #FDF2F3; color: #8B0D18; padding: 4px 10px; border-radius: 9999px; font-size: 11.5px; font-weight: 700;">&bull; Disetujui</span>
-                        @elseif($faq->status === 'inactive')
+                        @if($faq->status === 'terbit')
+                            <span style="background: #FDF2F3; color: #8B0D18; padding: 4px 10px; border-radius: 9999px; font-size: 11.5px; font-weight: 700;">&bull; Diterbitkan</span>
+                        @elseif($faq->status === 'revisi')
+                            <span style="background: #FEF3C7; color: #92400E; padding: 4px 10px; border-radius: 9999px; font-size: 11.5px; font-weight: 700;">&bull; Menunggu Perbaikan Revisi</span>
+                        @elseif($faq->status === 'nonaktif')
                             <span style="background: #F6F0F0; color: #6B5B5D; padding: 4px 10px; border-radius: 9999px; font-size: 11.5px; font-weight: 700;">&bull; Nonaktif</span>
-                        @elseif($faq->status === 'rejected')
+                        @elseif($faq->status === 'ditolak')
                             <span style="background: #FDF2F2; color: #C93535; padding: 4px 10px; border-radius: 9999px; font-size: 11.5px; font-weight: 700;">&bull; Ditolak (Tidak dapat direvisi)</span>
                         @endif
                     </div>
 
                     <div style="font-size: 16px; font-weight: 700; color: #1F1415; margin-bottom: 6px;">FAQ telah diproses</div>
                     <p class="vd-action-card-desc">
-                        Informasi ini sudah berstatus <strong>{{ $faq->status === 'inactive' ? 'nonaktif' : ($faq->status === 'published' ? 'disetujui' : 'ditolak') }}</strong>. Keputusan validasi tidak dapat diubah melalui panel ini.
+                        Informasi ini sedang berstatus <strong>{{ match($faq->status) { 'nonaktif' => 'nonaktif', 'terbit' => 'diterbitkan', 'revisi' => 'perlu revisi oleh Penyusun Informasi', 'ditolak' => 'ditolak', default => $faq->status } }}</strong>.
                     </p>
 
-                    @if($faq->status === 'inactive' && $faq->deactivated_at)
+                    @if($faq->status === 'nonaktif' && $faq->deactivated_at)
                         <div style="display: flex; justify-content: space-between; font-size: 12.5px; padding: 10px 0; border-top: 1px solid #F3ECEC; margin-bottom: 10px;">
                             <span style="color: #6B5B5D;">Dinonaktifkan</span>
                             <strong style="color: #1F1415;">{{ $faq->deactivated_at->format('d M Y') }}</strong>
@@ -336,7 +340,7 @@
             @if($faq->reviews->count() > 0)
                 <div class="vd-action-card">
                     <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 14px;">
-                        <span style="font-size: 15px; font-weight: 700; color: #1F1415;">Riwayat review</span>
+                        <span style="font-size: 15px; font-weight: 700; color: #1F1415;">Riwayat validasi</span>
                         <span style="background: #FDF2F3; color: #8B0D18; font-size: 11.5px; font-weight: 700; padding: 2px 8px; border-radius: 9999px;">
                             {{ $faq->reviews->count() }}
                         </span>
@@ -346,11 +350,11 @@
                         @foreach($faq->reviews->sortByDesc('created_at') as $review)
                             <div style="padding-bottom: 14px; border-bottom: 1px solid #F3ECEC;">
                                 <div style="margin-bottom: 6px;">
-                                    @if($review->keputusan === 'approved')
+                                    @if($review->keputusan === 'disetujui')
                                         <span style="background: #FDF2F3; color: #8B0D18; padding: 3px 9px; border-radius: 9999px; font-size: 11.5px; font-weight: 700;">
                                             &#10003; Disetujui
                                         </span>
-                                    @elseif($review->keputusan === 'revision')
+                                    @elseif($review->keputusan === 'revisi')
                                         <span style="background: #FEF3C7; color: #92400E; padding: 3px 9px; border-radius: 9999px; font-size: 11.5px; font-weight: 700;">
                                             &#8635; Revisi
                                         </span>
@@ -370,7 +374,7 @@
                                 @if($review->catatan)
                                     <div style="margin-top: 8px; padding: 10px 12px; background: #FAF8F7; border-radius: 8px; font-size: 12.5px; color: #3E2F30;">
                                         <div style="font-size: 11px; color: #948486; margin-bottom: 2px;">
-                                            {{ $review->keputusan === 'revision' ? 'Deskripsi Revisi' : 'Catatan' }}
+                                            {{ $review->keputusan === 'revisi' ? 'Deskripsi Revisi' : 'Catatan' }}
                                         </div>
                                         <div>{{ $review->catatan }}</div>
                                     </div>
@@ -430,8 +434,8 @@
                 if (document.getElementById('revision_catatan')) document.getElementById('revision_catatan').focus();
                 return;
             }
-            title.textContent = 'Ajukan Revisi ke Data Entry?';
-            desc.textContent  = 'FAQ akan dikembalikan ke Data Entry dengan catatan revisi yang Anda tulis agar dapat diperbaiki.';
+            title.textContent = 'Ajukan Revisi ke Penyusun Informasi?';
+            desc.textContent  = 'FAQ akan dikembalikan ke Penyusun Informasi dengan catatan revisi yang Anda tulis agar dapat diperbaiki.';
             btn.textContent   = 'Ya, Ajukan Revisi';
             btn.className     = 'btn-modal-submit';
             btn.style.backgroundColor = '#D97706';
@@ -443,7 +447,7 @@
                 return;
             }
             title.textContent = 'Tolak Pengajuan FAQ?';
-            desc.textContent  = 'FAQ akan ditolak secara permanen dan Data Entry TIDAK DAPAT merevisi atau mengajukan ulang FAQ ini.';
+            desc.textContent  = 'FAQ akan ditolak secara permanen dan Penyusun Informasi TIDAK DAPAT merevisi atau mengajukan ulang FAQ ini.';
             btn.textContent   = 'Ya, Tolak FAQ';
             btn.className     = 'btn-modal-submit btn-confirm-reject';
             btn.style.backgroundColor = '#DC2626';

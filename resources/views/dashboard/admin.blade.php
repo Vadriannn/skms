@@ -52,7 +52,7 @@
                 <div class="skmk-stat-meta-sub">Seluruh status informasi &rarr;</div>
             </div>
         </a>
-        <a href="{{ route('faqs.submissions', ['status' => 'pending']) }}" class="skmk-stat-box" style="text-decoration: none;">
+        <a href="{{ route('faqs.submissions', ['status' => 'menunggu']) }}" class="skmk-stat-box" style="text-decoration: none;">
             <div class="skmk-stat-num" style="color: #B4690E;">{{ str_pad($menungguValidasi, 2, '0', STR_PAD_LEFT) }}</div>
             <div>
                 <div class="skmk-stat-meta-title">Menunggu validasi</div>
@@ -62,7 +62,7 @@
         <a href="{{ route('faqs.index') }}" class="skmk-stat-box" style="text-decoration: none;">
             <div class="skmk-stat-num teal">{{ str_pad($dipublikasikan, 2, '0', STR_PAD_LEFT) }}</div>
             <div>
-                <div class="skmk-stat-meta-title">Dipublikasikan</div>
+                <div class="skmk-stat-meta-title">Diterbitkan</div>
                 <div class="skmk-stat-meta-sub">Tayang untuk mahasiswa &rarr;</div>
             </div>
         </a>

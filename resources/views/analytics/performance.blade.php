@@ -17,13 +17,13 @@
                 </span>
             </div>
             <h1 class="skmk-page-main-title">Dasbor Analitik Performa Sistem</h1>
-            <p class="skmk-page-subtitle">Visualisasi interaktif tren pencarian mahasiswa, rasio duplikasi TF-IDF, distribusi status FAQ, serta kualitas layanan pengetahuan.</p>
+            <p class="skmk-page-subtitle">Visualisasi interaktif tren pencarian mahasiswa, rasio kemiripan pertanyaan, distribusi status FAQ, serta kualitas layanan pengetahuan.</p>
         </div>
         <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
             @include('reports.partials.export_buttons')
             @if(Auth::check() && in_array(Auth::user()->role, ['super_admin', 'data_entry']))
                 <a href="{{ route('analytics.knowledge_gap') }}" class="btn-secondary" style="display: inline-flex; align-items: center; gap: 6px; padding: 9px 14px; font-size: 13px; font-weight: 600; color: #1F1415; text-decoration: none;">
-                    <span>Knowledge Gap</span>
+                    <span>Kesenjangan Pengetahuan</span>
                     <span>&rarr;</span>
                 </a>
             @endif
@@ -69,7 +69,7 @@
             </div>
             <div style="font-size: 13px; font-weight: 600; color: #1F1415;">Pencarian Portal ({{ $filters['label'] }})</div>
             <div style="font-size: 11.5px; color: #6B5B5D; margin-top: 4px;">
-                {{ number_format($kpi['answered_searches']) }} relevan &bull; {{ number_format($kpi['gap_searches']) }} gap
+                {{ number_format($kpi['answered_searches']) }} relevan &bull; {{ number_format($kpi['gap_searches']) }} belum terjawab
             </div>
         </div>
 
@@ -88,11 +88,11 @@
             </div>
             <div style="font-size: 13px; font-weight: 600; color: #1F1415;">FAQ Terpublikasi</div>
             <div style="font-size: 11.5px; color: #6B5B5D; margin-top: 4px;">
-                {{ number_format($kpi['pending_faqs']) }} menunggu validasi &bull; {{ number_format($kpi['total_views']) }} views
+                {{ number_format($kpi['pending_faqs']) }} menunggu/revisi &bull; {{ number_format($kpi['total_views']) }} dilihat
             </div>
         </div>
 
-        <!-- KPI 3: Rasio Duplikasi TF-IDF -->
+        <!-- KPI 3: Rasio Indikasi Duplikasi -->
         <div style="background: #FFFFFF; border: 1px solid #F5DFB0; border-radius: 12px; padding: 18px 20px; box-shadow: var(--shadow-card);">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
                 <div style="width: 38px; height: 38px; border-radius: 10px; background: #FFF8EB; color: #D97706; display: flex; align-items: center; justify-content: center;">
@@ -105,7 +105,7 @@
             <div style="font-size: 28px; font-weight: 800; color: #B4690E; line-height: 1.1; margin-bottom: 4px;">
                 {{ $kpi['duplication_ratio'] }}%
             </div>
-            <div style="font-size: 13px; font-weight: 600; color: #1F1415;">Rasio Duplikasi TF-IDF</div>
+            <div style="font-size: 13px; font-weight: 600; color: #1F1415;">Rasio Indikasi Duplikasi</div>
             <div style="font-size: 11.5px; color: #6B5B5D; margin-top: 4px;">
                 {{ number_format($kpi['duplicate_faq_count']) }} FAQ terindikasi mirip (rata-rata {{ $kpi['avg_duplicate_score'] }}%)
             </div>
@@ -158,7 +158,7 @@
         </div>
     </div>
 
-    <!-- 3. GRID 2 KOLOM: STATUS FAQ & RASIO DUPLIKASI TF-IDF -->
+    <!-- 3. GRID 2 KOLOM: STATUS FAQ & RASIO INDIKASI DUPLIKASI -->
     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 20px; margin-bottom: 24px;">
 
         <!-- Kartu Grafik 2: Distribusi Status FAQ -->
@@ -198,11 +198,11 @@
             </div>
         </div>
 
-        <!-- Kartu Grafik 3: Rasio Duplikasi TF-IDF -->
+        <!-- Kartu Grafik 3: Rasio Indikasi Duplikasi -->
         <div style="background: #FFFFFF; border: 1px solid var(--border-color); border-radius: 14px; padding: 22px 24px; box-shadow: var(--shadow-card); display: flex; flex-direction: column;">
             <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 16px;">
                 <div>
-                    <h2 style="font-size: 16px; font-weight: 700; color: #1F1415; margin: 0;">Rasio Duplikasi Pertanyaan (TF-IDF)</h2>
+                    <h2 style="font-size: 16px; font-weight: 700; color: #1F1415; margin: 0;">Rasio Indikasi Duplikasi Pertanyaan</h2>
                     <p style="font-size: 12.5px; color: #6B5B5D; margin: 4px 0 0 0;">Proporsi FAQ yang terdeteksi memiliki kemiripan &ge; 60% dengan repositori lama.</p>
                 </div>
                 <span style="background: #FFF4EB; color: #B4690E; border: 1px solid #F5DFB0; font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 9999px; white-space: nowrap;">
@@ -333,10 +333,10 @@
             </table>
         </div>
 
-        <!-- 5 Deteksi Duplikasi TF-IDF Terbaru -->
+        <!-- 5 Deteksi Indikasi Duplikasi Terbaru -->
         <div class="faq-table-container" style="padding: 0;">
             <div style="padding: 16px 20px; border-bottom: 1px solid #F3ECEC; display: flex; justify-content: space-between; align-items: center;">
-                <h2 style="font-size: 15px; font-weight: 700; color: #1F1415; margin: 0;">Deteksi Duplikasi TF-IDF Terbaru</h2>
+                <h2 style="font-size: 15px; font-weight: 700; color: #1F1415; margin: 0;">Deteksi Indikasi Duplikasi Terbaru</h2>
                 <span style="font-size: 12px; color: #948486;">{{ $charts['duplication']['total_log_events'] }} total catatan</span>
             </div>
             <table class="faq-custom-table">

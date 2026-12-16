@@ -17,7 +17,7 @@ use Illuminate\Support\Str;
 class FaqController extends Controller
 {
     /**
-     * Tampilkan daftar informasi FAQs (khusus informasi yang sudah dipublikasikan)
+     * Tampilkan daftar informasi FAQ resmi (khusus informasi yang sudah diterbitkan)
      */
     public function index(Request $request)
     {
@@ -29,22 +29,19 @@ class FaqController extends Controller
         }
 
         $query = Faq::with(['categories', 'user', 'reviews.user'])
-            ->where('status', 'published')
+            ->where('status', 'terbit')
             ->latest();
 
-        // Filter berdasarkan pencarian pertanyaan
         if ($search) {
             $query->where('pertanyaan', 'like', "%{$search}%");
         }
 
-        // Filter berdasarkan kategori (Many-to-Many)
         if ($categoryId) {
             $query->whereHas('categories', function ($q) use ($categoryId) {
                 $q->where('categories.id', $categoryId);
             });
         }
 
-        // Paginate berdasarkan preferensi pengguna (default: 10)
         $faqs = $query->paginate($perPage)->withQueryString();
         $categories = Category::orderBy('nama', 'asc')->get();
 
@@ -67,12 +64,10 @@ class FaqController extends Controller
             ->unhelpful()
             ->latest();
 
-        // Filter berdasarkan pencarian pertanyaan
         if ($search) {
             $query->where('pertanyaan', 'like', "%{$search}%");
         }
 
-        // Filter berdasarkan kategori
         if ($categoryId) {
             $query->whereHas('categories', function ($q) use ($categoryId) {
                 $q->where('categories.id', $categoryId);
@@ -86,11 +81,11 @@ class FaqController extends Controller
     }
 
     /**
-     * Tampilkan halaman kelola pengajuan & draf FAQ (Semua Status: Draft, Pending, Rejected, Published)
+     * Tampilkan halaman kelola pengajuan & draf FAQ (Semua Status: draf, menunggu, revisi, ditolak, terbit, nonaktif)
      */
     public function submissions(Request $request)
     {
-        $status = $request->query('status'); // draft, pending, rejected, published, atau all
+        $status = $request->query('status');
         $categoryId = $request->query('category_id');
         $search = $request->query('search');
         $perPage = (int) $request->query('per_page', 10);
@@ -98,13 +93,27 @@ class FaqController extends Controller
             $perPage = 10;
         }
 
-        // Hitung total untuk badge tab filter
-        $countDraft = Faq::where('status', 'draft')->count();
-        $countPending = Faq::where('status', 'pending')->count();
-        $countRejected = Faq::where('status', 'rejected')->count();
-        $countPublished = Faq::where('status', 'published')->count();
-        $countInactive = Faq::where('status', 'inactive')->count();
-        $countAll = $countDraft + $countPending + $countRejected + $countPublished + $countInactive;
+        // Pemetaan alias lama ke kode status Bahasa Indonesia
+        $statusMap = [
+            'all'       => 'semua',
+            'draft'     => 'draf',
+            'pending'   => 'menunggu',
+            'revision'  => 'revisi',
+            'rejected'  => 'ditolak',
+            'published' => 'terbit',
+            'inactive'  => 'nonaktif',
+        ];
+        if ($status && isset($statusMap[$status])) {
+            $status = $statusMap[$status];
+        }
+
+        $countDraft     = Faq::where('status', 'draf')->count();
+        $countPending   = Faq::where('status', 'menunggu')->count();
+        $countRevision  = Faq::where('status', 'revisi')->count();
+        $countRejected  = Faq::where('status', 'ditolak')->count();
+        $countPublished = Faq::where('status', 'terbit')->count();
+        $countInactive  = Faq::where('status', 'nonaktif')->count();
+        $countAll       = $countDraft + $countPending + $countRevision + $countRejected + $countPublished + $countInactive;
 
         $query = Faq::with(['categories', 'user', 'deactivatedByUser', 'latestReview.user', 'reviews.user', 'latestDuplicateLog.similarFaq'])
             ->latest();
@@ -119,7 +128,7 @@ class FaqController extends Controller
             });
         }
 
-        if ($status && in_array($status, ['draft', 'pending', 'rejected', 'published', 'inactive'])) {
+        if ($status && in_array($status, ['draf', 'menunggu', 'revisi', 'ditolak', 'terbit', 'nonaktif'], true)) {
             $query->where('status', $status);
         }
 
@@ -136,6 +145,7 @@ class FaqController extends Controller
             'countAll',
             'countDraft',
             'countPending',
+            'countRevision',
             'countRejected',
             'countPublished',
             'countInactive'
@@ -162,7 +172,7 @@ class FaqController extends Controller
     }
 
     /**
-     * Tampilkan halaman detail penuh satu FAQ beserta jejak pembuatan, validasi, duplikasi, penonaktifan, dan riwayat versi
+     * Tampilkan halaman detail penuh satu FAQ beserta jejak pembuatan, validasi, kemiripan, penonaktifan, dan riwayat versi
      */
     public function show(Faq $faq, FaqVersionService $versionService)
     {
@@ -182,18 +192,18 @@ class FaqController extends Controller
     }
 
     /**
-     * Tampilkan halaman formulir edit / revisi FAQ (Hanya untuk FAQ yang belum pernah terbit/nonaktif)
+     * Tampilkan halaman formulir edit / revisi FAQ (Hanya untuk draf, menunggu, atau revisi)
      */
     public function edit(Faq $faq)
     {
-        if ($faq->status === 'rejected') {
-            return redirect()->route('faqs.submissions', ['status' => 'rejected'])
-                ->withErrors(['error' => 'Pengajuan FAQ ini telah ditolak oleh validator dan tidak dapat direvisi atau diajukan ulang.']);
+        if ($faq->status === 'ditolak') {
+            return redirect()->route('faqs.submissions', ['status' => 'ditolak'])
+                ->withErrors(['error' => 'Pengajuan FAQ ini telah ditolak permanen oleh Validator dan tidak dapat direvisi atau diajukan ulang.']);
         }
 
-        if (in_array($faq->status, ['published', 'inactive'])) {
+        if (in_array($faq->status, ['terbit', 'nonaktif'], true)) {
             return redirect()->route('faqs.submissions', ['status' => $faq->status])
-                ->withErrors(['error' => 'FAQ yang sudah dipublikasikan atau dinonaktifkan tidak dapat diedit. Silakan nonaktifkan FAQ lama lalu buat pengajuan FAQ baru.']);
+                ->withErrors(['error' => 'FAQ yang sudah diterbitkan atau dinonaktifkan tidak dapat diedit. Silakan nonaktifkan FAQ lama lalu buat pengajuan FAQ baru.']);
         }
 
         $faq->load(['categories', 'latestReview.user']);
@@ -202,7 +212,7 @@ class FaqController extends Controller
     }
 
     /**
-     * Simpan informasi FAQ baru (Mendukung Multi-Kategori, Deteksi TF-IDF, & Riwayat Versi)
+     * Simpan informasi FAQ baru
      */
     public function store(Request $request, TfIdfService $tfidfService, FaqVersionService $versionService)
     {
@@ -215,7 +225,7 @@ class FaqController extends Controller
             'category_ids'   => 'nullable|array',
             'category_ids.*' => 'exists:categories,id',
             'category_id'    => 'nullable|exists:categories,id',
-            'action_type'    => 'nullable|in:draft,pending',
+            'action_type'    => 'nullable|in:draf,menunggu,draft,pending',
         ], [
             'pertanyaan.required' => 'Pertanyaan informasi wajib diisi.',
             'jawaban.required'    => 'Jawaban informasi wajib diisi.',
@@ -224,7 +234,6 @@ class FaqController extends Controller
             'link_video.url'      => 'Tautan video harus berupa URL yang valid (misal: https://www.youtube.com/watch?v=...).',
         ]);
 
-        // Ambil array category_ids atau fallback ke single category_id
         $categoryIds = $request->input('category_ids', []);
         if (empty($categoryIds) && $request->filled('category_id')) {
             $categoryIds = [$request->input('category_id')];
@@ -236,12 +245,9 @@ class FaqController extends Controller
             ])->withInput();
         }
 
-        $status = $request->input('action_type', 'draft');
-        if (!in_array($status, ['draft', 'pending'])) {
-            $status = 'draft';
-        }
+        $rawAction = $request->input('action_type', 'draf');
+        $status = in_array($rawAction, ['menunggu', 'pending'], true) ? 'menunggu' : 'draf';
 
-        // Simpan file lampiran jika diunggah
         $filePath = null;
         $originalFileName = null;
         if ($request->hasFile('file_lampiran')) {
@@ -252,7 +258,6 @@ class FaqController extends Controller
 
         $videoUrl = $request->filled('link_video') ? trim($request->input('link_video')) : null;
 
-        // Jalankan perbandingan teks pertanyaan dengan repositori FAQ via TF-IDF
         $similarity = $tfidfService->checkSimilarity($request->pertanyaan, 0.60);
 
         $parentFaqId = $request->filled('parent_faq_id') ? (int) $request->input('parent_faq_id') : null;
@@ -272,19 +277,16 @@ class FaqController extends Controller
             'views'          => 0,
         ]);
 
-        // Hubungkan banyak kategori ke FAQ (Pivot table category_faq)
         $faq->categories()->sync($categoryIds);
 
-        // Catat snapshot versi awal ke tabel faq_versions
         $versionService->recordVersion(
             $faq,
-            $parentFaq ? 'replaced' : 'created',
+            $parentFaq ? 'digantikan' : ($status === 'menunggu' ? 'diajukan' : 'dibuat'),
             $parentFaq
                 ? "Versi pengganti dibuat dari FAQ #{$parentFaq->id}"
-                : ($status === 'pending' ? 'FAQ dibuat dan langsung diajukan ke Validator' : 'Draf FAQ awal dibuat')
+                : ($status === 'menunggu' ? 'FAQ dibuat dan langsung diajukan ke Validator' : 'Draf FAQ awal dibuat')
         );
 
-        // Catat ke tabel duplicate_logs hanya jika terdeteksi duplikasi (skor >= threshold 60%)
         if ($similarity['is_duplicate'] && !empty($similarity['similar_faq'])) {
             DuplicateLog::create([
                 'faq_id'         => $faq->id,
@@ -294,32 +296,29 @@ class FaqController extends Controller
             ]);
         }
 
-        $statusLabel = $status === 'pending' ? 'dikirim untuk validasi' : 'disimpan sebagai draft';
+        $statusLabel = $status === 'menunggu' ? 'dikirim untuk validasi' : 'disimpan sebagai draf';
         $logMessage = Auth::user()->name . " menambahkan informasi baru: \"{$faq->pertanyaan}\" ({$statusLabel})";
         if ($similarity['is_duplicate'] && !empty($similarity['similar_faq'])) {
-            $logMessage .= " [Peringatan TF-IDF: Kemiripan {$similarity['percentage']} dengan FAQ #{$similarity['similar_faq']->id}]";
+            $logMessage .= " [Peringatan Kemiripan: {$similarity['percentage']} mirip dengan FAQ #{$similarity['similar_faq']->id}]";
         }
 
         ActivityLog::log($logMessage, 'faq');
 
-        // Jika FAQ baru ini dibuat dari Tiket Pertanyaan Mahasiswa (SB-028), tautkan otomatis
         if ($request->filled('from_ticket_id')) {
             $ticket = QuestionSubmission::find($request->input('from_ticket_id'));
             if ($ticket) {
-                $isPublished = $faq->status === 'published';
+                $isPublished = $faq->status === 'terbit';
 
                 $ticket->update([
                     'faq_id'  => $faq->id,
                     'user_id' => Auth::id(),
                     'note'    => null,
-                    'status'  => $isPublished ? 'answered' : 'pending',
+                    'status'  => $isPublished ? 'terjawab' : 'menunggu',
                 ]);
 
-                // Jika status langsung published (misal oleh Super Admin) dan mahasiswa mencantumkan NRP, picu email
                 if ($isPublished && !empty($ticket->nrp)) {
                     try {
                         \Illuminate\Support\Facades\Mail::to($ticket->student_email)->send(new \App\Mail\FaqAnsweredMail($ticket, $faq, 'new_faq'));
-                        \Illuminate\Support\Facades\Log::info("Email notifikasi FAQ baru langsung terbit dikirim ke {$ticket->student_email} untuk Tiket #{$ticket->id}");
                     } catch (\Throwable $e) {
                         \Illuminate\Support\Facades\Log::error("Gagal mengirim email: " . $e->getMessage());
                     }
@@ -336,15 +335,15 @@ class FaqController extends Controller
             }
         }
 
-        $message = $status === 'pending'
+        $message = $status === 'menunggu'
             ? 'Informasi baru berhasil diajukan dan sedang menunggu validasi!'
-            : 'Draft informasi baru berhasil disimpan!';
+            : 'Draf informasi baru berhasil disimpan!';
 
         return redirect()->route('faqs.submissions', ['status' => $status])->with('success', $message);
     }
 
     /**
-     * Memeriksa kemiripan teks pertanyaan dengan repositori FAQ via TF-IDF & Cosine Similarity
+     * Memeriksa kemiripan teks pertanyaan dengan repositori FAQ
      */
     public function checkSimilarity(Request $request, TfIdfService $tfidfService)
     {
@@ -367,23 +366,27 @@ class FaqController extends Controller
 
         $result = $tfidfService->checkSimilarity($pertanyaan, $threshold, $excludeId);
 
+        $statusLabels = [
+            'draf'     => 'Draf',
+            'menunggu' => 'Menunggu Validasi',
+            'revisi'   => 'Perlu Revisi',
+            'terbit'   => 'Diterbitkan',
+            'ditolak'  => 'Ditolak',
+            'nonaktif' => 'Nonaktif',
+        ];
+
         $formattedCandidates = [];
         foreach ($result['candidates'] as $candidate) {
             $faq = $candidate['faq'];
             $formattedCandidates[] = [
-                'id'          => $faq->id,
-                'pertanyaan'  => $faq->pertanyaan,
-                'jawaban'     => Str::limit(strip_tags($faq->jawaban), 120),
-                'status'      => $faq->status,
-                'status_label'=> [
-                    'draft'     => 'Draft',
-                    'pending'   => 'Menunggu Validasi',
-                    'published' => 'Dipublikasikan',
-                    'rejected'  => 'Ditolak',
-                ][$faq->status] ?? ucfirst($faq->status),
-                'score'       => $candidate['score'],
-                'percentage'  => $candidate['percentage'],
-                'categories'  => $faq->categories->pluck('nama')->toArray(),
+                'id'           => $faq->id,
+                'pertanyaan'   => $faq->pertanyaan,
+                'jawaban'      => Str::limit(strip_tags($faq->jawaban), 120),
+                'status'       => $faq->status,
+                'status_label' => $statusLabels[$faq->status] ?? ucfirst($faq->status),
+                'score'        => $candidate['score'],
+                'percentage'   => $candidate['percentage'],
+                'categories'   => $faq->categories->pluck('nama')->toArray(),
             ];
         }
 
@@ -391,17 +394,12 @@ class FaqController extends Controller
         if (!empty($result['similar_faq'])) {
             $sim = $result['similar_faq'];
             $similarFaqData = [
-                'id'          => $sim->id,
-                'pertanyaan'  => $sim->pertanyaan,
-                'jawaban'     => Str::limit(strip_tags($sim->jawaban), 120),
-                'status'      => $sim->status,
-                'status_label'=> [
-                    'draft'     => 'Draft',
-                    'pending'   => 'Menunggu Validasi',
-                    'published' => 'Dipublikasikan',
-                    'rejected'  => 'Ditolak',
-                ][$sim->status] ?? ucfirst($sim->status),
-                'categories'  => $sim->categories->pluck('nama')->toArray(),
+                'id'           => $sim->id,
+                'pertanyaan'   => $sim->pertanyaan,
+                'jawaban'      => Str::limit(strip_tags($sim->jawaban), 120),
+                'status'       => $sim->status,
+                'status_label' => $statusLabels[$sim->status] ?? ucfirst($sim->status),
+                'categories'   => $sim->categories->pluck('nama')->toArray(),
             ];
         }
 
@@ -417,18 +415,18 @@ class FaqController extends Controller
     }
 
     /**
-     * Perbarui informasi FAQ dan sinkronisasi multi-kategori (Hanya untuk draf/pending/rejected yang belum terbit)
+     * Perbarui informasi FAQ dan sinkronisasi multi-kategori (Hanya untuk draf/menunggu/revisi)
      */
     public function update(Request $request, Faq $faq, TfIdfService $tfidfService, FaqVersionService $versionService)
     {
-        if ($faq->status === 'rejected') {
-            return redirect()->route('faqs.submissions', ['status' => 'rejected'])
-                ->withErrors(['error' => 'Pengajuan FAQ ini telah ditolak oleh validator dan tidak dapat direvisi atau diperbarui.']);
+        if ($faq->status === 'ditolak') {
+            return redirect()->route('faqs.submissions', ['status' => 'ditolak'])
+                ->withErrors(['error' => 'Pengajuan FAQ ini telah ditolak permanen oleh Validator dan tidak dapat direvisi atau diperbarui.']);
         }
 
-        if (in_array($faq->status, ['published', 'inactive'])) {
+        if (in_array($faq->status, ['terbit', 'nonaktif'], true)) {
             return redirect()->back()->withErrors([
-                'error' => 'FAQ yang sudah dipublikasikan atau dinonaktifkan bersifat permanen dan tidak dapat diedit. Silakan nonaktifkan FAQ lama lalu buat FAQ baru.'
+                'error' => 'FAQ yang sudah diterbitkan atau dinonaktifkan bersifat permanen dan tidak dapat diedit. Silakan nonaktifkan FAQ lama lalu buat FAQ baru.'
             ]);
         }
 
@@ -441,8 +439,8 @@ class FaqController extends Controller
             'category_ids'   => 'nullable|array',
             'category_ids.*' => 'exists:categories,id',
             'category_id'    => 'nullable|exists:categories,id',
-            'status'         => 'nullable|in:draft,pending,rejected',
-            'action_type'    => 'nullable|in:draft,pending,resubmit',
+            'status'         => 'nullable|in:draf,menunggu,revisi,draft,pending',
+            'action_type'    => 'nullable|in:draf,menunggu,ajukan_ulang,draft,pending,resubmit',
         ], [
             'pertanyaan.required' => 'Pertanyaan informasi wajib diisi.',
             'jawaban.required'    => 'Jawaban informasi wajib diisi.',
@@ -460,16 +458,19 @@ class FaqController extends Controller
         $actionType = $request->input('action_type');
         $user = Auth::user();
 
-        // Alur penentuan status baru:
-        if ($actionType === 'draft') {
-            $newStatus = 'draft';
-        } elseif ($actionType === 'resubmit' || $actionType === 'pending') {
-            $newStatus = 'pending';
+        if (in_array($actionType, ['draf', 'draft'], true)) {
+            $newStatus = 'draf';
+        } elseif (in_array($actionType, ['ajukan_ulang', 'resubmit', 'menunggu', 'pending'], true)) {
+            $newStatus = 'menunggu';
         } else {
-            $newStatus = $request->input('status', $oldStatus);
+            $reqStatus = $request->input('status', $oldStatus);
+            $newStatus = match ($reqStatus) {
+                'draft'   => 'draf',
+                'pending' => 'menunggu',
+                default   => $reqStatus,
+            };
         }
 
-        // Pengelolaan file lampiran
         $filePath = $faq->file_lampiran;
         $originalFileName = $faq->file_nama_asli;
 
@@ -492,7 +493,6 @@ class FaqController extends Controller
 
         $videoUrl = $request->filled('link_video') ? trim($request->input('link_video')) : null;
 
-        // Jalankan pengecekan ulang TF-IDF (kecualikan FAQ yang sedang diedit ini)
         $similarity = $tfidfService->checkSimilarity($request->pertanyaan, 0.60, $faq->id);
 
         $faq->update([
@@ -508,7 +508,6 @@ class FaqController extends Controller
             $faq->categories()->sync($categoryIds);
         }
 
-        // Sinkronisasi catatan duplicate_logs terbaru untuk FAQ ini
         $faq->duplicateLogs()->delete();
         if ($similarity['is_duplicate'] && !empty($similarity['similar_faq'])) {
             DuplicateLog::create([
@@ -519,14 +518,14 @@ class FaqController extends Controller
             ]);
         }
 
-        $isRevision = $faq->latestReview && in_array($faq->latestReview->keputusan, ['revision', 'rejected']);
-        if ($isRevision && $newStatus === 'pending') {
+        $isRevision = $oldStatus === 'revisi' || ($faq->latestReview && $faq->latestReview->keputusan === 'revisi');
+        if ($isRevision && $newStatus === 'menunggu') {
             $logMsg = $user->name . " merevisi dan mengajukan kembali FAQ ke Validator: \"{$faq->pertanyaan}\"";
             $successMsg = 'Informasi FAQ berhasil direvisi dan telah diajukan kembali ke antrean Validator!';
-        } elseif ($newStatus === 'pending') {
+        } elseif ($newStatus === 'menunggu') {
             $logMsg = $user->name . " mengajukan FAQ untuk divalidasi: \"{$faq->pertanyaan}\"";
             $successMsg = 'Informasi FAQ berhasil diajukan dan sedang menunggu validasi!';
-        } elseif ($newStatus === 'draft') {
+        } elseif ($newStatus === 'draf') {
             $logMsg = $user->name . " menyimpan draf informasi FAQ: \"{$faq->pertanyaan}\"";
             $successMsg = 'Draf informasi FAQ berhasil disimpan!';
         } else {
@@ -536,14 +535,13 @@ class FaqController extends Controller
 
         ActivityLog::log($logMsg, 'faq');
 
-        // Rekam snapshot versi baru ke tabel faq_versions
-        $changeType = ($isRevision && $newStatus === 'pending')
-            ? 'revised'
-            : ($newStatus === 'pending' && $oldStatus !== 'pending' ? 'submitted' : 'updated');
+        $changeType = ($isRevision && $newStatus === 'menunggu')
+            ? 'direvisi'
+            : ($newStatus === 'menunggu' && $oldStatus !== 'menunggu' ? 'diajukan' : 'diperbarui');
         $versionNote = match ($changeType) {
-            'revised'   => 'Revisi oleh ' . $user->name . ' dan diajukan kembali ke Validator',
-            'submitted' => 'Diajukan oleh ' . $user->name . ' untuk validasi',
-            default     => 'Pembaruan isi FAQ oleh ' . $user->name,
+            'direvisi' => 'Revisi oleh ' . $user->name . ' dan diajukan kembali ke Validator',
+            'diajukan' => 'Diajukan oleh ' . $user->name . ' untuk validasi',
+            default    => 'Pembaruan isi FAQ oleh ' . $user->name,
         };
         $versionService->recordVersion($faq, $changeType, $versionNote, $user->id);
 
@@ -551,7 +549,7 @@ class FaqController extends Controller
     }
 
     /**
-     * Nonaktifkan FAQ: matikan FAQ yang sudah terbit (status -> inactive) beserta pencatatan waktu & pelaku
+     * Nonaktifkan FAQ: matikan FAQ yang sudah terbit (status -> nonaktif) beserta pencatatan waktu & pelaku
      */
     public function unpublish(Request $request, Faq $faq, FaqVersionService $versionService)
     {
@@ -561,14 +559,14 @@ class FaqController extends Controller
         }
 
         $faq->update([
-            'status'         => 'inactive',
+            'status'         => 'nonaktif',
             'deactivated_at' => now(),
             'deactivated_by' => $user->id,
         ]);
 
         $versionService->recordVersion(
             $faq,
-            'deactivated',
+            'dinonaktifkan',
             'FAQ dinonaktifkan (diarsipkan) oleh ' . $user->name,
             $user->id
         );
@@ -578,13 +576,12 @@ class FaqController extends Controller
             'faq'
         );
 
-        // Jika pengguna memilih "Nonaktifkan & Buat FAQ Baru", arahkan langsung ke form create dengan prefill
         if ($request->input('create_replacement') === '1') {
             return redirect()->route('faqs.create', ['from_faq' => $faq->id])
                 ->with('success', "FAQ lama \"{$faq->pertanyaan}\" telah dinonaktifkan. Silakan sesuaikan dan ajukan sebagai FAQ baru di bawah ini.");
         }
 
-        return redirect()->route('faqs.submissions', ['status' => 'inactive'])
+        return redirect()->route('faqs.submissions', ['status' => 'nonaktif'])
             ->with('success', "Informasi FAQ \"{$faq->pertanyaan}\" berhasil dinonaktifkan.");
     }
 
@@ -595,14 +592,13 @@ class FaqController extends Controller
     {
         $user = Auth::user();
 
-        if (in_array($faq->status, ['published', 'inactive'])) {
+        if (in_array($faq->status, ['terbit', 'nonaktif'], true)) {
             return redirect()->back()->withErrors([
-                'error' => 'FAQ yang sudah dipublikasikan atau dinonaktifkan tidak diperbolehkan untuk dihapus demi menjaga riwayat sistem.'
+                'error' => 'FAQ yang sudah diterbitkan atau dinonaktifkan tidak diperbolehkan untuk dihapus demi menjaga riwayat sistem.'
             ]);
         }
 
-        // Keamanan untuk draf/pending/rejected: Hanya Super Admin atau pembuat FAQ yang berhak menghapus
-        if ($user->role !== 'super_admin' && $faq->user_id !== $user->id) {
+        if ($user->role !== 'super_admin' && (int) $faq->user_id !== (int) $user->id) {
             return redirect()->back()->withErrors([
                 'error' => 'Anda tidak memiliki hak akses untuk menghapus draf FAQ ini.'
             ]);
@@ -622,7 +618,6 @@ class FaqController extends Controller
 
     /**
      * Tampilkan riwayat pengajuan FAQ
-     * Super Admin dapat melihat seluruh riwayat; Data Entry hanya melihat miliknya sendiri
      */
     public function history()
     {
@@ -630,7 +625,6 @@ class FaqController extends Controller
 
         $query = Faq::with(['categories', 'user', 'deactivatedByUser'])->latest();
 
-        // Super Admin melihat semua; Data Entry hanya melihat miliknya sendiri
         if ($user->role !== 'super_admin') {
             $query->where('user_id', $user->id);
         }
@@ -642,10 +636,15 @@ class FaqController extends Controller
     }
 
     /**
-     * Unduh file lampiran FAQ secara aman
+     * Unduh file lampiran FAQ secara aman.
+     * Pengunjung publik hanya dapat mengunduh lampiran dari FAQ yang berstatus 'terbit'.
      */
-    public function downloadAttachment(Faq $faq)
+    public function downloadAttachment(Request $request, Faq $faq)
     {
+        if (!Auth::check() || $request->routeIs('skms.faq.download')) {
+            abort_if($faq->status !== 'terbit', 404, 'Lampiran tidak tersedia.');
+        }
+
         if (!$faq->file_lampiran || !Storage::disk('public')->exists($faq->file_lampiran)) {
             abort(404, 'File lampiran tidak ditemukan atau telah dihapus.');
         }

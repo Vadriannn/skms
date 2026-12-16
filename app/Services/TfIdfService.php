@@ -32,19 +32,49 @@ class TfIdfService
         'dong', 'sih', 'nih', 'gan', 'tersebut', 'setiap', 'secara', 'harus'
     ];
 
+    /**
+     * Cache statis instans stemmer agar kamus kata dasar hanya dimuat 1 kali per request.
+     */
+    protected static ?StemmerInterface $sharedStemmer = null;
+
     public function __construct()
     {
-        // Inisialisasi library Stemmer Sastrawi dengan fallback aman jika is_readable() gagal di Windows
-        try {
-            $stemmerFactory = new StemmerFactory();
-            $this->stemmer = $stemmerFactory->createStemmer();
-        } catch (\Throwable $e) {
-            $dictPath = base_path('vendor/sastrawi/sastrawi/data/kata-dasar.txt');
-            if (file_exists($dictPath)) {
-                $words = explode("\n", file_get_contents($dictPath));
-                $dictionary = new \Sastrawi\Dictionary\ArrayDictionary($words);
-                $stemmer = new \Sastrawi\Stemmer\Stemmer($dictionary);
-                $this->stemmer = new \Sastrawi\Stemmer\CachedStemmer(new \Sastrawi\Stemmer\Cache\ArrayCache(), $stemmer);
+        if (self::$sharedStemmer !== null) {
+            $this->stemmer = self::$sharedStemmer;
+            return;
+        }
+
+        $dictPath = base_path('vendor/sastrawi/sastrawi/data/kata-dasar.txt');
+        if (file_exists($dictPath)) {
+            $lines = preg_split('/\r\n|\r|\n/', (string) file_get_contents($dictPath), -1, PREG_SPLIT_NO_EMPTY);
+            $wordSet = array_fill_keys($lines ?: [], true);
+
+            $dictionary = new class($wordSet) implements \Sastrawi\Dictionary\DictionaryInterface {
+                public function __construct(private array $words) {}
+
+                public function contains($word): bool
+                {
+                    if (!is_string($word) || $word === '') {
+                        return false;
+                    }
+                    return isset($this->words[$word]);
+                }
+
+                public function count(): int
+                {
+                    return count($this->words);
+                }
+            };
+
+            $stemmer = new \Sastrawi\Stemmer\Stemmer($dictionary);
+            self::$sharedStemmer = new \Sastrawi\Stemmer\CachedStemmer(new \Sastrawi\Stemmer\Cache\ArrayCache(), $stemmer);
+            $this->stemmer = self::$sharedStemmer;
+        } else {
+            try {
+                $this->stemmer = (new StemmerFactory())->createStemmer();
+                self::$sharedStemmer = $this->stemmer;
+            } catch (\Throwable $e) {
+                $this->stemmer = null;
             }
         }
     }
@@ -206,7 +236,7 @@ class TfIdfService
         if ($status !== null) {
             $query->where('status', $status);
         } else {
-            $query->where('status', '!=', 'inactive');
+            $query->where('status', '!=', 'nonaktif');
         }
 
         if ($excludeId) {
@@ -303,7 +333,7 @@ class TfIdfService
      */
     public function checkSimilarityAgainstPublished(string $keyword, float $threshold = 0.20): array
     {
-        return $this->checkSimilarity($keyword, $threshold, null, 'published');
+        return $this->checkSimilarity($keyword, $threshold, null, 'terbit');
     }
 
     /**

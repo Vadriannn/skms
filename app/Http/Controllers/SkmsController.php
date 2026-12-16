@@ -33,6 +33,8 @@ class SkmsController extends Controller
             'student_study_program_code',
             'student_angkatan',
             'helpful_faqs',
+            'not_helpful_faqs',
+            'viewed_faqs',
             'skms_last_activity',
             'skms_intended_url',
         ]);
@@ -138,6 +140,8 @@ class SkmsController extends Controller
             'student_study_program_code',
             'student_angkatan',
             'helpful_faqs',
+            'not_helpful_faqs',
+            'viewed_faqs',
             'skms_last_activity',
             'skms_intended_url',
         ]);
@@ -171,12 +175,12 @@ class SkmsController extends Controller
 
         // Ambil semua kategori untuk kebutuhan filter
         $categories = Category::withCount(['faqs' => function ($q) {
-            $q->where('status', 'published');
+            $q->where('status', 'terbit');
         }])->orderBy('nama')->get();
 
         // Ambil Top FAQ berdasarkan view terbanyak (digunakan di Beranda & panel kanan Pencarian)
         $topFaqs = Faq::with('categories')
-            ->where('status', 'published')
+            ->where('status', 'terbit')
             ->orderByDesc('views')
             ->take(5)
             ->get();
@@ -189,7 +193,7 @@ class SkmsController extends Controller
                 // Pencarian menggunakan TF-IDF khusus FAQ terpublikasi dengan ambang batas relevansi minimal (25%)
                 // agar hasil yang hanya cocok 1 kata umum (mis. "kuliah" ~12%) tidak dianggap relevan
                 $minRelevance = 0.25;
-                $similarity = $tfIdf->checkSimilarity($keyword, $minRelevance, null, 'published');
+                $similarity = $tfIdf->checkSimilarity($keyword, $minRelevance, null, 'terbit');
 
                 $relevantCandidates = collect($similarity['candidates'] ?? [])
                     ->filter(fn($c) => ($c['score'] ?? 0) >= $minRelevance)
@@ -200,7 +204,7 @@ class SkmsController extends Controller
                     $scores = $relevantCandidates->pluck('score', 'faq.id')->toArray();
 
                     $query = Faq::with('categories')
-                        ->where('status', 'published')
+                        ->where('status', 'terbit')
                         ->whereIn('id', $faqIds);
 
                     if (!empty($selectedCategories)) {
@@ -221,7 +225,7 @@ class SkmsController extends Controller
                     // Fallback pencarian kata/frasa utuh (whole-word boundary) jika TF-IDF tidak mencapai ambang batas
                     // Mencegah pencocokan potongan kata di tengah kata lain (mis. "rektorat" tidak boleh cocok ke "Direktorat")
                     $query = Faq::with('categories')
-                        ->where('status', 'published')
+                        ->where('status', 'terbit')
                         ->where(function ($q) use ($keyword) {
                             $q->where('pertanyaan', 'LIKE', '%' . $keyword . '%')
                                 ->orWhere('jawaban', 'LIKE', '%' . $keyword . '%');
@@ -255,7 +259,7 @@ class SkmsController extends Controller
             } else {
                 // Hanya filter kategori tanpa kata kunci pencarian
                 $query = Faq::with('categories')
-                    ->where('status', 'published');
+                    ->where('status', 'terbit');
 
                 if (!empty($selectedCategories)) {
                     $query->whereHas('categories', function ($q) use ($selectedCategories) {
@@ -294,9 +298,9 @@ class SkmsController extends Controller
     public function show(Request $request, Faq $faq, FaqVersionService $versionService)
     {
         // Jika mahasiswa membuka tautan FAQ lama yang sudah dinonaktifkan dan memiliki versi pengganti terbit, arahkan ke versi terbarunya
-        if ($faq->status !== 'published') {
+        if ($faq->status !== 'terbit') {
             $lineage = $versionService->getLineageFaqs($faq);
-            $latestPublished = $lineage->last(fn(Faq $f) => $f->status === 'published');
+            $latestPublished = $lineage->last(fn(Faq $f) => $f->status === 'terbit');
             if ($latestPublished && $latestPublished->id !== $faq->id) {
                 return redirect()->route('skms.faq.show', array_filter([
                     'faq' => $latestPublished->id,
@@ -322,7 +326,7 @@ class SkmsController extends Controller
 
         // Ambil FAQ terkait (kategori sama atau populer)
         $relatedFaqs = Faq::with('categories')
-            ->where('status', 'published')
+            ->where('status', 'terbit')
             ->where('id', '!=', $faq->id)
             ->when(!empty($categoryIds), function ($q) use ($categoryIds) {
                 $q->whereHas('categories', function ($cq) use ($categoryIds) {
@@ -336,7 +340,7 @@ class SkmsController extends Controller
         if ($relatedFaqs->count() < 3) {
             $excludeIds = array_merge([$faq->id], $relatedFaqs->pluck('id')->toArray());
             $fallbackFaqs = Faq::with('categories')
-                ->where('status', 'published')
+                ->where('status', 'terbit')
                 ->whereNotIn('id', $excludeIds)
                 ->orderByDesc('views')
                 ->take(3 - $relatedFaqs->count())
@@ -356,8 +360,8 @@ class SkmsController extends Controller
         $sessionHelpful = session('helpful_faqs', []);
         $sessionNotHelpful = session('not_helpful_faqs', []);
 
-        $isHelpful = ($userVote && ($userVote->vote_type ?? 'helpful') === 'helpful') || in_array($faq->id, $sessionHelpful);
-        $isNotHelpful = ($userVote && ($userVote->vote_type ?? '') === 'not_helpful') || in_array($faq->id, $sessionNotHelpful);
+        $isHelpful = ($userVote && ($userVote->vote_type ?? 'membantu') === 'membantu') || in_array($faq->id, $sessionHelpful);
+        $isNotHelpful = ($userVote && ($userVote->vote_type ?? '') === 'tidak_membantu') || in_array($faq->id, $sessionNotHelpful);
 
         $previousVersions = $versionService->getStudentPreviousVersions($faq);
 
@@ -376,7 +380,15 @@ class SkmsController extends Controller
      */
     public function incrementView(Faq $faq)
     {
-        $faq->increment('views');
+        abort_if($faq->status !== 'terbit', 404);
+
+        $viewedFaqs = session('viewed_faqs', []);
+        if (!in_array($faq->id, $viewedFaqs)) {
+            $faq->increment('views');
+            $faq->refresh();
+            $viewedFaqs[] = $faq->id;
+            session(['viewed_faqs' => $viewedFaqs]);
+        }
 
         return response()->json([
             'success' => true,
@@ -391,6 +403,8 @@ class SkmsController extends Controller
      */
     public function toggleHelpful(Request $request, Faq $faq)
     {
+        abort_if($faq->status !== 'terbit', 404);
+
         $nrp = session('student_nrp', null);
         $ip  = $request->ip();
         $voterHash = $nrp
@@ -406,7 +420,7 @@ class SkmsController extends Controller
         $sessionNotHelpful = session('not_helpful_faqs', []);
 
         if ($existingVote) {
-            if (($existingVote->vote_type ?? 'helpful') === 'helpful') {
+            if (($existingVote->vote_type ?? 'membantu') === 'membantu') {
                 // Batalkan vote membantu (toggle off)
                 $existingVote->delete();
                 if ($faq->helpful > 0) {
@@ -416,8 +430,8 @@ class SkmsController extends Controller
                 $isNotHelpful = false;
                 $sessionHelpful = array_values(array_diff($sessionHelpful, [$faq->id]));
             } else {
-                // Ubah pilihan dari not_helpful ke helpful
-                $existingVote->update(['vote_type' => 'helpful']);
+                // Ubah pilihan dari tidak_membantu ke membantu
+                $existingVote->update(['vote_type' => 'membantu']);
                 if ($faq->not_helpful > 0) {
                     $faq->decrement('not_helpful');
                 }
@@ -430,14 +444,14 @@ class SkmsController extends Controller
                 $sessionNotHelpful = array_values(array_diff($sessionNotHelpful, [$faq->id]));
             }
         } else {
-            // Simpan vote baru "helpful"
+            // Simpan vote baru "membantu"
             try {
                 FaqHelpfulVote::create([
                     'faq_id'      => $faq->id,
                     'student_nrp' => $nrp ?: null,
                     'ip_address'  => $ip,
                     'voter_hash'  => $voterHash,
-                    'vote_type'   => 'helpful',
+                    'vote_type'   => 'membantu',
                 ]);
                 $faq->increment('helpful');
                 $isHelpful = true;
@@ -469,6 +483,8 @@ class SkmsController extends Controller
      */
     public function toggleNotHelpful(Request $request, Faq $faq)
     {
+        abort_if($faq->status !== 'terbit', 404);
+
         $nrp = session('student_nrp', null);
         $ip  = $request->ip();
         $voterHash = $nrp
@@ -483,7 +499,7 @@ class SkmsController extends Controller
         $sessionNotHelpful = session('not_helpful_faqs', []);
 
         if ($existingVote) {
-            if (($existingVote->vote_type ?? 'helpful') === 'not_helpful') {
+            if (($existingVote->vote_type ?? 'membantu') === 'tidak_membantu') {
                 // Batalkan vote tidak membantu (toggle off)
                 $existingVote->delete();
                 if ($faq->not_helpful > 0) {
@@ -493,8 +509,8 @@ class SkmsController extends Controller
                 $isNotHelpful = false;
                 $sessionNotHelpful = array_values(array_diff($sessionNotHelpful, [$faq->id]));
             } else {
-                // Ubah pilihan dari helpful ke not_helpful
-                $existingVote->update(['vote_type' => 'not_helpful']);
+                // Ubah pilihan dari membantu ke tidak_membantu
+                $existingVote->update(['vote_type' => 'tidak_membantu']);
                 if ($faq->helpful > 0) {
                     $faq->decrement('helpful');
                 }
@@ -507,14 +523,14 @@ class SkmsController extends Controller
                 $sessionHelpful = array_values(array_diff($sessionHelpful, [$faq->id]));
             }
         } else {
-            // Simpan vote baru "not_helpful"
+            // Simpan vote baru "tidak_membantu"
             try {
                 FaqHelpfulVote::create([
                     'faq_id'      => $faq->id,
                     'student_nrp' => $nrp ?: null,
                     'ip_address'  => $ip,
                     'voter_hash'  => $voterHash,
-                    'vote_type'   => 'not_helpful',
+                    'vote_type'   => 'tidak_membantu',
                 ]);
                 $faq->increment('not_helpful');
                 $isHelpful = false;
@@ -652,7 +668,7 @@ class SkmsController extends Controller
         $submission = QuestionSubmission::create([
             'nrp'        => $nrp,
             'pertanyaan' => trim($validated['pertanyaan']),
-            'status'     => 'pending',
+            'status'     => 'menunggu',
         ]);
 
         $studentEmail = $submission->student_email;

@@ -77,7 +77,7 @@ class ActivityLogController extends Controller
 
         ActivityLog::log(
             Auth::user()->name . ' mengekspor rekaman log aktivitas sistem ke CSV',
-            'general'
+            'umum'
         );
 
         $filename = 'log-aktivitas-skms-' . date('Y-m-d_His') . '.csv';
@@ -90,20 +90,23 @@ class ActivityLogController extends Controller
         ];
 
         $roleLabels = [
-            'super_admin' => 'Super Admin',
+            'super_admin' => 'Administrator Utama',
             'validator'   => 'Validator',
-            'data_entry'  => 'Data Entry',
+            'data_entry'  => 'Penyusun Informasi',
         ];
 
         $typeLabels = [
-            'auth'      => 'Login / Logout',
-            'validasi'  => 'Validasi Staf',
-            'faq'       => 'CRUD FAQ',
-            'kategori'  => 'CRUD Kategori',
-            'user'      => 'CRUD Pengguna',
-            'fakultas'  => 'CRUD Fakultas & Prodi',
-            'mahasiswa' => 'CRUD Mahasiswa',
-            'general'   => 'Umum / Sistem',
+            'autentikasi' => 'Masuk / Keluar',
+            'auth'        => 'Masuk / Keluar',
+            'validasi'    => 'Validasi Staf',
+            'faq'         => 'Kelola FAQ',
+            'kategori'    => 'Kelola Kategori',
+            'pengguna'    => 'Kelola Pengguna',
+            'user'        => 'Kelola Pengguna',
+            'fakultas'    => 'Kelola Fakultas & Prodi',
+            'mahasiswa'   => 'Kelola Mahasiswa',
+            'umum'        => 'Umum / Sistem',
+            'general'     => 'Umum / Sistem',
         ];
 
         $callback = function () use ($logs, $roleLabels, $typeLabels) {

@@ -14,7 +14,7 @@
         <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
             @if($countOverdue > 0)
                 <span style="background: #FEE2E2; color: #991B1B; border: 1px solid #FCA5A5; font-size: 12px; font-weight: 700; padding: 5px 12px; border-radius: 9999px;">
-                    {{ $countOverdue }} overdue (&gt;3x24 jam kerja)
+                    {{ $countOverdue }} terlambat (&gt;3x24 jam kerja)
                 </span>
             @endif
             <span style="background: {{ $countPending > 0 ? '#FFF4EB' : '#FDF2F3' }}; color: {{ $countPending > 0 ? '#B4690E' : '#8B0D18' }}; border: 1px solid {{ $countPending > 0 ? '#F5DFB0' : '#F1CFD3' }}; font-size: 12px; font-weight: 600; padding: 5px 12px; border-radius: 9999px;">
@@ -26,43 +26,42 @@
     <!-- White Card Container Wrapping Tabs, Filter & Table -->
     <div class="faq-table-container" style="padding: 0; overflow: visible;">
 
-        <!-- Top Inline Tabs (Semua tiket, Menunggu tanggapan, Sudah dijawab) -->
         <div style="padding: 16px 24px 0 24px; border-bottom: 1px solid #F3ECEC; display: flex; align-items: center; gap: 22px; flex-wrap: wrap;">
-            <a href="{{ route('questions.index', array_merge(request()->except('status', 'page'), ['status' => 'all'])) }}"
-               style="padding-bottom: 12px; text-decoration: none; font-size: 13.5px; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; border-bottom: 2px solid {{ $status === 'all' ? '#8B0D18' : 'transparent' }}; color: {{ $status === 'all' ? '#8B0D18' : '#6B5B5D' }};">
+            <a href="{{ route('questions.index', array_merge(request()->except('status', 'page'), ['status' => 'semua'])) }}"
+               style="padding-bottom: 12px; text-decoration: none; font-size: 13.5px; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; border-bottom: 2px solid {{ $status === 'semua' ? '#8B0D18' : 'transparent' }}; color: {{ $status === 'semua' ? '#8B0D18' : '#6B5B5D' }};">
                 <span>Semua tiket</span>
-                <span style="background: {{ $status === 'all' ? '#FDF2F3' : '#F6F0F0' }}; color: {{ $status === 'all' ? '#8B0D18' : '#6B5B5D' }}; font-size: 11.5px; padding: 1px 8px; border-radius: 9999px;">{{ $countAll }}</span>
+                <span style="background: {{ $status === 'semua' ? '#FDF2F3' : '#F6F0F0' }}; color: {{ $status === 'semua' ? '#8B0D18' : '#6B5B5D' }}; font-size: 11.5px; padding: 1px 8px; border-radius: 9999px;">{{ $countAll }}</span>
             </a>
 
-            <a href="{{ route('questions.index', array_merge(request()->except('page'), ['status' => 'pending'])) }}"
-               style="padding-bottom: 12px; text-decoration: none; font-size: 13.5px; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; border-bottom: 2px solid {{ $status === 'pending' ? '#8B0D18' : 'transparent' }}; color: {{ $status === 'pending' ? '#8B0D18' : '#6B5B5D' }};">
+            <a href="{{ route('questions.index', array_merge(request()->except('page'), ['status' => 'menunggu'])) }}"
+               style="padding-bottom: 12px; text-decoration: none; font-size: 13.5px; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; border-bottom: 2px solid {{ $status === 'menunggu' ? '#8B0D18' : 'transparent' }}; color: {{ $status === 'menunggu' ? '#8B0D18' : '#6B5B5D' }};">
                 <span>Menunggu tanggapan</span>
-                <span style="background: {{ $status === 'pending' ? '#FFF4EB' : '#F6F0F0' }}; color: {{ $status === 'pending' ? '#B4690E' : '#6B5B5D' }}; font-size: 11.5px; padding: 1px 8px; border-radius: 9999px;">{{ $countPending }}</span>
+                <span style="background: {{ $status === 'menunggu' ? '#FFF4EB' : '#F6F0F0' }}; color: {{ $status === 'menunggu' ? '#B4690E' : '#6B5B5D' }}; font-size: 11.5px; padding: 1px 8px; border-radius: 9999px;">{{ $countPending }}</span>
             </a>
 
-            <a href="{{ route('questions.index', array_merge(request()->except('page'), ['status' => 'overdue'])) }}"
-               style="padding-bottom: 12px; text-decoration: none; font-size: 13.5px; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; border-bottom: 2px solid {{ $status === 'overdue' ? '#991B1B' : 'transparent' }}; color: {{ $status === 'overdue' ? '#991B1B' : '#6B5B5D' }};">
-                <span>Overdue</span>
+            <a href="{{ route('questions.index', array_merge(request()->except('page'), ['status' => 'terlambat'])) }}"
+               style="padding-bottom: 12px; text-decoration: none; font-size: 13.5px; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; border-bottom: 2px solid {{ $status === 'terlambat' ? '#991B1B' : 'transparent' }}; color: {{ $status === 'terlambat' ? '#991B1B' : '#6B5B5D' }};">
+                <span>Terlambat</span>
                 <span style="background: {{ $countOverdue > 0 ? '#FEE2E2' : '#F6F0F0' }}; color: {{ $countOverdue > 0 ? '#991B1B' : '#6B5B5D' }}; font-size: 11.5px; padding: 1px 8px; border-radius: 9999px;">{{ $countOverdue }}</span>
             </a>
 
-            <a href="{{ route('questions.index', array_merge(request()->except('page'), ['status' => 'not_overdue'])) }}"
-               style="padding-bottom: 12px; text-decoration: none; font-size: 13.5px; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; border-bottom: 2px solid {{ $status === 'not_overdue' ? '#047857' : 'transparent' }}; color: {{ $status === 'not_overdue' ? '#047857' : '#6B5B5D' }};">
-                <span>Tidak Overdue</span>
-                <span style="background: {{ $status === 'not_overdue' ? '#ECFDF5' : '#F6F0F0' }}; color: {{ $status === 'not_overdue' ? '#047857' : '#6B5B5D' }}; font-size: 11.5px; padding: 1px 8px; border-radius: 9999px;">{{ $countOnTime }}</span>
+            <a href="{{ route('questions.index', array_merge(request()->except('page'), ['status' => 'tepat_waktu'])) }}"
+               style="padding-bottom: 12px; text-decoration: none; font-size: 13.5px; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; border-bottom: 2px solid {{ $status === 'tepat_waktu' ? '#047857' : 'transparent' }}; color: {{ $status === 'tepat_waktu' ? '#047857' : '#6B5B5D' }};">
+                <span>Tepat Waktu</span>
+                <span style="background: {{ $status === 'tepat_waktu' ? '#ECFDF5' : '#F6F0F0' }}; color: {{ $status === 'tepat_waktu' ? '#047857' : '#6B5B5D' }}; font-size: 11.5px; padding: 1px 8px; border-radius: 9999px;">{{ $countOnTime }}</span>
             </a>
 
-            <a href="{{ route('questions.index', array_merge(request()->except('page'), ['status' => 'answered'])) }}"
-               style="padding-bottom: 12px; text-decoration: none; font-size: 13.5px; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; border-bottom: 2px solid {{ $status === 'answered' ? '#8B0D18' : 'transparent' }}; color: {{ $status === 'answered' ? '#8B0D18' : '#6B5B5D' }};">
-                <span>Sudah dijawab</span>
-                <span style="background: {{ $status === 'answered' ? '#FDF2F3' : '#F6F0F0' }}; color: {{ $status === 'answered' ? '#8B0D18' : '#6B5B5D' }}; font-size: 11.5px; padding: 1px 8px; border-radius: 9999px;">{{ $countAnswered }}</span>
+            <a href="{{ route('questions.index', array_merge(request()->except('page'), ['status' => 'terjawab'])) }}"
+               style="padding-bottom: 12px; text-decoration: none; font-size: 13.5px; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; border-bottom: 2px solid {{ $status === 'terjawab' ? '#8B0D18' : 'transparent' }}; color: {{ $status === 'terjawab' ? '#8B0D18' : '#6B5B5D' }};">
+                <span>Terjawab</span>
+                <span style="background: {{ $status === 'terjawab' ? '#FDF2F3' : '#F6F0F0' }}; color: {{ $status === 'terjawab' ? '#8B0D18' : '#6B5B5D' }}; font-size: 11.5px; padding: 1px 8px; border-radius: 9999px;">{{ $countAnswered }}</span>
             </a>
         </div>
 
         <!-- Filter & Search Bar -->
         <div style="padding: 16px 24px;">
             <form method="GET" action="{{ route('questions.index') }}" id="ticketFilterForm" style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-                @if($status !== 'all')
+                @if($status !== 'semua')
                     <input type="hidden" name="status" value="{{ $status }}">
                 @endif
 
@@ -94,7 +93,7 @@
 
                 <button type="submit" class="btn-filter-search" style="padding: 10px 20px;">Cari</button>
 
-                @if($search !== '' || $status !== 'all')
+                @if($search !== '' || $status !== 'semua')
                     <a href="{{ route('questions.index') }}" class="btn-secondary" style="padding: 9px 14px; font-size: 13px; text-decoration: none; color: #6B5B5D;">
                         Atur ulang
                     </a>
@@ -156,8 +155,8 @@
                         </td>
 
                         <td style="padding: 16px 20px;">
-                            @if($ticket->status === 'answered')
-                                <span class="skmk-dot-approved">Sudah dijawab</span>
+                            @if($ticket->status === 'terjawab')
+                                <span class="skmk-dot-approved">Terjawab</span>
                                 @if($ticket->user)
                                     <div style="font-size: 11px; color: #948486; margin-top: 2px;">
                                         oleh {{ $ticket->user->name }}
@@ -172,7 +171,7 @@
                                     @if($ticket->is_overdue)
                                         <span style="display: inline-flex; align-items: center; gap: 5px; background-color: #FEE2E2; color: #991B1B; border: 1px solid #FCA5A5; font-size: 11px; padding: 2px 9px; border-radius: 999px; font-weight: 700;">
                                             <span style="width: 6px; height: 6px; border-radius: 50%; background: #DC2626;"></span>
-                                            Overdue
+                                            Terlambat
                                         </span>
                                     @endif
                                     <div style="font-size: 11px; color: {{ $ticket->is_overdue ? '#991B1B' : '#948486' }};">
@@ -184,7 +183,7 @@
 
                         <td style="padding: 16px 24px; text-align: right; white-space: nowrap;">
                             <a href="{{ route('questions.show', $ticket->id) }}" class="skmk-link-action">
-                                <span>{{ $ticket->status === 'pending' ? 'Tinjau' : 'Detail' }}</span>
+                                <span>{{ $ticket->status === 'menunggu' ? 'Tinjau' : 'Detail' }}</span>
                                 <span>&rarr;</span>
                             </a>
                         </td>

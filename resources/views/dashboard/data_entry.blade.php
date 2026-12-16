@@ -1,5 +1,5 @@
 @extends('layouts.app', [
-    'title' => 'Dashboard Data Entry - SKMS'
+    'title' => 'Dashboard Penyusun Informasi - SKMS'
 ])
 
 @section('content')
@@ -37,21 +37,21 @@
     </div>
 
     <div class="skmk-stat-row">
-        <a href="{{ route('faqs.submissions', ['status' => 'draft']) }}" class="skmk-stat-box" style="text-decoration: none;">
+        <a href="{{ route('faqs.submissions', ['status' => 'draf']) }}" class="skmk-stat-box" style="text-decoration: none;">
             <div class="skmk-stat-num teal">{{ str_pad($totalDraft ?? 0, 2, '0', STR_PAD_LEFT) }}</div>
             <div>
                 <div class="skmk-stat-meta-title">Total draf</div>
                 <div class="skmk-stat-meta-sub">Siap disempurnakan &rarr;</div>
             </div>
         </a>
-        <a href="{{ route('faqs.submissions', ['status' => 'pending']) }}" class="skmk-stat-box" style="text-decoration: none;">
+        <a href="{{ route('faqs.submissions', ['status' => 'menunggu']) }}" class="skmk-stat-box" style="text-decoration: none;">
             <div class="skmk-stat-num" style="color: #B4690E;">{{ str_pad($menungguValidasi ?? 0, 2, '0', STR_PAD_LEFT) }}</div>
             <div>
                 <div class="skmk-stat-meta-title">Menunggu validasi</div>
                 <div class="skmk-stat-meta-sub">Sedang ditinjau validator &rarr;</div>
             </div>
         </a>
-        <a href="{{ route('faqs.submissions', ['status' => 'rejected']) }}" class="skmk-stat-box" style="text-decoration: none;">
+        <a href="{{ route('faqs.submissions', ['status' => 'revisi']) }}" class="skmk-stat-box" style="text-decoration: none;">
             <div class="skmk-stat-num" style="color: #C93535;">{{ str_pad($perluRevisi ?? 0, 2, '0', STR_PAD_LEFT) }}</div>
             <div>
                 <div class="skmk-stat-meta-title">Perlu revisi</div>
@@ -59,9 +59,9 @@
             </div>
         </a>
         @php
-            $tiketPendingCount = \App\Models\QuestionSubmission::where('status', 'pending')->count();
+            $tiketPendingCount = \App\Models\QuestionSubmission::where('status', 'menunggu')->count();
         @endphp
-        <a href="{{ route('questions.index', ['status' => 'pending']) }}" class="skmk-stat-box" style="text-decoration: none;">
+        <a href="{{ route('questions.index', ['status' => 'menunggu']) }}" class="skmk-stat-box" style="text-decoration: none;">
             <div class="skmk-stat-num teal">{{ str_pad($tiketPendingCount, 2, '0', STR_PAD_LEFT) }}</div>
             <div>
                 <div class="skmk-stat-meta-title">Tiket mahasiswa</div>

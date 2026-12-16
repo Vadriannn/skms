@@ -26,11 +26,12 @@ class SettingsController extends Controller
         $user = Auth::user();
 
         $request->validate([
-            'name'     => 'required|string|max:100',
+            'name'     => 'required|string|max:100|unique:users,name,' . $user->id,
             'email'    => 'required|email|max:150|unique:users,email,' . $user->id,
             'password' => 'nullable|min:6|confirmed',
         ], [
             'name.required'      => 'Nama / Username wajib diisi.',
+            'name.unique'        => 'Nama / Username tersebut sudah digunakan oleh akun lain.',
             'email.required'     => 'Email wajib diisi.',
             'email.unique'       => 'Email tersebut sudah digunakan oleh akun lain.',
             'password.min'       => 'Password baru minimal 6 karakter.',
@@ -50,7 +51,7 @@ class SettingsController extends Controller
 
         ActivityLog::log(
             "User {$user->name} memperbarui informasi akun/profil",
-            'user',
+            'pengguna',
             $user->id
         );
 

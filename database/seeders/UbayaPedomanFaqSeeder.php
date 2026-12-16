@@ -743,7 +743,7 @@ class UbayaPedomanFaqSeeder extends Seeder
             if ($faq) {
                 $faq->update([
                     'jawaban' => $item['jawaban'],
-                    'status'  => 'published',
+                    'status'  => 'terbit',
                 ]);
                 $updatedCount++;
             } else {
@@ -751,7 +751,7 @@ class UbayaPedomanFaqSeeder extends Seeder
                     'user_id'    => $author->id,
                     'pertanyaan' => $item['pertanyaan'],
                     'jawaban'    => $item['jawaban'],
-                    'status'     => 'published',
+                    'status'     => 'terbit',
                     'views'      => $item['views'],
                     'helpful'    => $item['helpful'],
                 ]);

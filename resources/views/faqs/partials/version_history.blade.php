@@ -3,22 +3,23 @@
     $latestPublished = $versionHistory['latest_published'] ?? null;
 
     $changeTypeLabels = [
-        'created'     => ['label' => 'Dibuat',           'style' => 'background: #EEF2FF; color: #4338CA; border: 1px solid #C7D2FE;'],
-        'updated'     => ['label' => 'Diperbarui',       'style' => 'background: #EFF6FF; color: #1D4ED8; border: 1px solid #BFDBFE;'],
-        'submitted'   => ['label' => 'Diajukan',         'style' => 'background: #FFF8EB; color: #B4690E; border: 1px solid #FDE68A;'],
-        'revised'     => ['label' => 'Direvisi',         'style' => 'background: #FEF3C7; color: #92400E; border: 1px solid #FDE68A;'],
-        'approved'    => ['label' => 'Disetujui',        'style' => 'background: #ECFDF5; color: #047857; border: 1px solid #A7F3D0;'],
-        'rejected'    => ['label' => 'Ditolak',          'style' => 'background: #FDF2F2; color: #C93535; border: 1px solid #F5C6C6;'],
-        'deactivated' => ['label' => 'Dinonaktifkan',    'style' => 'background: #F1F5F9; color: #475569; border: 1px solid #CBD5E1;'],
-        'replaced'    => ['label' => 'Versi Pengganti',  'style' => 'background: #FDF2F3; color: #8B0D18; border: 1px solid #F1CFD3;'],
+        'dibuat'        => ['label' => 'Dibuat',          'style' => 'background: #EEF2FF; color: #4338CA; border: 1px solid #C7D2FE;'],
+        'diperbarui'    => ['label' => 'Diperbarui',      'style' => 'background: #EFF6FF; color: #1D4ED8; border: 1px solid #BFDBFE;'],
+        'diajukan'      => ['label' => 'Diajukan',        'style' => 'background: #FFF8EB; color: #B4690E; border: 1px solid #FDE68A;'],
+        'direvisi'      => ['label' => 'Direvisi',        'style' => 'background: #FEF3C7; color: #92400E; border: 1px solid #FDE68A;'],
+        'disetujui'     => ['label' => 'Disetujui',       'style' => 'background: #ECFDF5; color: #047857; border: 1px solid #A7F3D0;'],
+        'ditolak'       => ['label' => 'Ditolak',         'style' => 'background: #FDF2F2; color: #C93535; border: 1px solid #F5C6C6;'],
+        'dinonaktifkan' => ['label' => 'Dinonaktifkan',   'style' => 'background: #F1F5F9; color: #475569; border: 1px solid #CBD5E1;'],
+        'digantikan'    => ['label' => 'Versi Pengganti', 'style' => 'background: #FDF2F3; color: #8B0D18; border: 1px solid #F1CFD3;'],
     ];
 
     $statusTexts = [
-        'draft'     => 'Draft',
-        'pending'   => 'Menunggu Validasi',
-        'published' => 'Dipublikasikan',
-        'rejected'  => 'Ditolak',
-        'inactive'  => 'Nonaktif',
+        'draf'     => 'Draf',
+        'menunggu' => 'Menunggu Validasi',
+        'revisi'   => 'Perlu Revisi',
+        'terbit'   => 'Diterbitkan',
+        'ditolak'  => 'Ditolak',
+        'nonaktif' => 'Nonaktif',
     ];
 @endphp
 
@@ -59,7 +60,7 @@
         @foreach($versions as $v)
             @php
                 $badgeCfg = $changeTypeLabels[$v->change_type] ?? ['label' => ucfirst($v->change_type), 'style' => 'background: #F1F5F9; color: #475569; border: 1px solid #CBD5E1;'];
-                $isActiveSnapshot = $loop->first && ($latestPublished ? $v->faq_id === $latestPublished->id && $v->status === 'published' : $v->faq_id === $faq->id);
+                $isActiveSnapshot = $loop->first && ($latestPublished ? $v->faq_id === $latestPublished->id && $v->status === 'terbit' : $v->faq_id === $faq->id);
                 $snapKey = 'ver_' . ($v->id ?: $loop->index);
                 $cats = is_array($v->categories_snapshot) ? $v->categories_snapshot : [];
             @endphp
@@ -104,7 +105,7 @@
 
                 <div id="{{ $snapKey }}" style="display: none; margin-top: 12px; padding-top: 12px; border-top: 1px dashed #E5DCDF;">
                     <div style="font-size: 11px; font-weight: 700; color: #948486; text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 4px;">
-                        Pertanyaan (Snapshot Versi)
+                        Pertanyaan (Rekaman Versi)
                     </div>
                     <div style="font-size: 13.5px; font-weight: 700; color: #1F1415; margin-bottom: 8px;">
                         {{ $v->pertanyaan }}
@@ -121,7 +122,7 @@
                     @endif
 
                     <div style="font-size: 11px; font-weight: 700; color: #948486; text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 4px;">
-                        Jawaban (Snapshot Versi)
+                        Jawaban (Rekaman Versi)
                     </div>
                     <div style="background: #FAF7F7; border: 1px solid #EFE7E8; border-radius: 8px; padding: 10px 12px; font-size: 13px; color: #2D2223; line-height: 1.55;">
                         {!! nl2br(e($v->jawaban)) !!}

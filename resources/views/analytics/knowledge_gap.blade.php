@@ -1,5 +1,5 @@
 @extends('layouts.app', [
-    'title' => 'Knowledge Gap Analytics - SKMS'
+    'title' => 'Analitik Kesenjangan Pengetahuan - SKMS'
 ])
 
 @section('content')
@@ -11,7 +11,7 @@
             <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 4px;">
                 <span class="badge badge-emerald" style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px;">MODUL ANALITIK PENCARIAN</span>
             </div>
-            <h1 class="skmk-page-main-title">Knowledge Gap Analytics</h1>
+            <h1 class="skmk-page-main-title">Analitik Kesenjangan Pengetahuan</h1>
             <p class="skmk-page-subtitle">Deteksi dan analisis kata kunci pencarian mahasiswa yang belum terjawab atau belum memiliki FAQ relevan di sistem.</p>
         </div>
         <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
@@ -148,7 +148,7 @@
             <!-- Fallback Pure CSS Horizontal Bars untuk visual responsif -->
             <div class="chart-bars-list" style="margin-top: 18px; border-top: 1px solid var(--border-subtle); padding-top: 18px;">
                 <div style="font-size: 12px; font-weight: 700; color: #6B5B5D; margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.5px;">
-                    Rincian Kata Kunci Knowledge Gap Terbanyak:
+                    Rincian Kata Kunci Belum Terjawab Terbanyak:
                 </div>
                 <div style="display: flex; flex-direction: column; gap: 10px;">
                     @php
@@ -186,7 +186,7 @@
                     <line x1="9" y1="9" x2="9.01" y2="9"></line>
                     <line x1="15" y1="9" x2="15.01" y2="9"></line>
                 </svg>
-                <div style="font-size: 14px; font-weight: 700; color: #1F1415; margin-bottom: 4px;">Tidak Ada Knowledge Gap Aktif</div>
+                <div style="font-size: 14px; font-weight: 700; color: #1F1415; margin-bottom: 4px;">Tidak Ada Kesenjangan Pengetahuan Aktif</div>
                 <div style="font-size: 12.5px; color: var(--text-muted); max-width: 440px; margin: 0 auto;">
                     Luar biasa! Seluruh riwayat pencarian mahasiswa pada rentang waktu ini telah memiliki FAQ yang relevan di sistem.
                 </div>
@@ -219,7 +219,7 @@
                     </label>
                     <select name="status" class="form-control select-filter" style="width: 100%; height: 38px; border: 1px solid var(--border-color); border-radius: 8px; font-size: 13px; background-color: #FFFFFF;">
                         <option value="all" {{ $filters['status'] === 'all' ? 'selected' : '' }}>Semua Status</option>
-                        <option value="unanswered" {{ $filters['status'] === 'unanswered' ? 'selected' : '' }}>Belum Terjawab (Gap)</option>
+                        <option value="unanswered" {{ $filters['status'] === 'unanswered' ? 'selected' : '' }}>Belum Terjawab</option>
                         <option value="answered" {{ $filters['status'] === 'answered' ? 'selected' : '' }}>Relevan</option>
                     </select>
                 </div>
@@ -296,7 +296,7 @@
                 </span>
             </div>
             <div style="font-size: 12px; color: var(--text-muted);">
-                Kata kunci dengan makna serupa otomatis dikelompokkan oleh mesin NLP Sastrawi
+                Kata kunci dengan makna serupa dikelompokkan secara otomatis
             </div>
         </div>
 

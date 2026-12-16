@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\ActivityLog;
+use App\Models\Category;
 use App\Models\Faq;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -14,32 +15,20 @@ class DashboardController extends Controller
     {
         $user = Auth::user();
 
-        // Jika role data_entry atau request parameter view=data_entry
-        if (($user && $user->role === 'data_entry') || $request->query('view') === 'data_entry') {
-            return $this->dataEntry();
-        }
-
-        // Jika role validator, arahkan ke dashboard validator
         if ($user && $user->role === 'validator') {
             return redirect()->route('validator.dashboard');
         }
 
+        if ($user && ($user->role === 'data_entry' || ($user->role === 'super_admin' && $request->query('view') === 'data_entry'))) {
+            return $this->dataEntry();
+        }
+
         $totalPengguna = User::count();
         $totalPertanyaan = Faq::count();
-        $menungguValidasi = Faq::where('status', 'pending')->count();
-        $dipublikasikan = Faq::where('status', 'published')->count();
+        $menungguValidasi = Faq::where('status', 'menunggu')->count();
+        $dipublikasikan = Faq::where('status', 'terbit')->count();
 
         $aktivitasTerbaru = ActivityLog::with('user')->latest()->take(5)->get();
-
-        if ($aktivitasTerbaru->isEmpty()) {
-            ActivityLog::create([
-                'aktivitas'  => 'Admin menambahkan kategori baru',
-                'tipe'       => 'kategori',
-                'created_at' => now()->subDay(),
-            ]);
-
-            $aktivitasTerbaru = ActivityLog::latest()->take(5)->get();
-        }
 
         return view('dashboard.admin', compact(
             'totalPengguna',
@@ -51,14 +40,14 @@ class DashboardController extends Controller
     }
 
     /**
-     * Dashboard khusus peran Data Entry
+     * Dashboard khusus peran Penyusun Informasi (Data Entry)
      */
     public function dataEntry()
     {
-        $totalDraft = Faq::where('status', 'draft')->count();
-        $menungguValidasi = Faq::where('status', 'pending')->count();
-        $perluRevisi = Faq::where('status', 'rejected')->count();
-        $categories = \App\Models\Category::orderBy('nama', 'asc')->get();
+        $totalDraft = Faq::where('status', 'draf')->count();
+        $menungguValidasi = Faq::where('status', 'menunggu')->count();
+        $perluRevisi = Faq::where('status', 'revisi')->count();
+        $categories = Category::orderBy('nama', 'asc')->get();
 
         return view('dashboard.data_entry', compact(
             'totalDraft',

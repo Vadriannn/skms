@@ -57,21 +57,21 @@ class FaqSeeder extends Seeder
             [
                 'pertanyaan'     => 'Cara pengajuan cuti...',
                 'jawaban'        => 'Mahasiswa yang ingin mengajukan cuti akademik harus telah menempuh minimal 2 semester dan bebas tanggungan SPP. Formulir diajukan ke DAA paling lambat 2 minggu sebelum perkuliahan.</p>',
-                'status'         => 'draft',
+                'status'         => 'draf',
                 'views'          => 12,
                 'category_slugs' => ['kemahasiswaan'], // Single kategori
             ],
             [
                 'pertanyaan'     => 'Syarat ikut yudisium...',
                 'jawaban'        => 'Syarat yudisium meliputi: telah lulus seluruh mata kuliah wajib (min. 144 SKS), IPK minimal 2.00, tidak ada nilai E, dan naskah skripsi telah disetujui pembimbing serta penguji.</p>',
-                'status'         => 'pending',
+                'status'         => 'menunggu',
                 'views'          => 28,
                 'category_slugs' => ['akademik'], // Single kategori
             ],
             [
                 'pertanyaan'     => 'KRS bisa diubah? ...',
                 'jawaban'        => 'Perubahan KRS (tambah/batal matakuliah) dapat dilakukan selama periode revisi KRS melalui persetujuan Dosen Wali secara online di portal akademik.</p>',
-                'status'         => 'published',
+                'status'         => 'terbit',
                 'views'          => 95,
                 'category_slugs' => ['akademik'], // Single kategori
             ],
@@ -80,21 +80,21 @@ class FaqSeeder extends Seeder
             [
                 'pertanyaan'     => 'Prosedur beasiswa prestasi dan keringanan SPP mahasiswa berprestasi',
                 'jawaban'        => 'Mahasiswa berprestasi di bidang akademik maupun minat bakat dapat mengajukan pembebasan SPP melalui Biro Kemahasiswaan dengan melampirkan sertifikat resmi dan transkrip nilai.</p>',
-                'status'         => 'draft',
+                'status'         => 'draf',
                 'views'          => 4,
                 'category_slugs' => ['kemahasiswaan', 'keuangan-spp'], // 2 Kategori sekaligus
             ],
             [
                 'pertanyaan'     => 'Batas waktu revisi KRS, perpanjangan studi, dan cuti akademik',
                 'jawaban'        => 'Segala urusan perubahan rencana studi, permohonan istirahat kuliah (cuti), dan registrasi ulang semester wajib diselesaikan sebelum batas waktu kalender akademik berakhir.</p>',
-                'status'         => 'pending',
+                'status'         => 'menunggu',
                 'views'          => 18,
                 'category_slugs' => ['akademik', 'registrasi-krs', 'cuti-kelulusan'], // 3 Kategori sekaligus!
             ],
             [
                 'pertanyaan'     => 'Konversi kegiatan MBKM Magang & Studi Independen ke mata kuliah',
                 'jawaban'        => 'Mahasiswa yang lolos program MSIB dapat mengonversi hingga 20 SKS dengan persetujuan Kaprodi dan Dosen Pembimbing Lapangan.</p>',
-                'status'         => 'published',
+                'status'         => 'terbit',
                 'views'          => 64,
                 'category_slugs' => ['akademik', 'kemahasiswaan'], // 2 Kategori
             ],
@@ -103,42 +103,42 @@ class FaqSeeder extends Seeder
             [
                 'pertanyaan'     => 'Berapa batas maksimal SKS per semester berdasarkan indeks prestasi?',
                 'jawaban'        => 'IPK di atas 3.00 berhak mengambil beban maksimal 24 SKS, sedangkan IPK 2.50-2.99 dapat mengambil 21 SKS.</p>',
-                'status'         => 'draft',
+                'status'         => 'draf',
                 'views'          => 0,
                 'category_slugs' => ['akademik', 'registrasi-krs'], // 2 Kategori
             ],
             [
                 'pertanyaan'     => 'Bagaimana mekanisme penggantian dosen pembimbing skripsi?',
                 'jawaban'        => 'Penggantian dosen pembimbing dapat diajukan apabila terdapat kendala komunikasi atau perpindahan fokus penelitian dengan persetujuan Kaprodi.</p>',
-                'status'         => 'draft',
+                'status'         => 'draf',
                 'views'          => 0,
                 'category_slugs' => ['akademik', 'cuti-kelulusan'],
             ],
             [
                 'pertanyaan'     => 'Di mana mahasiswa dapat mengajukan surat keterangan aktif kuliah?',
                 'jawaban'        => 'Surat keterangan aktif kuliah diajukan melalui portal DAA menu Layanan Mahasiswa.</p>',
-                'status'         => 'draft',
+                'status'         => 'draf',
                 'views'          => 0,
                 'category_slugs' => ['kemahasiswaan'],
             ],
             [
                 'pertanyaan'     => 'Apakah ada mekanisme cicilan pembayaran uang kuliah semester?',
                 'jawaban'        => 'Dispensasi cicilan SPP dapat diajukan ke Bagian Keuangan dengan menyertakan surat pernyataan orang tua.</p>',
-                'status'         => 'draft',
+                'status'         => 'draf',
                 'views'          => 0,
                 'category_slugs' => ['keuangan-spp'],
             ],
             [
                 'pertanyaan'     => 'Ketentuan ujian susulan bagi mahasiswa yang berhalangan hadir',
                 'jawaban'        => 'Ujian susulan hanya diselenggarakan bagi mahasiswa sakit atau tugas kedinasan kampus dengan surat keterangan resmi.</p>',
-                'status'         => 'draft',
+                'status'         => 'draf',
                 'views'          => 0,
                 'category_slugs' => ['akademik'],
             ],
             [
                 'pertanyaan'     => 'Cara mengakses jurnal internasional IEEE dan ScienceDirect kampus',
                 'jawaban'        => 'Gunakan akun SSO perpustakaan universitas atau jaringan WiFi kampus untuk mengakses jurnal secara gratis.</p>',
-                'status'         => 'draft',
+                'status'         => 'draf',
                 'views'          => 0,
                 'category_slugs' => ['akademik', 'kemahasiswaan'],
             ],
@@ -147,21 +147,21 @@ class FaqSeeder extends Seeder
             [
                 'pertanyaan'     => 'Prosedur legalisir ijazah dan transkrip nilai secara online',
                 'jawaban'        => 'Layanan legalisir daring tersedia pada portal alumni dengan melampirkan berkas scan ijazah asli beresolusi tinggi.</p>',
-                'status'         => 'pending',
+                'status'         => 'menunggu',
                 'views'          => 8,
                 'category_slugs' => ['cuti-kelulusan', 'kemahasiswaan'],
             ],
             [
                 'pertanyaan'     => 'Jadwal pengisian kuesioner evaluasi dosen oleh mahasiswa (EDOM)',
                 'jawaban'        => 'EDOM dibuka 2 minggu sebelum Ujian Akhir Semester (UAS) dan wajib diisi sebelum mencetak kartu ujian.</p>',
-                'status'         => 'pending',
+                'status'         => 'menunggu',
                 'views'          => 5,
                 'category_slugs' => ['akademik'],
             ],
             [
                 'pertanyaan'     => 'Penyesuaian UKT bagi mahasiswa yang hanya menyisakan sidang skripsi',
                 'jawaban'        => 'Mahasiswa yang hanya menyisakan sidang skripsi dapat mengajukan potongan biaya kuliah sebesar 50% ke bagian keuangan.</p>',
-                'status'         => 'pending',
+                'status'         => 'menunggu',
                 'views'          => 14,
                 'category_slugs' => ['keuangan-spp', 'cuti-kelulusan'],
             ],
@@ -170,14 +170,14 @@ class FaqSeeder extends Seeder
             [
                 'pertanyaan'     => 'Tata cara pendaftaran wisuda periode gasal universitas',
                 'jawaban'        => 'Pendaftaran wisuda dilakukan melalui website resmi wisuda dengan mengunggah bukti bebas pustaka dan naskah publikasi.</p>',
-                'status'         => 'published',
+                'status'         => 'terbit',
                 'views'          => 140,
                 'category_slugs' => ['cuti-kelulusan', 'kemahasiswaan'],
             ],
             [
                 'pertanyaan'     => 'Batas waktu pembayaran SPP dan denda keterlambatan',
                 'jawaban'        => 'Pembayaran SPP dilakukan via virtual account bank mitra universitas H-7 sebelum masa perwalian KRS.</p>',
-                'status'         => 'published',
+                'status'         => 'terbit',
                 'views'          => 88,
                 'category_slugs' => ['keuangan-spp'],
             ],

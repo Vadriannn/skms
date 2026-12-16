@@ -81,7 +81,7 @@ class KnowledgeGapController extends Controller
 
         ActivityLog::log(
             Auth::user()->name . ' mengekspor data laporan Knowledge Gap ke CSV',
-            'general'
+            'umum'
         );
 
         $headers = [

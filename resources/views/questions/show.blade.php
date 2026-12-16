@@ -128,7 +128,7 @@
 
     <!-- 2-Column Layout -->
     <div class="validator-detail-container">
-        <!-- ── KOLOM KIRI: PERTANYAAN MAHASISWA & REKOMENDASI TF-IDF ─────── -->
+        <!-- ── KOLOM KIRI: PERTANYAAN MAHASISWA & REKOMENDASI FAQ SERUPA ── -->
         <div class="validator-detail-main">
 
             <!-- Kartu Pertanyaan Mahasiswa -->
@@ -139,9 +139,9 @@
                         &bull; {{ $ticket->created_at->format('d F Y, H:i') }}
                     </div>
                     <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-                        @if($ticket->status === 'answered')
+                        @if($ticket->status === 'terjawab')
                             <span style="background: #FDF2F3; color: #8B0D18; border: 1px solid #F1CFD3; font-size: 11.5px; font-weight: 700; padding: 3px 10px; border-radius: 999px;">
-                                &bull; Sudah dijawab
+                                &bull; Terjawab
                             </span>
                         @else
                             <span style="background: #FFF4EB; color: #B4690E; border: 1px solid #F5DFB0; font-size: 11.5px; font-weight: 700; padding: 3px 10px; border-radius: 999px;">
@@ -149,7 +149,7 @@
                             </span>
                             @if($ticket->is_overdue)
                                 <span style="background: #FEE2E2; color: #991B1B; border: 1px solid #FCA5A5; font-size: 11.5px; font-weight: 700; padding: 3px 10px; border-radius: 999px;">
-                                    Overdue (Batas: {{ $ticket->due_at->format('d M Y, H:i') }} WIB)
+                                    Terlambat (Batas: {{ $ticket->due_at->format('d M Y, H:i') }} WIB)
                                 </span>
                             @endif
                         @endif
@@ -217,11 +217,11 @@
                 </div>
             @endif
 
-            <!-- Kartu Rekomendasi Kemiripan TF-IDF -->
+            <!-- Kartu Rekomendasi Kemiripan -->
             <div style="background: #FFFFFF; border: 1px solid var(--border-color); border-radius: 14px; padding: 22px 26px;">
                 <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 6px; flex-wrap: wrap;">
                     <h3 style="font-size: 15px; font-weight: 700; color: #1F1415; margin: 0;">
-                        Rekomendasi FAQ Serupa di Repositori (TF-IDF)
+                        Rekomendasi FAQ Serupa di Repositori
                     </h3>
                     <span style="font-size: 11.5px; font-weight: 600; color: #8B0D18; background: #FDF2F3; padding: 2px 10px; border-radius: 999px;">
                         {{ $similarCandidates->count() }} kandidat ditemukan
@@ -331,7 +331,7 @@
                                 <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
                                 <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
                             </svg>
-                            <span>{{ $ticket->status === 'answered' ? 'Perbarui Tautan FAQ' : 'Simpan & Selesaikan Tiket' }}</span>
+                            <span>{{ $ticket->status === 'terjawab' ? 'Perbarui Tautan FAQ' : 'Simpan & Selesaikan Tiket' }}</span>
                         </button>
                     </div>
                 </form>

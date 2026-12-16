@@ -20,13 +20,13 @@
         <div class="faq-create-header">
             <div>
                 <h2 class="faq-create-title">Formulir Input Informasi FAQ</h2>
-                <p class="faq-create-subtitle">Masukkan pertanyaan dan jawaban akademik. Sistem otomatis mengecek potensi duplikasi dengan algoritma TF-IDF.</p>
+                <p class="faq-create-subtitle">Masukkan pertanyaan dan jawaban akademik. Sistem otomatis memeriksa kemiripan pertanyaan agar tidak terjadi duplikasi.</p>
             </div>
         </div>
 
         <form action="{{ route('faqs.store') }}" method="POST" id="faqForm" enctype="multipart/form-data">
             @csrf
-            <input type="hidden" name="action_type" id="actionTypeInput" value="draft">
+            <input type="hidden" name="action_type" id="actionTypeInput" value="draf">
 
             @if(!empty($fromTicket))
                 <input type="hidden" name="from_ticket_id" value="{{ $fromTicket->id }}">
@@ -56,7 +56,7 @@
                             <line x1="12" y1="8" x2="12" y2="12"></line>
                             <line x1="12" y1="16" x2="12.01" y2="16"></line>
                         </svg>
-                        <strong style="color: #0D7F74;">Penyusunan FAQ dari Knowledge Gap</strong>
+                        <strong style="color: #0D7F74;">Penyusunan FAQ dari Kesenjangan Pengetahuan</strong>
                     </div>
                     <div style="color: #3D524E; line-height: 1.5;">
                         Pertanyaan di bawah ini telah diisi awal dari kata kunci pencarian mahasiswa: <strong>&ldquo;{{ request()->query('pertanyaan') }}&rdquo;</strong>. Silakan lengkapi atau sesuaikan redaksi pertanyaan dan masukkan jawaban resmi sebelum diajukan ke Validator.
@@ -64,7 +64,7 @@
                 </div>
             @endif
 
-            <!-- 1. Pertanyaan + TF-IDF Real-time Check -->
+            <!-- 1. Pertanyaan + Pengecekan Kemiripan Otomatis -->
             <div class="form-group" style="margin-bottom: 22px;">
                 <label class="form-label" for="pertanyaan">
                     Pertanyaan / Judul Informasi <span class="required">*</span>
@@ -81,7 +81,7 @@
                     </div>
                 </div>
 
-                <!-- Kotak Feedback Deteksi Kemiripan Otomatis TF-IDF -->
+                <!-- Kotak Feedback Deteksi Kemiripan Otomatis -->
                 <div id="tfidfFeedbackBox" class="tfidf-feedback-container" style="display: none; margin-top: 12px;"></div>
             </div>
 
@@ -181,15 +181,15 @@
                 </a>
 
                 <div style="display: flex; align-items: center; gap: 10px;">
-                    <button type="button" class="btn-modal-draft" onclick="submitFaqForm('draft')">
+                    <button type="button" class="btn-modal-draft" onclick="submitFaqForm('draf')">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
                             <polyline points="17 21 17 13 7 13 7 21"></polyline>
                             <polyline points="7 3 7 8 15 8"></polyline>
                         </svg>
-                        <span>Simpan sebagai Draft</span>
+                        <span>Simpan sebagai Draf</span>
                     </button>
-                    <button type="button" class="btn-modal-submit" onclick="submitFaqForm('pending')">
+                    <button type="button" class="btn-modal-submit" onclick="submitFaqForm('menunggu')">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <line x1="22" y1="2" x2="11" y2="13"></line>
                             <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
@@ -308,7 +308,7 @@
                 ? sim.categories.map(c => `<span class="tfidf-cat-chip">${escapeHtml(c)}</span>`).join('')
                 : '';
 
-            const statusKey = sim.status || 'draft';
+            const statusKey = sim.status || 'draf';
             const statusBadge = sim.status_label
                 ? `<span class="tfidf-status-chip status-${escapeHtml(statusKey)}">${escapeHtml(sim.status_label)}</span>`
                 : '';

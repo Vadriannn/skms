@@ -20,7 +20,7 @@ class FaqVersionService
      */
     public function recordVersion(
         Faq $faq,
-        string $changeType = 'updated',
+        string $changeType = 'diperbarui',
         ?string $changeNote = null,
         ?int $userId = null
     ): FaqVersion {
@@ -117,7 +117,7 @@ class FaqVersionService
                     'file_nama_asli'      => $faq->file_nama_asli,
                     'link_video'          => $faq->link_video,
                     'status'              => $faq->status,
-                    'change_type'         => 'created',
+                    'change_type'         => 'dibuat',
                     'change_note'         => 'Snapshot versi saat ini',
                     'changedByUser'       => $faq->user,
                     'changed_at'          => $faq->updated_at ?? $faq->created_at,
@@ -126,7 +126,7 @@ class FaqVersionService
             $versions = $fallback;
         }
 
-        $latestPublished = $lineage->last(fn (Faq $f) => $f->status === 'published');
+        $latestPublished = $lineage->last(fn (Faq $f) => $f->status === 'terbit');
 
         return [
             'lineage'          => $lineage,
@@ -149,7 +149,7 @@ class FaqVersionService
             if ($nodeFaq->id === $currentFaq->id) {
                 // Jika pada FAQ yang sama ada beberapa versi berstatus 'published', ambil selain yang paling akhir
                 $publishedSnapshots = FaqVersion::where('faq_id', $nodeFaq->id)
-                    ->where('status', 'published')
+                    ->where('status', 'terbit')
                     ->orderBy('version_number')
                     ->orderBy('id')
                     ->get();
@@ -178,14 +178,14 @@ class FaqVersionService
             }
 
             $publishedSnap = FaqVersion::where('faq_id', $nodeFaq->id)
-                ->where('status', 'published')
+                ->where('status', 'terbit')
                 ->orderByDesc('version_number')
                 ->orderByDesc('id')
                 ->first();
 
             $wasPreviouslyPublished = $publishedSnap !== null
-                || $nodeFaq->status === 'inactive'
-                || $nodeFaq->reviews()->where('keputusan', 'approved')->exists();
+                || $nodeFaq->status === 'nonaktif'
+                || $nodeFaq->reviews()->where('keputusan', 'disetujui')->exists();
 
             if ($wasPreviouslyPublished) {
                 $nodeFaq->loadMissing('categories');

@@ -1031,9 +1031,9 @@
                                 <span>&bull; Email: <strong>{{ $qItem->student_email ?: '-' }}</strong></span>
                             </div>
 
-                            @if($qItem->status === 'answered' || ($qItem->faq && $qItem->faq->status === 'published'))
-                            <span class="skms-ticket-status answered">✓ Sudah Terpublikasi</span>
-                            @elseif($qItem->faq && in_array($qItem->faq->status, ['pending', 'draft']))
+                            @if($qItem->status === 'terjawab' || ($qItem->faq && $qItem->faq->status === 'terbit'))
+                            <span class="skms-ticket-status answered">✓ Sudah Diterbitkan</span>
+                            @elseif($qItem->faq && in_array($qItem->faq->status, ['menunggu', 'revisi', 'draf']))
                             <span class="skms-ticket-status" style="background: #FFF7ED; color: #C2410C; border: 1px solid #FFEDD5;">⏳ Menunggu Persetujuan Validator</span>
                             @else
                             <span class="skms-ticket-status pending">⏳ Menunggu Tanggapan Staf</span>
@@ -1042,14 +1042,14 @@
 
                         <h4 class="skms-ticket-q">{{ $qItem->pertanyaan }}</h4>
 
-                        @if(($qItem->faq && $qItem->faq->status === 'published') || $qItem->status === 'answered')
+                        @if(($qItem->faq && $qItem->faq->status === 'terbit') || $qItem->status === 'terjawab')
                         <div class="skms-ticket-reply">
                             <div style="font-size: 11.5px; font-weight: 700; color: var(--skms-teal); margin-bottom: 4px;">
                                 Catatan / Jawaban Staf SKMS{{ $qItem->user ? ' (' . $qItem->user->name . ')' : '' }}:
                             </div>
-                            @if($qItem->faq && $qItem->faq->status === 'published')
+                            @if($qItem->faq && $qItem->faq->status === 'terbit')
                             <div style="font-size: 13px; color: var(--skms-forest); margin-bottom: 8px;">
-                                Pertanyaan Anda telah resmi dijawab dan <strong>sudah dipublikasikan</strong> ke dalam repositori FAQ.
+                                Pertanyaan Anda telah resmi dijawab dan <strong>sudah diterbitkan</strong> ke dalam repositori FAQ.
                             </div>
                             <div>
                                 <a href="{{ route('skms.faq.show', $qItem->faq->id) }}" style="font-size: 12.5px; font-weight: 700; color: var(--skms-teal); text-decoration: none;">
@@ -1060,7 +1060,7 @@
                             <div>{!! nl2br(e($qItem->note)) !!}</div>
                             @endif
                         </div>
-                        @elseif($qItem->faq && in_array($qItem->faq->status, ['pending', 'draft']))
+                        @elseif($qItem->faq && in_array($qItem->faq->status, ['menunggu', 'revisi', 'draf']))
                         <div class="skms-ticket-reply" style="background: #FFFBF5; border: 1px solid #FED7AA;">
                             <div style="font-size: 11.5px; font-weight: 700; color: #C2410C; margin-bottom: 4px;">
                                 Catatan / Status Tindak Lanjut:
@@ -1107,7 +1107,7 @@
                     <div class="skms-flow-step">
                         <span class="skms-flow-num">2</span>
                         <div>
-                            <div class="skms-flow-head">Ditinjau Staf Data Entry</div>
+                            <div class="skms-flow-head">Ditinjau Staf Penyusun Informasi</div>
                             <div class="skms-flow-desc">Staf menautkan pertanyaan ke FAQ yang sudah terbit atau menyusun draf FAQ baru ke Validator.</div>
                         </div>
                     </div>

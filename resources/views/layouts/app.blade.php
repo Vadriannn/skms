@@ -42,7 +42,7 @@
 
                     @if($role === 'validator')
                         @php
-                            $pendingCount = \App\Models\Faq::where('status', 'pending')->count();
+                            $pendingCount = \App\Models\Faq::where('status', 'menunggu')->count();
                             $vUnhelpfulCount = \App\Models\Faq::unhelpful()->count();
                             $valInfoActive = request()->routeIs('faqs.index')
                                 || request()->routeIs('validator.disetujui')
@@ -111,8 +111,8 @@
                     @else
                         @php
                             $unhelpfulCount = \App\Models\Faq::unhelpful()->count();
-                            $revisiCount = \App\Models\Faq::where('status', 'rejected')->count();
-                            $pendingTicketCount = \App\Models\QuestionSubmission::where('status', 'pending')->count();
+                            $revisiCount = \App\Models\Faq::where('status', 'revisi')->count();
+                            $pendingTicketCount = \App\Models\QuestionSubmission::where('status', 'menunggu')->count();
 
                             $faqGroupActive = request()->routeIs('faqs.*');
                             $analyticsGroupActive = request()->routeIs('analytics.*');
@@ -206,7 +206,7 @@
                                 </li>
                                 <li>
                                     <a href="{{ route('analytics.knowledge_gap') }}" class="sidebar-sublink {{ request()->routeIs('analytics.knowledge_gap*') ? 'active' : '' }}">
-                                        <span>Knowledge Gap</span>
+                                        <span>Kesenjangan pengetahuan</span>
                                     </a>
                                 </li>
                             </ul>
@@ -274,7 +274,7 @@
                                 <polyline points="16 17 21 12 16 7"></polyline>
                                 <line x1="21" y1="12" x2="9" y2="12"></line>
                             </svg>
-                            <span>Logout</span>
+                            <span>Keluar</span>
                         </button>
                     </form>
                 </div>
@@ -308,7 +308,7 @@
                             elseif (request()->routeIs('faculties.*')) $crumbTitle = 'Fakultas & Prodi';
                             elseif (request()->routeIs('activity_logs.*')) $crumbTitle = 'Log aktivitas';
                             elseif (request()->routeIs('analytics.performance*')) $crumbTitle = 'Analitik performa sistem';
-                            elseif (request()->routeIs('analytics.knowledge_gap*')) $crumbTitle = 'Knowledge Gap';
+                            elseif (request()->routeIs('analytics.knowledge_gap*')) $crumbTitle = 'Kesenjangan pengetahuan';
                             elseif (request()->routeIs('settings.*')) $crumbTitle = 'Pengaturan akun';
                         @endphp
                         {{ $crumbTitle }}

@@ -47,15 +47,15 @@ class AuthController extends Controller
             $request->session()->regenerate();
             $user = Auth::user();
             $roleLabel = match ($user->role) {
-                'super_admin' => 'Super Admin',
+                'super_admin' => 'Administrator Utama',
                 'validator'   => 'Validator',
-                'data_entry'  => 'Data Entry',
+                'data_entry'  => 'Penyusun Informasi',
                 default       => ucfirst((string) $user->role),
             };
 
             ActivityLog::log(
                 "{$user->name} ({$roleLabel}) login ke sistem [IP: {$request->ip()}]",
-                'auth',
+                'autentikasi',
                 $user->id
             );
 
@@ -86,7 +86,7 @@ class AuthController extends Controller
         if ($user) {
             ActivityLog::log(
                 "{$user->name} logout dari sistem [IP: {$request->ip()}]",
-                'auth',
+                'autentikasi',
                 $user->id
             );
         }
