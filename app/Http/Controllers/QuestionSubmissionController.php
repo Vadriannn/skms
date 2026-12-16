@@ -16,12 +16,12 @@ use Illuminate\Validation\Rule;
 class QuestionSubmissionController extends Controller
 {
     /**
-     * Pastikan hanya Penyusun Informasi dan Administrator Utama yang dapat mengakses modul antrean tiket mahasiswa.
+     * Pastikan hanya Data Entry dan Super Admin yang dapat mengakses modul antrean tiket mahasiswa.
      */
     private function ensureAuthorized(): void
     {
         if (!Auth::check() || !in_array(Auth::user()->role, ['data_entry', 'super_admin'], true)) {
-            abort(403, 'Akses ditolak. Halaman ini khusus untuk Penyusun Informasi dan Administrator Utama.');
+            abort(403, 'Akses ditolak. Halaman ini khusus untuk Data Entry dan Super Admin.');
         }
     }
 

@@ -1,5 +1,5 @@
 @extends('layouts.app', [
-    'title' => 'Dashboard Penyusun Informasi - SKMS'
+    'title' => 'Dashboard Data Entry - SKMS'
 ])
 
 @section('content')

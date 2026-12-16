@@ -1107,7 +1107,7 @@
                     <div class="skms-flow-step">
                         <span class="skms-flow-num">2</span>
                         <div>
-                            <div class="skms-flow-head">Ditinjau Staf Penyusun Informasi</div>
+                            <div class="skms-flow-head">Ditinjau Staf Data Entry</div>
                             <div class="skms-flow-desc">Staf menautkan pertanyaan ke FAQ yang sudah terbit atau menyusun draf FAQ baru ke Validator.</div>
                         </div>
                     </div>

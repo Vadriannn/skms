@@ -105,7 +105,7 @@
 
                 <div id="{{ $snapKey }}" style="display: none; margin-top: 12px; padding-top: 12px; border-top: 1px dashed #E5DCDF;">
                     <div style="font-size: 11px; font-weight: 700; color: #948486; text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 4px;">
-                        Pertanyaan (Rekaman Versi)
+                        Pertanyaan (Riwayat Versi)
                     </div>
                     <div style="font-size: 13.5px; font-weight: 700; color: #1F1415; margin-bottom: 8px;">
                         {{ $v->pertanyaan }}
@@ -122,7 +122,7 @@
                     @endif
 
                     <div style="font-size: 11px; font-weight: 700; color: #948486; text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 4px;">
-                        Jawaban (Rekaman Versi)
+                        Jawaban (Riwayat Versi)
                     </div>
                     <div style="background: #FAF7F7; border: 1px solid #EFE7E8; border-radius: 8px; padding: 10px 12px; font-size: 13px; color: #2D2223; line-height: 1.55;">
                         {!! nl2br(e($v->jawaban)) !!}

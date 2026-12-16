@@ -90,14 +90,14 @@ class ActivityLogController extends Controller
         ];
 
         $roleLabels = [
-            'super_admin' => 'Administrator Utama',
+            'super_admin' => 'Super Admin',
             'validator'   => 'Validator',
-            'data_entry'  => 'Penyusun Informasi',
+            'data_entry'  => 'Data Entry',
         ];
 
         $typeLabels = [
-            'autentikasi' => 'Masuk / Keluar',
-            'auth'        => 'Masuk / Keluar',
+            'autentikasi' => 'Login / Logout',
+            'auth'        => 'Login / Logout',
             'validasi'    => 'Validasi Staf',
             'faq'         => 'Kelola FAQ',
             'kategori'    => 'Kelola Kategori',

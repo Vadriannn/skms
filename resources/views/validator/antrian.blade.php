@@ -150,7 +150,7 @@
                                         $dupPct = $dupScoreVal <= 1 ? round($dupScoreVal * 100) : round($dupScoreVal);
                                         $simTitle = $faq->latestDuplicateLog->similarFaq?->pertanyaan ?? 'FAQ lain';
                                     @endphp
-                                    <span style="background-color: #FFF4EB; color: #B4690E; border: 1px solid #F5DFB0; font-size: 11.5px; padding: 3px 10px; border-radius: 6px; font-weight: 600;" title="Penyusun Informasi melanjutkan pengajuan meski terdeteksi kemiripan ({{ $dupPct }}% mirip dengan: {{ $simTitle }})">
+                                    <span style="background-color: #FFF4EB; color: #B4690E; border: 1px solid #F5DFB0; font-size: 11.5px; padding: 3px 10px; border-radius: 6px; font-weight: 600;" title="Data Entry melanjutkan pengajuan meski terdeteksi kemiripan ({{ $dupPct }}% mirip dengan: {{ $simTitle }})">
                                         Mirip {{ $dupPct }}%
                                     </span>
                                 @endif

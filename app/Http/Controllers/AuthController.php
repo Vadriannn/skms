@@ -47,9 +47,9 @@ class AuthController extends Controller
             $request->session()->regenerate();
             $user = Auth::user();
             $roleLabel = match ($user->role) {
-                'super_admin' => 'Administrator Utama',
+                'super_admin' => 'Super Admin',
                 'validator'   => 'Validator',
-                'data_entry'  => 'Penyusun Informasi',
+                'data_entry'  => 'Data Entry',
                 default       => ucfirst((string) $user->role),
             };
 

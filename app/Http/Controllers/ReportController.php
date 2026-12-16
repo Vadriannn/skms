@@ -214,7 +214,7 @@ class ReportController extends Controller
             ['Total Seluruh FAQ', $allFaqsCount, 'Seluruh status informasi di repositori'],
             ['FAQ Diterbitkan', $publishedCount, 'Tampil di Portal Mahasiswa & Buku Panduan'],
             ['FAQ Menunggu Validasi', $pendingCount, 'Dalam antrean tinjauan Validator'],
-            ['FAQ Perlu Revisi', $revisionCount, 'Dikembalikan Validator untuk diperbaiki Penyusun Informasi'],
+            ['FAQ Perlu Revisi', $revisionCount, 'Dikembalikan Validator untuk diperbaiki Data Entry'],
             ['FAQ Draf', $draftCount, 'Belum diajukan ke Validator'],
             ['FAQ Ditolak', $rejectedCount, 'Ditolak secara permanen oleh Validator'],
             ['FAQ Nonaktif', $inactiveCount, 'Diarsipkan / tidak lagi tampil di portal'],

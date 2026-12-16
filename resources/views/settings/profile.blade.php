@@ -3,9 +3,9 @@
 @section('content')
 @php
     $roleLabels = [
-        'super_admin' => 'Administrator Utama',
+        'super_admin' => 'Super Admin',
         'validator'   => 'Validator',
-        'data_entry'  => 'Penyusun Informasi',
+        'data_entry'  => 'Data Entry',
     ];
     $roleLabel = $roleLabels[$user->role] ?? ucfirst(str_replace('_', ' ', $user->role));
 @endphp

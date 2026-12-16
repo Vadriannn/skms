@@ -93,7 +93,7 @@
                         <span>Hasil perbaikan dari catatan revisi</span>
                     </div>
                     <p style="margin: 0; color: #3D5E94; font-size: 12.5px; line-height: 1.55;">
-                        FAQ ini sebelumnya diminta revisi oleh Validator. Penyusun Informasi telah melakukan perbaikan sesuai catatan validator dan mengajukannya kembali untuk diperiksa.
+                        FAQ ini sebelumnya diminta revisi oleh Validator. Data Entry telah melakukan perbaikan sesuai catatan validator dan mengajukannya kembali untuk diperiksa.
                     </p>
                 </div>
             @endif
@@ -228,13 +228,13 @@
                                     <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
                                     <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
                                 </svg>
-                                Ajukan Revisi ke Penyusun Informasi
+                                Ajukan Revisi ke Data Entry
                             </div>
                             <span style="background: #FEF3C7; color: #92400E; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 9999px;">
                                 Revisi {{ $revisionCount + 1 }}/2
                             </span>
                         </div>
-                        <p class="vd-action-card-desc">FAQ akan dikembalikan ke Penyusun Informasi dengan status Perlu Revisi sesuai deskripsi yang Anda berikan.</p>
+                        <p class="vd-action-card-desc">FAQ akan dikembalikan ke Data Entry dengan status Perlu Revisi sesuai deskripsi yang Anda berikan.</p>
                         <form action="{{ route('validator.faq.revision', $faq->id) }}" method="POST" id="revisionForm">
                             @csrf
                             <div class="form-group" style="margin-bottom: 14px;">
@@ -282,7 +282,7 @@
                         </svg>
                         Tolak FAQ (Permanen)
                     </div>
-                    <p class="vd-action-card-desc">FAQ akan ditolak. Penyusun Informasi <strong>tidak dapat merevisi atau mengajukan ulang</strong> pengajuan ini.</p>
+                    <p class="vd-action-card-desc">FAQ akan ditolak. Data Entry <strong>tidak dapat merevisi atau mengajukan ulang</strong> pengajuan ini.</p>
                     <form action="{{ route('validator.faq.reject', $faq->id) }}" method="POST" id="rejectForm">
                         @csrf
                         <div class="form-group" style="margin-bottom: 14px;">
@@ -320,7 +320,7 @@
 
                     <div style="font-size: 16px; font-weight: 700; color: #1F1415; margin-bottom: 6px;">FAQ telah diproses</div>
                     <p class="vd-action-card-desc">
-                        Informasi ini sedang berstatus <strong>{{ match($faq->status) { 'nonaktif' => 'nonaktif', 'terbit' => 'diterbitkan', 'revisi' => 'perlu revisi oleh Penyusun Informasi', 'ditolak' => 'ditolak', default => $faq->status } }}</strong>.
+                        Informasi ini sedang berstatus <strong>{{ match($faq->status) { 'nonaktif' => 'nonaktif', 'terbit' => 'diterbitkan', 'revisi' => 'perlu revisi oleh Data Entry', 'ditolak' => 'ditolak', default => $faq->status } }}</strong>.
                     </p>
 
                     @if($faq->status === 'nonaktif' && $faq->deactivated_at)
@@ -434,8 +434,8 @@
                 if (document.getElementById('revision_catatan')) document.getElementById('revision_catatan').focus();
                 return;
             }
-            title.textContent = 'Ajukan Revisi ke Penyusun Informasi?';
-            desc.textContent  = 'FAQ akan dikembalikan ke Penyusun Informasi dengan catatan revisi yang Anda tulis agar dapat diperbaiki.';
+            title.textContent = 'Ajukan Revisi ke Data Entry?';
+            desc.textContent  = 'FAQ akan dikembalikan ke Data Entry dengan catatan revisi yang Anda tulis agar dapat diperbaiki.';
             btn.textContent   = 'Ya, Ajukan Revisi';
             btn.className     = 'btn-modal-submit';
             btn.style.backgroundColor = '#D97706';
@@ -447,7 +447,7 @@
                 return;
             }
             title.textContent = 'Tolak Pengajuan FAQ?';
-            desc.textContent  = 'FAQ akan ditolak secara permanen dan Penyusun Informasi TIDAK DAPAT merevisi atau mengajukan ulang FAQ ini.';
+            desc.textContent  = 'FAQ akan ditolak secara permanen dan Data Entry TIDAK DAPAT merevisi atau mengajukan ulang FAQ ini.';
             btn.textContent   = 'Ya, Tolak FAQ';
             btn.className     = 'btn-modal-submit btn-confirm-reject';
             btn.style.backgroundColor = '#DC2626';

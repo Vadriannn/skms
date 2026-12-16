@@ -207,8 +207,8 @@ class ValidatorController extends Controller
     }
 
     /**
-     * Mengajukan Revisi FAQ ke Penyusun Informasi (maksimal 2 kali per FAQ).
-     * Status FAQ diubah menjadi 'revisi' agar keluar dari antrean Validator dan masuk ke daftar revisi Penyusun Informasi.
+     * Mengajukan Revisi FAQ ke Data Entry (maksimal 2 kali per FAQ).
+     * Status FAQ diubah menjadi 'revisi' agar keluar dari antrean Validator dan masuk ke daftar revisi Data Entry.
      */
     public function revision(Request $request, Faq $faq, FaqVersionService $versionService)
     {
@@ -225,7 +225,7 @@ class ValidatorController extends Controller
         $request->validate([
             'catatan' => 'required|string|min:5|max:1000',
         ], [
-            'catatan.required' => 'Deskripsi revisi wajib diisi agar Penyusun Informasi mengetahui bagian yang perlu diperbaiki.',
+            'catatan.required' => 'Deskripsi revisi wajib diisi agar Data Entry mengetahui bagian yang perlu diperbaiki.',
             'catatan.min'      => 'Deskripsi revisi minimal 5 karakter.',
             'catatan.max'      => 'Deskripsi revisi maksimal 1000 karakter.',
         ]);
@@ -253,7 +253,7 @@ class ValidatorController extends Controller
         );
 
         return redirect()->route('validator.antrian')
-            ->with('success', "Permintaan revisi ke-{$ke} untuk FAQ \"{$faq->pertanyaan}\" telah dikirim ke Penyusun Informasi.");
+            ->with('success', "Permintaan revisi ke-{$ke} untuk FAQ \"{$faq->pertanyaan}\" telah dikirim ke Data Entry.");
     }
 
     /**
