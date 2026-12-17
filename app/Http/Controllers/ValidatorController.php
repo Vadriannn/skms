@@ -40,6 +40,10 @@ class ValidatorController extends Controller
     {
         $search     = $request->query('search');
         $categoryId = $request->query('category_id');
+        $perPage    = (int) $request->query('per_page', 10);
+        if (!in_array($perPage, [10, 25, 50, 100], true)) {
+            $perPage = 10;
+        }
 
         $query = Faq::with(['categories', 'user', 'reviews.user', 'latestDuplicateLog.similarFaq'])
             ->where('status', 'menunggu')
@@ -55,10 +59,10 @@ class ValidatorController extends Controller
             });
         }
 
-        $faqs       = $query->paginate(10)->withQueryString();
+        $faqs       = $query->paginate($perPage)->withQueryString();
         $categories = Category::orderBy('nama', 'asc')->get();
 
-        return view('validator.antrian', compact('faqs', 'categories', 'search', 'categoryId'));
+        return view('validator.antrian', compact('faqs', 'categories', 'search', 'categoryId', 'perPage'));
     }
 
     /**
@@ -78,6 +82,10 @@ class ValidatorController extends Controller
         $status     = $request->query('status');
         $categoryId = $request->query('category_id');
         $scope      = $request->query('scope', 'all');
+        $perPage    = (int) $request->query('per_page', 10);
+        if (!in_array($perPage, [10, 25, 50, 100], true)) {
+            $perPage = 10;
+        }
 
         // Pemetaan alias lama jika masih ada bookmark
         $statusMap = [
@@ -114,10 +122,10 @@ class ValidatorController extends Controller
             });
         }
 
-        $faqs       = $query->paginate(10)->withQueryString();
+        $faqs       = $query->paginate($perPage)->withQueryString();
         $categories = Category::orderBy('nama', 'asc')->get();
 
-        return view('validator.semua_faq', compact('faqs', 'categories', 'search', 'status', 'categoryId', 'scope'));
+        return view('validator.semua_faq', compact('faqs', 'categories', 'search', 'status', 'categoryId', 'scope', 'perPage'));
     }
 
     /**

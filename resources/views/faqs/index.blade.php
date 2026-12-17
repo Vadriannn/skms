@@ -75,7 +75,6 @@
         <!-- Filter Bar Inside Card -->
         <div style="padding: 0 24px 18px 24px;">
             <form method="GET" action="{{ route('faqs.index') }}" id="filterForm" style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-                <input type="hidden" name="per_page" id="perPageInput" value="{{ $perPage ?? 10 }}">
 
                 <div class="faq-search-wrapper" style="flex: 1; min-width: 240px;">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#948486" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -97,6 +96,19 @@
                         @foreach($categories as $category)
                             <option value="{{ $category->id }}" {{ (string)request('category_id') === (string)$category->id ? 'selected' : '' }}>
                                 {{ $category->nama }}
+                            </option>
+                        @endforeach
+                    </select>
+                    <svg class="chevron-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#6B5B5D" stroke-width="2">
+                        <polyline points="6 9 12 15 18 9"></polyline>
+                    </svg>
+                </div>
+
+                <div class="faq-select-wrapper" style="width: 155px;">
+                    <select name="per_page" id="perPageSelect" onchange="document.getElementById('filterForm').submit()" class="faq-category-dropdown">
+                        @foreach([10, 25, 50, 100] as $size)
+                            <option value="{{ $size }}" {{ (int) ($perPage ?? 10) === $size ? 'selected' : '' }}>
+                                {{ $size }} per halaman
                             </option>
                         @endforeach
                     </select>

@@ -38,7 +38,40 @@
                 </div>
             </div>
 
-            @if(!empty($latestFollowup))
+            @if(!empty($previousThread) && $previousThread->count() > 0)
+                <div style="background: #FAF8F7; border: 1px solid #ECE4E5; border-radius: 10px; padding: 14px 16px; margin-bottom: 16px;">
+                    <div style="font-size: 11px; font-weight: 700; color: #6B5B5D; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 10px;">
+                        Riwayat Jawaban &amp; Pertanyaan Lanjutan Sebelumnya:
+                    </div>
+                    @foreach($previousThread as $threadItem)
+                        <div style="padding: 10px 12px; border-radius: 8px; margin-bottom: 8px; border: 1px solid {{ $threadItem->sender_type === 'student' ? '#C7D2FE' : '#F1CFD3' }}; background: {{ $threadItem->sender_type === 'student' ? '#F5F7FF' : '#FFFFFF' }};">
+                            <div style="font-size: 11px; font-weight: 700; color: {{ $threadItem->sender_type === 'student' ? '#3730A3' : '#8B0D18' }}; margin-bottom: 4px;">
+                                {{ $threadItem->sender_type === 'student' ? 'Pertanyaan Lanjutan Anda' : 'Jawaban Staf SKMS Sebelumnya' }}
+                                @if($threadItem->created_at)
+                                    &bull; {{ $threadItem->created_at->format('d M Y, H:i') }}
+                                @endif
+                            </div>
+                            @if($threadItem->faq)
+                                <div style="font-size: 12.5px; font-weight: 700; color: #1F1415; margin-bottom: 4px;">
+                                    FAQ #{{ $threadItem->faq->id }}: {{ $threadItem->faq->pertanyaan }}
+                                </div>
+                                <div style="font-size: 12.5px; color: #3E2F30; line-height: 1.5;">
+                                    {!! nl2br(e($threadItem->faq->jawaban)) !!}
+                                </div>
+                            @elseif($threadItem->message)
+                                <div style="font-size: 13px; color: #1F1415; line-height: 1.5;">
+                                    {!! nl2br(e($threadItem->message)) !!}
+                                </div>
+                            @endif
+                            @if($threadItem->link_video)
+                                <div style="font-size: 12px; margin-top: 4px;">
+                                    Video: <a href="{{ $threadItem->link_video }}" target="_blank" style="color: #8B0D18;">{{ $threadItem->link_video }}</a>
+                                </div>
+                            @endif
+                        </div>
+                    @endforeach
+                </div>
+            @elseif(!empty($latestFollowup))
                 <div style="background: #F5F7FF; border: 1px solid #C7D2FE; border-radius: 10px; padding: 14px 16px; margin-bottom: 16px;">
                     <div style="font-size: 11px; font-weight: 700; color: #3730A3; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px;">
                         Pertanyaan Lanjutan Anda{{ $latestFollowup->created_at ? ' (' . $latestFollowup->created_at->format('d M Y, H:i') . ')' : '' }}:
@@ -51,7 +84,7 @@
 
             <div style="background: #FDF2F3; border: 1px solid #F1CFD3; border-radius: 10px; padding: 16px; margin-bottom: 18px;">
                 <div style="font-size: 11px; font-weight: 700; color: #8B0D18; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 8px;">
-                    Jawaban Staf SKMS UBAYA{{ $submission->user ? ' (' . $submission->user->name . ')' : '' }}:
+                    {{ !empty($latestFollowup) ? 'Jawaban Terbaru Staf SKMS' : 'Dijawab oleh Staf SKMS' }}:
                 </div>
 
                 @if($submission->note)

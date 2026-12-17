@@ -266,13 +266,27 @@
                     </select>
                 </div>
 
+                <!-- Tampilkan Per Halaman -->
+                <div>
+                    <label style="display: block; font-size: 12px; font-weight: 600; color: #1F1415; margin-bottom: 6px;">
+                        Tampilkan
+                    </label>
+                    <select name="per_page" onchange="document.getElementById('filterForm').submit()" class="form-control select-filter" style="width: 100%; height: 38px; border: 1px solid var(--border-color); border-radius: 8px; font-size: 13px; background-color: #FFFFFF;">
+                        @foreach([10, 25, 50, 100] as $size)
+                            <option value="{{ $size }}" {{ (int) ($perPage ?? 10) === $size ? 'selected' : '' }}>
+                                {{ $size }} per halaman
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+
                 <!-- Tombol Aksi Filter -->
                 <div style="display: flex; gap: 8px;">
                     <button type="submit" class="btn-primary" style="height: 38px; padding: 0 16px; border-radius: 8px; font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; flex: 1;">
                         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon></svg>
                         <span>Terapkan</span>
                     </button>
-                    @if($filters['search'] || $filters['status'] !== 'all' || $filters['priority'] !== 'all' || $filters['start_date'] || $filters['end_date'] || $filters['sort'] !== 'count_desc')
+                    @if($filters['search'] || $filters['status'] !== 'all' || $filters['priority'] !== 'all' || $filters['start_date'] || $filters['end_date'] || $filters['sort'] !== 'count_desc' || (int) ($perPage ?? 10) !== 10)
                         <a href="{{ route('analytics.knowledge_gap') }}" class="btn-secondary" style="height: 38px; padding: 0 12px; border-radius: 8px; font-size: 13px; color: var(--text-muted); border: 1px solid var(--border-color); background: #FFFFFF; display: inline-flex; align-items: center; justify-content: center; text-decoration: none;" title="Reset filter">
                             Reset
                         </a>

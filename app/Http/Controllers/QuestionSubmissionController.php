@@ -209,6 +209,25 @@ class QuestionSubmissionController extends Controller
 
         $hadFollowup = $questionSubmission->is_followup || $questionSubmission->followups()->exists();
 
+        if (
+            $hadFollowup
+            && !$questionSubmission->followups()->where('sender_type', 'staff')->exists()
+            && ($questionSubmission->faq_id || $questionSubmission->note || $questionSubmission->foto_lampiran || $questionSubmission->link_video)
+        ) {
+            QuestionFollowup::create([
+                'question_submission_id' => $questionSubmission->id,
+                'sender_type'            => 'staff',
+                'user_id'                => $questionSubmission->user_id,
+                'faq_id'                 => $questionSubmission->faq_id,
+                'message'                => $questionSubmission->note ?: ($questionSubmission->faq ? 'Ditautkan ke FAQ #' . $questionSubmission->faq->id . ': ' . $questionSubmission->faq->pertanyaan : null),
+                'foto_lampiran'          => $questionSubmission->foto_lampiran,
+                'foto_nama_asli'         => $questionSubmission->foto_nama_asli,
+                'link_video'             => $questionSubmission->link_video,
+                'created_at'             => $questionSubmission->updated_at ?? now(),
+                'updated_at'             => $questionSubmission->updated_at ?? now(),
+            ]);
+        }
+
         $questionSubmission->update([
             'faq_id'  => $faq->id,
             'user_id' => Auth::id(),
@@ -294,6 +313,25 @@ class QuestionSubmissionController extends Controller
         }
 
         $hadFollowup = $questionSubmission->is_followup || $questionSubmission->followups()->exists();
+
+        if (
+            $hadFollowup
+            && !$questionSubmission->followups()->where('sender_type', 'staff')->exists()
+            && ($questionSubmission->faq_id || $questionSubmission->note || $questionSubmission->foto_lampiran || $questionSubmission->link_video)
+        ) {
+            QuestionFollowup::create([
+                'question_submission_id' => $questionSubmission->id,
+                'sender_type'            => 'staff',
+                'user_id'                => $questionSubmission->user_id,
+                'faq_id'                 => $questionSubmission->faq_id,
+                'message'                => $questionSubmission->note ?: ($questionSubmission->faq ? 'Ditautkan ke FAQ #' . $questionSubmission->faq->id . ': ' . $questionSubmission->faq->pertanyaan : null),
+                'foto_lampiran'          => $questionSubmission->foto_lampiran,
+                'foto_nama_asli'         => $questionSubmission->foto_nama_asli,
+                'link_video'             => $questionSubmission->link_video,
+                'created_at'             => $questionSubmission->updated_at ?? now(),
+                'updated_at'             => $questionSubmission->updated_at ?? now(),
+            ]);
+        }
 
         $questionSubmission->update([
             'faq_id'         => null,

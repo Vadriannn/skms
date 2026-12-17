@@ -1026,8 +1026,7 @@
                     <div class="skms-ticket-item">
                         <div class="skms-ticket-top">
                             <div class="skms-ticket-meta">
-                                <span class="skms-ticket-id">Tiket #{{ $qItem->id }}</span>
-                                <span>&bull; {{ $qItem->created_at->format('d M Y, H:i') }}</span>
+                                <span>{{ $qItem->created_at->format('d M Y, H:i') }}</span>
                                 <span>&bull; Email: <strong>{{ $qItem->student_email ?: '-' }}</strong></span>
                             </div>
 
@@ -1095,7 +1094,7 @@
                         <div style="margin-top: 12px; padding: 12px 14px; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px;">
                             <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 10px;">
                                 <span style="font-size: 11.5px; font-weight: 700; color: #3730A3; text-transform: uppercase; letter-spacing: 0.4px;">
-                                    Kronologi Lanjutan
+                                    Pertanyaan Lanjutan
                                 </span>
                                 <span style="background: #EEF2FF; color: #3730A3; border: 1px solid #C7D2FE; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px;">
                                     {{ $qItem->followups->count() }} riwayat
