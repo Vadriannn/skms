@@ -32,27 +32,19 @@
         </div>
     </div>
 
-    <!-- Alert Penjelasan Ambang Batas 70% / 30% -->
-    <div style="background: #FFF8F0; border: 1px solid #FAD7A0; border-radius: 12px; padding: 16px 20px; margin-bottom: 24px; display: flex; align-items: flex-start; gap: 14px;">
-        <div style="width: 32px; height: 32px; border-radius: 8px; background: #FEF08A; display: flex; align-items: center; justify-content: center; flex-shrink: 0; color: #B45309;">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="10"></circle>
-                <line x1="12" y1="8" x2="12" y2="12"></line>
-                <line x1="12" y1="16" x2="12.01" y2="16"></line>
-            </svg>
-        </div>
-        <div style="flex: 1; font-size: 13px; color: #78350F; line-height: 1.55;">
-            <strong>Standar Kualitas Umpan Balik Mahasiswa:</strong>
-            Sebuah FAQ dikategorikan <strong>"Membantu"</strong> jika tingkat respon positifnya mencapai <strong>&ge; 70%</strong>. 
-            Informasi di bawah ini memenuhi ambang batas <strong>kurang membantu (&lt; 70% Membantu atau &gt; 30% Tidak Membantu)</strong> berdasarkan klik langsung mahasiswa pada tombol respon di portal SKMS. Silakan tinjau dan perbaiki penjelasan agar lebih jelas dan solutif.
-        </div>
-    </div>
-
-    <!-- Hero Banner Metrik Evaluasi -->
-    <div class="skmk-hero-banner" style="background: linear-gradient(135deg, #FFF1F2 0%, #FFE4E6 100%); border-color: #FECDD3;">
-        <div>
+    <!-- Hero Banner Metrik Evaluasi & Standar Kualitas FAQ (Satu Box) -->
+    <div class="skmk-hero-banner" style="background: linear-gradient(135deg, #FFF1F2 0%, #FFE4E6 100%); border-color: #FECDD3; align-items: center;">
+        <div style="flex: 1; min-width: 260px;">
             <div class="skmk-hero-kicker" style="color: #9F1239;">EVALUASI KUALITAS PENGETAHUAN</div>
             <div class="skmk-hero-heading" style="color: #4C0519;">Perbaiki informasi.<br>Tingkatkan kepuasan mahasiswa.</div>
+
+            <div style="margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(159, 18, 57, 0.14); font-size: 12.5px; color: #6E152E; line-height: 1.55;">
+                <div style="font-weight: 700; color: #4C0519; margin-bottom: 4px;">Standar Kualitas FAQ</div>
+                <ul style="margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 2px;">
+                    <li><strong>Membantu (&ge; 70%)</strong>: FAQ dinilai membantu mahasiswa apabila minimal 70% respon mahasiswa memberikan vote positif.</li>
+                    <li><strong>Tidak Membantu (&ge; 30%)</strong>: FAQ perlu dievaluasi apabila minimal 30% respon mahasiswa memberikan vote negatif.</li>
+                </ul>
+            </div>
         </div>
         <div class="skmk-hero-metrics">
             <div class="skmk-hero-metric-item" style="border-left-color: rgba(159, 18, 57, 0.2);">

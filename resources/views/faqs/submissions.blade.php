@@ -214,7 +214,7 @@
                                     </svg>
                                 </button>
 
-                                <div id="sub-menu-{{ $item->id }}" class="action-menu" style="display: none;">
+                                <div id="sub-menu-{{ $item->id }}" class="action-menu" style="display: none; min-width: 210px;">
                                     <a href="{{ route('faqs.show', $item->id) }}" class="action-menu-item" style="text-decoration: none;">
                                         Lihat Detail
                                     </a>
@@ -223,19 +223,20 @@
                                             @csrf
                                             @method('PATCH')
                                             <input type="hidden" name="create_replacement" value="1">
-                                            <button type="submit" class="action-menu-item" style="color: #4F46E5; font-weight: 600;">
+                                            <button type="submit" class="action-menu-item" style="color: #0F766E; font-weight: 600; white-space: nowrap;">
                                                 Nonaktifkan &amp; Buat Baru
                                             </button>
                                         </form>
+                                        <div style="border-top: 1px solid #F3ECEC; margin: 4px 0;"></div>
                                         <form action="{{ route('faqs.unpublish', $item->id) }}" method="POST" onsubmit="return confirm('Nonaktifkan informasi FAQ ini dari publik?')">
                                             @csrf
                                             @method('PATCH')
-                                            <button type="submit" class="action-menu-item" style="color: #D97706;">
+                                            <button type="submit" class="action-menu-item danger" style="color: #C93535; font-weight: 500; white-space: nowrap;">
                                                 Nonaktifkan FAQ
                                             </button>
                                         </form>
                                     @elseif($item->status === 'nonaktif')
-                                        <a href="{{ route('faqs.create', ['from_faq' => $item->id]) }}" class="action-menu-item" style="text-decoration: none; color: #4F46E5; font-weight: 600;">
+                                        <a href="{{ route('faqs.create', ['from_faq' => $item->id]) }}" class="action-menu-item" style="text-decoration: none; color: #0F766E; font-weight: 600; white-space: nowrap;">
                                             Buat FAQ Baru dari Ini
                                         </a>
                                     @elseif($item->status === 'ditolak')
