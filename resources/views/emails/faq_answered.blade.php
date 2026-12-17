@@ -226,7 +226,7 @@
                                     @foreach($previousThread as $threadItem)
                                         <div style="padding: 10px 12px; border-radius: 8px; margin-bottom: 8px; border: 1px solid {{ $threadItem->sender_type === 'student' ? '#C7D2FE' : '#F1CFD3' }}; background-color: {{ $threadItem->sender_type === 'student' ? '#F5F7FF' : '#FFFFFF' }};">
                                             <div style="font-size: 11px; font-weight: 700; color: {{ $threadItem->sender_type === 'student' ? '#3730A3' : '#8B0D18' }}; margin-bottom: 4px;">
-                                                {{ $threadItem->sender_type === 'student' ? 'Pertanyaan Lanjutan Anda' : 'Jawaban Staf Sebelumnya' . ($threadItem->user ? ' (' . $threadItem->user->name . ')' : '') }}
+                                                {{ $threadItem->sender_type === 'student' ? 'Pertanyaan Lanjutan Anda' : 'Jawaban Staf SKMS Sebelumnya' }}
                                                 @if($threadItem->created_at)
                                                     &bull; {{ $threadItem->created_at->format('d M Y, H:i') }}
                                                 @endif

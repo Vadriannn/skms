@@ -46,7 +46,7 @@
                     @foreach($previousThread as $threadItem)
                         <div style="padding: 10px 12px; border-radius: 8px; margin-bottom: 8px; border: 1px solid {{ $threadItem->sender_type === 'student' ? '#C7D2FE' : '#F1CFD3' }}; background: {{ $threadItem->sender_type === 'student' ? '#F5F7FF' : '#FFFFFF' }};">
                             <div style="font-size: 11px; font-weight: 700; color: {{ $threadItem->sender_type === 'student' ? '#3730A3' : '#8B0D18' }}; margin-bottom: 4px;">
-                                {{ $threadItem->sender_type === 'student' ? 'Pertanyaan Lanjutan Anda' : 'Jawaban Staf Sebelumnya' . ($threadItem->user ? ' (' . $threadItem->user->name . ')' : '') }}
+                                {{ $threadItem->sender_type === 'student' ? 'Pertanyaan Lanjutan Anda' : 'Jawaban Staf SKMS Sebelumnya' }}
                                 @if($threadItem->created_at)
                                     &bull; {{ $threadItem->created_at->format('d M Y, H:i') }}
                                 @endif
@@ -84,7 +84,7 @@
 
             <div style="background: #FDF2F3; border: 1px solid #F1CFD3; border-radius: 10px; padding: 16px; margin-bottom: 18px;">
                 <div style="font-size: 11px; font-weight: 700; color: #8B0D18; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 8px;">
-                    {{ !empty($latestFollowup) ? 'Jawaban Terbaru Staf SKMS UBAYA' : 'Jawaban Staf SKMS UBAYA' }}{{ $submission->user ? ' (' . $submission->user->name . ')' : '' }}:
+                    {{ !empty($latestFollowup) ? 'Jawaban Terbaru Staf SKMS' : 'Dijawab oleh Staf SKMS' }}:
                 </div>
 
                 @if($submission->note)
