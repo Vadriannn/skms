@@ -1031,7 +1031,9 @@
                                 <span>&bull; Email: <strong>{{ $qItem->student_email ?: '-' }}</strong></span>
                             </div>
 
-                            @if($qItem->status === 'terjawab' || ($qItem->faq && $qItem->faq->status === 'terbit'))
+                            @if($qItem->status === 'menunggu' && $qItem->is_followup)
+                            <span class="skms-ticket-status pending">⏳ Menunggu Tanggapan Lanjutan</span>
+                            @elseif($qItem->status === 'terjawab' || ($qItem->faq && $qItem->faq->status === 'terbit'))
                             <span class="skms-ticket-status answered">✓ Sudah Diterbitkan</span>
                             @elseif($qItem->faq && in_array($qItem->faq->status, ['menunggu', 'revisi', 'draf']))
                             <span class="skms-ticket-status" style="background: #FFF7ED; color: #C2410C; border: 1px solid #FFEDD5;">⏳ Menunggu Persetujuan Validator</span>
@@ -1086,6 +1088,51 @@
                             <div style="font-size: 13px; color: #9A3412;">
                                 Pertanyaan Anda telah ditindaklanjuti menjadi draf FAQ baru dan <strong>sedang menunggu persetujuan Validator</strong> sebelum diterbitkan.
                             </div>
+                        </div>
+                        @endif
+
+                        @if($qItem->followups->count() > 0)
+                        <div style="margin-top: 12px; padding: 12px 14px; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px;">
+                            <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 10px;">
+                                <span style="font-size: 11.5px; font-weight: 700; color: #3730A3; text-transform: uppercase; letter-spacing: 0.4px;">
+                                    Kronologi Lanjutan
+                                </span>
+                                <span style="background: #EEF2FF; color: #3730A3; border: 1px solid #C7D2FE; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px;">
+                                    {{ $qItem->followups->count() }} riwayat
+                                </span>
+                            </div>
+
+                            @foreach($qItem->followups as $fItem)
+                            <div style="padding: 10px 12px; border-radius: 8px; margin-bottom: {{ $loop->last ? '0' : '8px' }}; border: 1px solid {{ $fItem->sender_type === 'student' ? '#C7D2FE' : '#F1CFD3' }}; background: {{ $fItem->sender_type === 'student' ? '#F5F7FF' : '#FDF2F3' }};">
+                                <div style="font-size: 11px; font-weight: 700; color: {{ $fItem->sender_type === 'student' ? '#3730A3' : '#8B0D18' }}; margin-bottom: 4px;">
+                                    {{ $fItem->sender_type === 'student' ? 'Pertanyaan Lanjutan Anda' : 'Tanggapan Staf (' . ($fItem->user?->name ?? 'Staf SKMS') . ')' }}
+                                    &bull; {{ $fItem->created_at->format('d M Y, H:i') }}
+                                </div>
+                                @if($fItem->message)
+                                <div style="font-size: 12.5px; color: #1F1415; line-height: 1.5; word-break: break-word;">
+                                    {!! nl2br(e($fItem->message)) !!}
+                                </div>
+                                @endif
+                                @if($fItem->faq)
+                                <div style="font-size: 12px; color: #8B0D18; font-weight: 600; margin-top: 4px;">
+                                    @if($fItem->faq->status === 'terbit')
+                                    <a href="{{ route('skms.faq.show', $fItem->faq->id) }}" style="color: #8B0D18; text-decoration: none;">
+                                        Baca FAQ #{{ $fItem->faq->id }}: &ldquo;{{ $fItem->faq->pertanyaan }}&rdquo; &rarr;
+                                    </a>
+                                    @else
+                                    FAQ #{{ $fItem->faq->id }}: {{ $fItem->faq->pertanyaan }}
+                                    @endif
+                                </div>
+                                @endif
+                                @if($fItem->link_video)
+                                <div style="font-size: 12px; margin-top: 4px; word-break: break-all;">
+                                    <a href="{{ $fItem->link_video }}" target="_blank" rel="noopener noreferrer" style="color: #8B0D18; font-weight: 600;">
+                                        &#9654; {{ $fItem->link_video }}
+                                    </a>
+                                </div>
+                                @endif
+                            </div>
+                            @endforeach
                         </div>
                         @endif
                     </div>

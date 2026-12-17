@@ -601,7 +601,7 @@ class SkmsController extends Controller
             $prefillQuestion = '';
             $studentEmail = $studentNrp ? "s{$studentNrp}@student.ubaya.ac.id" : null;
             $myQuestions = $studentNrp
-                ? QuestionSubmission::with(['faq', 'user'])->where('nrp', $studentNrp)->latest()->get()
+                ? QuestionSubmission::with(['faq', 'user', 'followups.user', 'followups.faq'])->where('nrp', $studentNrp)->latest()->get()
                 : collect();
 
             return view('skms.tanya', compact(
@@ -636,7 +636,7 @@ class SkmsController extends Controller
         $studentEmail = "s{$studentNrp}@student.ubaya.ac.id";
 
         $myQuestions = $studentNrp
-            ? QuestionSubmission::with(['faq', 'user'])
+            ? QuestionSubmission::with(['faq', 'user', 'followups.user', 'followups.faq'])
             ->where('nrp', $studentNrp)
             ->latest()
             ->get()

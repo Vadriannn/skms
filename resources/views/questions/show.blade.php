@@ -399,6 +399,44 @@
                 </div>
             @endif
 
+            @if($ticket->followups->count() > 0)
+                <!-- Kartu Kronologi Pertanyaan Lanjutan (Di Bawah Bagian Riwayat) -->
+                <div style="background: #FFFFFF; border: 1px solid var(--border-color); border-radius: 14px; padding: 20px 24px; margin-bottom: 20px;">
+                    <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 12px;">
+                        <h3 style="font-size: 14.5px; font-weight: 700; color: #1F1415; margin: 0;">
+                            Kronologi Lanjutan
+                        </h3>
+                        <span style="background: #EEF2FF; color: #3730A3; border: 1px solid #C7D2FE; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px;">
+                            {{ $ticket->followups->count() }} riwayat
+                        </span>
+                    </div>
+
+                    @foreach($ticket->followups as $item)
+                        <div style="padding: 11px 13px; border-radius: 10px; margin-bottom: {{ $loop->last ? '0' : '10px' }}; border: 1px solid {{ $item->sender_type === 'student' ? '#C7D2FE' : '#F1CFD3' }}; background: {{ $item->sender_type === 'student' ? '#F5F7FF' : '#FDF2F3' }};">
+                            <div style="font-size: 11px; font-weight: 700; color: {{ $item->sender_type === 'student' ? '#3730A3' : '#8B0D18' }}; margin-bottom: 4px;">
+                                {{ $item->sender_type === 'student' ? 'Mahasiswa (NRP ' . $ticket->nrp . ')' : 'Staf (' . ($item->user?->name ?? 'Staf') . ')' }}
+                                &bull; {{ $item->created_at->format('d M Y, H:i') }}
+                            </div>
+                            @if($item->message)
+                                <div style="font-size: 13px; color: #1F1415; line-height: 1.5; word-break: break-word;">
+                                    {!! nl2br(e($item->message)) !!}
+                                </div>
+                            @endif
+                            @if($item->faq)
+                                <div style="font-size: 11.5px; color: #8B0D18; font-weight: 600; margin-top: 4px;">
+                                    FAQ #{{ $item->faq->id }}: {{ $item->faq->pertanyaan }}
+                                </div>
+                            @endif
+                            @if($item->link_video)
+                                <div style="font-size: 11.5px; margin-top: 4px; word-break: break-all;">
+                                    <a href="{{ $item->link_video }}" target="_blank" style="color: #8B0D18;">{{ $item->link_video }}</a>
+                                </div>
+                            @endif
+                        </div>
+                    @endforeach
+                </div>
+            @endif
+
             <!-- Kartu Panel Tindak Lanjut Tiket (Gaya 3 Tab) -->
             <div style="background: #FFFFFF; border: 1px solid var(--border-color); border-radius: 14px; padding: 24px 26px;">
                 <div style="margin-bottom: 14px;">
@@ -679,11 +717,11 @@
 
         </div>
 
-        <!-- ── KOLOM KANAN: INFO TIKET & KRONOLOGI FOLLOW-UP ── -->
+        <!-- ── KOLOM KANAN: INFO TIKET ── -->
         <aside class="validator-detail-actions">
 
             <!-- KARTU 1: RINGKASAN INFO & SLA TIKET -->
-            <div style="background: #FFFFFF; border: 1px solid var(--border-color); border-radius: 14px; padding: 20px; margin-bottom: 16px;">
+            <div style="background: #FFFFFF; border: 1px solid var(--border-color); border-radius: 14px; padding: 20px;">
                 <h3 style="font-size: 14.5px; font-weight: 700; color: #1F1415; margin: 0 0 12px;">
                     Informasi & SLA Tiket
                 </h3>
@@ -743,44 +781,6 @@
                     </div>
                 @endif
             </div>
-
-            <!-- KARTU 2: KRONOLOGI PERTANYAAN LANJUTAN (JIKA ADA) -->
-            @if($ticket->followups->count() > 0)
-                <div style="background: #FFFFFF; border: 1px solid var(--border-color); border-radius: 14px; padding: 20px;">
-                    <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 12px;">
-                        <h3 style="font-size: 14.5px; font-weight: 700; color: #1F1415; margin: 0;">
-                            Kronologi Lanjutan
-                        </h3>
-                        <span style="background: #EEF2FF; color: #3730A3; border: 1px solid #C7D2FE; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px;">
-                            {{ $ticket->followups->count() }} riwayat
-                        </span>
-                    </div>
-
-                    @foreach($ticket->followups as $item)
-                        <div style="padding: 11px 13px; border-radius: 10px; margin-bottom: 10px; border: 1px solid {{ $item->sender_type === 'student' ? '#C7D2FE' : '#F1CFD3' }}; background: {{ $item->sender_type === 'student' ? '#F5F7FF' : '#FDF2F3' }};">
-                            <div style="font-size: 11px; font-weight: 700; color: {{ $item->sender_type === 'student' ? '#3730A3' : '#8B0D18' }}; margin-bottom: 4px;">
-                                {{ $item->sender_type === 'student' ? 'Mahasiswa (NRP ' . $ticket->nrp . ')' : 'Staf (' . ($item->user?->name ?? 'Staf') . ')' }}
-                                &bull; {{ $item->created_at->format('d M Y, H:i') }}
-                            </div>
-                            @if($item->message)
-                                <div style="font-size: 12.5px; color: #1F1415; line-height: 1.5; word-break: break-word;">
-                                    {!! nl2br(e($item->message)) !!}
-                                </div>
-                            @endif
-                            @if($item->faq)
-                                <div style="font-size: 11.5px; color: #8B0D18; font-weight: 600; margin-top: 4px;">
-                                    FAQ #{{ $item->faq->id }}: {{ $item->faq->pertanyaan }}
-                                </div>
-                            @endif
-                            @if($item->link_video)
-                                <div style="font-size: 11.5px; margin-top: 4px; word-break: break-all;">
-                                    <a href="{{ $item->link_video }}" target="_blank" style="color: #8B0D18;">{{ $item->link_video }}</a>
-                                </div>
-                            @endif
-                        </div>
-                    @endforeach
-                </div>
-            @endif
 
         </aside>
     </div>
