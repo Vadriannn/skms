@@ -45,11 +45,19 @@ class FaqAnsweredMail extends Mailable
      */
     public function content(): Content
     {
-        $latestFollowup = $this->submission->relationLoaded('followups')
-            ? $this->submission->followups->where('sender_type', 'student')->sortByDesc('id')->first()
+        $allFollowups = $this->submission->relationLoaded('followups')
+            ? $this->submission->followups->sortBy('id')->values()
             : ($this->submission->exists
-                ? $this->submission->followups()->where('sender_type', 'student')->latest('id')->first()
-                : null);
+                ? $this->submission->followups()->with(['user', 'faq'])->oldest('id')->get()
+                : collect());
+
+        $latestFollowup = $allFollowups->where('sender_type', 'student')->sortByDesc('id')->first();
+
+        // Riwayat tanya-jawab sebelumnya (kecuali balasan staf terbaru yang sedang dikirim)
+        $lastItem = $allFollowups->last();
+        $previousThread = ($lastItem && $lastItem->sender_type === 'staff')
+            ? $allFollowups->slice(0, -1)->values()
+            : $allFollowups;
 
         $followupUrl = $this->submission->student_followup_count < \App\Models\QuestionSubmission::MAX_STUDENT_FOLLOWUPS
             ? $this->submission->followup_url
@@ -64,6 +72,7 @@ class FaqAnsweredMail extends Mailable
                 'studentEmail'   => $this->submission->student_email,
                 'followupUrl'    => $followupUrl,
                 'latestFollowup' => $latestFollowup,
+                'previousThread' => $previousThread,
             ],
         );
     }

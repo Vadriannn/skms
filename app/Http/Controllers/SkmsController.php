@@ -769,6 +769,25 @@ class SkmsController extends Controller
             'message.max'      => 'Pertanyaan lanjutan maksimal 2000 karakter.',
         ]);
 
+        // Simpan jawaban staf pertama ke kronologi sebelum nantinya ditimpa oleh jawaban lanjutan
+        if (
+            !$questionSubmission->followups()->where('sender_type', 'staff')->exists()
+            && ($questionSubmission->faq_id || $questionSubmission->note || $questionSubmission->foto_lampiran || $questionSubmission->link_video)
+        ) {
+            QuestionFollowup::create([
+                'question_submission_id' => $questionSubmission->id,
+                'sender_type'            => 'staff',
+                'user_id'                => $questionSubmission->user_id,
+                'faq_id'                 => $questionSubmission->faq_id,
+                'message'                => $questionSubmission->note ?: ($questionSubmission->faq ? 'Ditautkan ke FAQ #' . $questionSubmission->faq->id . ': ' . $questionSubmission->faq->pertanyaan : null),
+                'foto_lampiran'          => $questionSubmission->foto_lampiran,
+                'foto_nama_asli'         => $questionSubmission->foto_nama_asli,
+                'link_video'             => $questionSubmission->link_video,
+                'created_at'             => $questionSubmission->updated_at ?? now(),
+                'updated_at'             => $questionSubmission->updated_at ?? now(),
+            ]);
+        }
+
         QuestionFollowup::create([
             'question_submission_id' => $questionSubmission->id,
             'sender_type'            => 'student',
