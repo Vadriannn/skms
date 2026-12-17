@@ -240,4 +240,12 @@ class Faq extends Model
         }
         return strtolower(pathinfo($this->file_nama_asli ?: $this->file_lampiran, PATHINFO_EXTENSION));
     }
+
+    /**
+     * Rekaman log aktivitas yang merujuk ke FAQ ini.
+     */
+    public function activityLogs()
+    {
+        return $this->hasMany(ActivityLog::class, 'faq_id');
+    }
 }

@@ -82,7 +82,12 @@
                             <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
                             <circle cx="12" cy="7" r="4"></circle>
                         </svg>
-                        <span class="activity-title">{{ $log->aktivitas }}</span>
+                        <div style="display: flex; flex-direction: column; gap: 2px;">
+                            <span class="activity-title">{{ $log->aktivitas }}</span>
+                            @if(!is_null($log->faq_id))
+                                <span style="font-size: 12px; color: var(--text-muted);" @if($log->faq) title="{{ $log->faq->pertanyaan }}" @endif>faq id : {{ $log->faq_id }}</span>
+                            @endif
+                        </div>
                     </div>
                     <span class="activity-time">{{ $log->created_at->diffForHumans() }}</span>
                 </li>

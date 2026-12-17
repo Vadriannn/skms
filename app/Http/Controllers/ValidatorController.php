@@ -180,8 +180,10 @@ class ValidatorController extends Controller
         );
 
         ActivityLog::log(
-            Auth::user()->name . " menyetujui FAQ: \"{$faq->pertanyaan}\"",
-            'validasi'
+            Auth::user()->name . ' menyetujui FAQ',
+            'validasi',
+            null,
+            $faq->id
         );
 
         $submissions = QuestionSubmission::where('faq_id', $faq->id)->get();
@@ -248,8 +250,10 @@ class ValidatorController extends Controller
         );
 
         ActivityLog::log(
-            Auth::user()->name . " mengajukan revisi ke-{$ke} untuk FAQ: \"{$faq->pertanyaan}\" (Catatan: {$request->catatan})",
-            'validasi'
+            Auth::user()->name . " mengajukan revisi ke-{$ke} FAQ (Catatan: {$request->catatan})",
+            'validasi',
+            null,
+            $faq->id
         );
 
         return redirect()->route('validator.antrian')
@@ -299,8 +303,10 @@ class ValidatorController extends Controller
         );
 
         ActivityLog::log(
-            Auth::user()->name . " menolak FAQ: \"{$faq->pertanyaan}\" (Alasan: {$request->catatan})",
-            'validasi'
+            Auth::user()->name . " menolak FAQ (Alasan: {$request->catatan})",
+            'validasi',
+            null,
+            $faq->id
         );
 
         return redirect()->route('validator.antrian')

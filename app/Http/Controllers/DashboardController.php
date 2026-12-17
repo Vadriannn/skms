@@ -28,7 +28,7 @@ class DashboardController extends Controller
         $menungguValidasi = Faq::where('status', 'menunggu')->count();
         $dipublikasikan = Faq::where('status', 'terbit')->count();
 
-        $aktivitasTerbaru = ActivityLog::with('user')->latest()->take(5)->get();
+        $aktivitasTerbaru = ActivityLog::with(['user', 'faq'])->latest()->take(5)->get();
 
         return view('dashboard.admin', compact(
             'totalPengguna',

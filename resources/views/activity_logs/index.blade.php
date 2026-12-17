@@ -231,6 +231,11 @@
                                 <div style="font-size: 13.5px; color: #3E2F30; line-height: 1.5; overflow-wrap: anywhere; word-break: break-word;">
                                     {{ $log->aktivitas }}
                                 </div>
+                                @if(!is_null($log->faq_id))
+                                    <div style="font-size: 12.5px; color: #6B5B5D; margin-top: 3px; font-weight: 500;" @if($log->faq) title="{{ $log->faq->pertanyaan }}" @endif>
+                                        faq id : {{ $log->faq_id }}
+                                    </div>
+                                @endif
                             </td>
                         </tr>
                     @empty

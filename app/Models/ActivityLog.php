@@ -13,6 +13,7 @@ class ActivityLog extends Model
 
     protected $fillable = [
         'user_id',
+        'faq_id',
         'aktivitas',
         'tipe',
     ];
@@ -22,13 +23,19 @@ class ActivityLog extends Model
         return $this->belongsTo(User::class);
     }
 
+    public function faq()
+    {
+        return $this->belongsTo(Faq::class, 'faq_id');
+    }
+
     /**
      * Helper statis untuk merekam aktivitas secara cepat.
      */
-    public static function log(string $aktivitas, string $tipe = 'umum', ?int $userId = null): self
+    public static function log(string $aktivitas, string $tipe = 'umum', ?int $userId = null, ?int $faqId = null): self
     {
         return self::create([
             'user_id'   => $userId ?? auth()->id(),
+            'faq_id'    => $faqId,
             'aktivitas' => Str::limit($aktivitas, 252, '...'),
             'tipe'      => Str::limit($tipe, 50, ''),
         ]);

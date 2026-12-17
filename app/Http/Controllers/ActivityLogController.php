@@ -113,7 +113,7 @@ class ActivityLogController extends Controller
             $output = fopen('php://output', 'w');
             fprintf($output, chr(0xEF) . chr(0xBB) . chr(0xBF));
 
-            fputcsv($output, ['No', 'Waktu', 'Pengguna / Staf', 'Peran', 'Modul / Kategori', 'Detail Aktivitas']);
+            fputcsv($output, ['No', 'Waktu', 'Pengguna / Staf', 'Peran', 'Modul / Kategori', 'FAQ ID', 'Detail Aktivitas']);
 
             foreach ($logs as $index => $log) {
                 $normType = $log->normalized_type;
@@ -123,6 +123,7 @@ class ActivityLogController extends Controller
                     $log->user?->name ?? 'Sistem / Tamu',
                     $log->user ? ($roleLabels[$log->user->role] ?? ucfirst($log->user->role)) : '-',
                     $typeLabels[$normType] ?? ucfirst($normType),
+                    $log->faq_id ?? '-',
                     $log->aktivitas,
                 ]);
             }
@@ -144,7 +145,7 @@ class ActivityLogController extends Controller
         $startDate = $request->query('start_date', '');
         $endDate   = $request->query('end_date', '');
 
-        $query = ActivityLog::with('user');
+        $query = ActivityLog::with(['user', 'faq']);
 
         if ($category !== 'all') {
             $query->inCategory($category);
@@ -169,7 +170,14 @@ class ActivityLogController extends Controller
                   ->orWhereHas('user', function (Builder $uq) use ($search) {
                       $uq->where('name', 'like', "%{$search}%")
                          ->orWhere('email', 'like', "%{$search}%");
+                  })
+                  ->orWhereHas('faq', function (Builder $fq) use ($search) {
+                      $fq->where('pertanyaan', 'like', "%{$search}%");
                   });
+
+                if (ctype_digit($search)) {
+                    $q->orWhere('faq_id', (int) $search);
+                }
             });
         }
 

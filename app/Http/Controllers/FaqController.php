@@ -298,12 +298,12 @@ class FaqController extends Controller
         }
 
         $statusLabel = $status === 'menunggu' ? 'dikirim untuk validasi' : 'disimpan sebagai draf';
-        $logMessage = Auth::user()->name . " menambahkan informasi baru: \"{$faq->pertanyaan}\" ({$statusLabel})";
+        $logMessage = Auth::user()->name . ($status === 'draf' ? ' membuat draf FAQ Baru' : ' membuat FAQ Baru');
         if ($similarity['is_duplicate'] && !empty($similarity['similar_faq'])) {
             $logMessage .= " [Peringatan Kemiripan: {$similarity['percentage']} mirip dengan FAQ #{$similarity['similar_faq']->id}]";
         }
 
-        ActivityLog::log($logMessage, 'faq');
+        ActivityLog::log($logMessage, 'faq', null, $faq->id);
 
         if ($request->filled('from_ticket_id')) {
             $ticket = QuestionSubmission::find($request->input('from_ticket_id'));
@@ -326,8 +326,10 @@ class FaqController extends Controller
                 }
 
                 ActivityLog::log(
-                    Auth::user()->name . " menindaklanjuti Tiket Pertanyaan #{$ticket->id}" . ($ticket->nrp ? " (NRP {$ticket->nrp})" : "") . " dengan membuat FAQ baru #{$faq->id}",
-                    'faq'
+                    Auth::user()->name . " menindaklanjuti Tiket Pertanyaan #{$ticket->id}" . ($ticket->nrp ? " (NRP {$ticket->nrp})" : "") . ' dengan membuat FAQ Baru',
+                    'faq',
+                    null,
+                    $faq->id
                 );
 
                 return redirect()
@@ -521,20 +523,20 @@ class FaqController extends Controller
 
         $isRevision = $oldStatus === 'revisi' || ($faq->latestReview && $faq->latestReview->keputusan === 'revisi');
         if ($isRevision && $newStatus === 'menunggu') {
-            $logMsg = $user->name . " merevisi dan mengajukan kembali FAQ ke Validator: \"{$faq->pertanyaan}\"";
+            $logMsg = $user->name . ' merevisi dan mengajukan kembali FAQ ke Validator';
             $successMsg = 'Informasi FAQ berhasil direvisi dan telah diajukan kembali ke antrean Validator!';
         } elseif ($newStatus === 'menunggu') {
-            $logMsg = $user->name . " mengajukan FAQ untuk divalidasi: \"{$faq->pertanyaan}\"";
+            $logMsg = $user->name . ' mengajukan FAQ untuk divalidasi';
             $successMsg = 'Informasi FAQ berhasil diajukan dan sedang menunggu validasi!';
         } elseif ($newStatus === 'draf') {
-            $logMsg = $user->name . " menyimpan draf informasi FAQ: \"{$faq->pertanyaan}\"";
+            $logMsg = $user->name . ' menyimpan draf FAQ';
             $successMsg = 'Draf informasi FAQ berhasil disimpan!';
         } else {
-            $logMsg = $user->name . " memperbarui informasi FAQ: \"{$faq->pertanyaan}\"";
+            $logMsg = $user->name . ' memperbarui FAQ';
             $successMsg = 'Informasi FAQ berhasil diperbarui!';
         }
 
-        ActivityLog::log($logMsg, 'faq');
+        ActivityLog::log($logMsg, 'faq', null, $faq->id);
 
         $changeType = ($isRevision && $newStatus === 'menunggu')
             ? 'direvisi'
@@ -573,8 +575,10 @@ class FaqController extends Controller
         );
 
         ActivityLog::log(
-            $user->name . " menonaktifkan FAQ: \"{$faq->pertanyaan}\" (status: nonaktif)",
-            'faq'
+            $user->name . ' menonaktifkan FAQ (status: nonaktif)',
+            'faq',
+            null,
+            $faq->id
         );
 
         if ($request->input('create_replacement') === '1') {
