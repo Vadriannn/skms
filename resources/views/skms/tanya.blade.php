@@ -1026,8 +1026,7 @@
                     <div class="skms-ticket-item">
                         <div class="skms-ticket-top">
                             <div class="skms-ticket-meta">
-                                <span class="skms-ticket-id">Tiket #{{ $qItem->id }}</span>
-                                <span>&bull; {{ $qItem->created_at->format('d M Y, H:i') }}</span>
+                                <span>{{ $qItem->created_at->format('d M Y, H:i') }}</span>
                                 <span>&bull; Email: <strong>{{ $qItem->student_email ?: '-' }}</strong></span>
                             </div>
 
