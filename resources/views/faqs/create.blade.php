@@ -394,7 +394,7 @@
                                 </svg>
                             </span>
                             <div>
-                                <div class="tfidf-heading-text">Pertanyaan unik &mdash; belum ada di repositori</div>
+                                <div class="tfidf-heading-text">Pertanyaan unik - belum ada di repositori</div>
                                 <div class="tfidf-sub-text">${subtitleText}</div>
                             </div>
                         </div>

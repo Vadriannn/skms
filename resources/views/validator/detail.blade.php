@@ -173,10 +173,6 @@
                             </div>
                         </div>
                     @endif
-
-                    <div style="font-size: 11.5px; color: #A66316; font-weight: 500;">
-                        Deteksi Kemiripan Otomatis &bull; Ambang kemiripan &ge; 60%
-                    </div>
                 </div>
             @endif
 
