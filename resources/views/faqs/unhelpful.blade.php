@@ -14,11 +14,6 @@
     <!-- Page Intro Header -->
     <div class="skmk-page-intro">
         <div>
-            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px;">
-                <span class="badge" style="background: #FDF2F2; color: #C93535; border: 1px solid #F5C6C6; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;">
-                    Ambang Batas &lt; 70%
-                </span>
-            </div>
             <h1 class="skmk-page-main-title">Daftar FAQ Tidak Membantu</h1>
             <p class="skmk-page-subtitle">Daftar informasi FAQ yang dinilai kurang membantu oleh mahasiswa dan memerlukan peninjauan kembali.</p>
         </div>
