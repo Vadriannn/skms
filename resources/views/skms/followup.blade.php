@@ -135,6 +135,14 @@
                     </div>
 
                     @if($ticket->faq)
+                        @if($ticket->note)
+                            <div style="font-size: 13px; color: #3E2F30; background: #FFFBEB; border: 1px solid #FDE68A; border-radius: 8px; padding: 10px 12px; margin-bottom: 10px;">
+                                <div style="font-size: 10.5px; font-weight: 700; text-transform: uppercase; color: #92400E; margin-bottom: 3px;">
+                                    Catatan Tambahan Staf
+                                </div>
+                                {!! nl2br(e($ticket->note)) !!}
+                            </div>
+                        @endif
                         <div style="font-size: 14px; font-weight: 700; color: #1F1415; margin-bottom: 6px;">
                             FAQ #{{ $ticket->faq->id }}: {{ $ticket->faq->pertanyaan }}
                         </div>

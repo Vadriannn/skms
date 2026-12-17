@@ -229,6 +229,17 @@
                                 </div>
                             @endif
 
+                            @if(!empty($submission->note))
+                                <div style="background-color: #FFFBEB; border: 1px solid #FDE68A; border-left: 4px solid #E5A032; border-radius: 8px; padding: 14px 16px; margin-bottom: 18px;">
+                                    <div style="font-size: 11px; font-weight: 700; color: #92400E; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 5px;">
+                                        Catatan Tambahan dari Staf:
+                                    </div>
+                                    <div style="font-size: 13.5px; color: #3E2F30; line-height: 1.6;">
+                                        {!! nl2br(e($submission->note)) !!}
+                                    </div>
+                                </div>
+                            @endif
+
                             <!-- Box Jawaban Resmi / FAQ -->
                             <div class="box-jawaban">
                                 <div class="box-title" style="color: #8B0D18;">Jawaban Resmi SKMS UBAYA:</div>

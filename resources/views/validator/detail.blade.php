@@ -2,7 +2,112 @@
     'title' => 'Detail informasi #' . $faq->id . ' - SKMS'
 ])
 
+@push('styles')
+<style>
+    .vd-tab-bar {
+        display: flex;
+        gap: 6px;
+        padding: 6px;
+        background: #F6F0F0;
+        border-radius: 11px;
+        margin-bottom: 18px;
+        flex-wrap: wrap;
+    }
+
+    .vd-tab-btn {
+        flex: 1;
+        min-width: 135px;
+        padding: 10px 14px;
+        border: 1px solid transparent;
+        border-radius: 8px;
+        background: transparent;
+        color: #6B5B5D;
+        font-family: inherit;
+        font-size: 13px;
+        font-weight: 700;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        transition: all 0.15s ease;
+    }
+
+    .vd-tab-btn:hover {
+        color: #1F1415;
+        background: rgba(255, 255, 255, 0.65);
+    }
+
+    .vd-tab-btn.is-active {
+        background: #FFFFFF;
+        border-color: #ECE4E5;
+        box-shadow: 0 2px 6px rgba(31, 20, 21, 0.06);
+    }
+
+    .vd-tab-btn.is-active[data-tab="approve"] {
+        color: #8B0D18;
+    }
+
+    .vd-tab-btn.is-active[data-tab="revision"] {
+        color: #B45309;
+    }
+
+    .vd-tab-btn.is-active[data-tab="reject"] {
+        color: #C93535;
+    }
+
+    .vd-tab-badge {
+        font-size: 10.5px;
+        font-weight: 800;
+        padding: 1px 7px;
+        border-radius: 999px;
+        background: #FEF3C7;
+        color: #92400E;
+        border: 1px solid #FDE68A;
+    }
+
+    .vd-tab-panel {
+        display: none;
+    }
+
+    .vd-tab-panel.is-active {
+        display: block;
+    }
+
+    .vd-meta-row {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 9px 0;
+        border-bottom: 1px solid #F3ECEC;
+        font-size: 12.5px;
+    }
+
+    .vd-meta-row:last-child {
+        border-bottom: none;
+        padding-bottom: 0;
+    }
+
+    .vd-meta-label {
+        color: #6B5B5D;
+        flex-shrink: 0;
+    }
+
+    .vd-meta-value {
+        color: #1F1415;
+        font-weight: 600;
+        text-align: right;
+        word-break: break-word;
+    }
+</style>
+@endpush
+
 @section('content')
+@php
+    $revisionCount = $faq->reviews->where('keputusan', 'revisi')->count();
+    $defaultVdTab = 'approve';
+@endphp
 <div>
     <!-- Back Link & Title Header (Sesuai Gambar 4) -->
     <div style="margin-bottom: 20px;">
@@ -181,160 +286,236 @@
                 @endif
             </div>
 
-            {{-- 4. Panel Riwayat Versi & Perubahan FAQ --}}
-            @include('faqs.partials.version_history')
-
-        </div>
-
-        {{-- ── Panel Kanan: Form Keputusan / Status & Riwayat Review (Sesuai Gambar 4) ── --}}
-        <div class="validator-detail-actions">
-
-            @php
-                $revisionCount = $faq->reviews->where('keputusan', 'revisi')->count();
-            @endphp
-
+            {{-- 4. Panel Keputusan Validasi (Gaya 3 Tab Terfokus di Kolom Kiri) --}}
             @if($faq->status === 'menunggu')
-                {{-- Form Setujui --}}
-                <div class="vd-action-card approve-card" style="border-top-color: #8B0D18;">
-                    <div class="vd-action-card-title">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8B0D18" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
-                            <polyline points="22 4 12 14.01 9 11.01"></polyline>
-                        </svg>
-                        Setujui FAQ
+                <div style="background: #FFFFFF; border: 1px solid var(--border-color); border-radius: 14px; padding: 24px 26px; margin-bottom: 20px;">
+                    <div style="margin-bottom: 14px;">
+                        <h3 style="font-size: 15.5px; font-weight: 700; color: #1F1415; margin: 0 0 4px;">
+                            Keputusan Validasi
+                        </h3>
+                        <p style="font-size: 12.5px; color: #6B5B5D; margin: 0;">
+                            Pilih salah satu keputusan di bawah ini setelah meninjau isi pertanyaan, jawaban, dan kemiripan FAQ.
+                        </p>
                     </div>
-                    <p class="vd-action-card-desc">FAQ akan dipublikasikan dan dapat dilihat oleh mahasiswa.</p>
-                    <form action="{{ route('validator.faq.approve', $faq->id) }}" method="POST" id="approveForm">
-                        @csrf
-                        <div class="form-group" style="margin-bottom: 14px;">
-                            <label class="form-label" for="approve_catatan">Catatan (opsional)</label>
-                            <textarea id="approve_catatan" name="catatan" rows="2" class="form-control vd-textarea" placeholder="Tambahkan catatan persetujuan..."></textarea>
-                        </div>
-                        <button type="button" class="btn-vd-approve" style="background: #8B0D18;" onclick="confirmAction('approve', {{ $faq->id }})">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <polyline points="20 6 9 17 4 12"></polyline>
-                            </svg>
-                            Setujui &amp; Publikasikan
-                        </button>
-                    </form>
-                </div>
 
-                {{-- Form Ajukan Revisi (Maksimal 2 kali) --}}
-                @if($revisionCount < 2)
-                    <div class="vd-action-card revision-card" style="border-top: 3px solid #D97706;">
-                        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
-                            <div class="vd-action-card-title" style="color: #B45309; margin-bottom: 0;">
-                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#D97706" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                                    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
-                                    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
-                                </svg>
-                                Ajukan Revisi ke Data Entry
-                            </div>
-                            <span style="background: #FEF3C7; color: #92400E; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 9999px;">
-                                Revisi {{ $revisionCount + 1 }}/2
-                            </span>
-                        </div>
-                        <p class="vd-action-card-desc">FAQ akan dikembalikan ke Data Entry dengan status Perlu Revisi sesuai deskripsi yang Anda berikan.</p>
-                        <form action="{{ route('validator.faq.revision', $faq->id) }}" method="POST" id="revisionForm">
+                    <!-- Tab Bar 3 Keputusan -->
+                    <div class="vd-tab-bar" role="tablist">
+                        <button type="button"
+                                class="vd-tab-btn {{ $defaultVdTab === 'approve' ? 'is-active' : '' }}"
+                                data-tab="approve"
+                                role="tab"
+                                aria-selected="{{ $defaultVdTab === 'approve' ? 'true' : 'false' }}">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                                <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                            </svg>
+                            <span>Setujui FAQ</span>
+                        </button>
+
+                        <button type="button"
+                                class="vd-tab-btn {{ $defaultVdTab === 'revision' ? 'is-active' : '' }}"
+                                data-tab="revision"
+                                role="tab"
+                                aria-selected="{{ $defaultVdTab === 'revision' ? 'true' : 'false' }}">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                                <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                            </svg>
+                            <span>Ajukan Revisi</span>
+                            <span class="vd-tab-badge">{{ $revisionCount }}/2</span>
+                        </button>
+
+                        <button type="button"
+                                class="vd-tab-btn {{ $defaultVdTab === 'reject' ? 'is-active' : '' }}"
+                                data-tab="reject"
+                                role="tab"
+                                aria-selected="{{ $defaultVdTab === 'reject' ? 'true' : 'false' }}">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <line x1="15" y1="9" x2="9" y2="15"></line>
+                                <line x1="9" y1="9" x2="15" y2="15"></line>
+                            </svg>
+                            <span>Tolak Permanen</span>
+                        </button>
+                    </div>
+
+                    <!-- TAB 1: SETUJUI FAQ -->
+                    <div class="vd-tab-panel {{ $defaultVdTab === 'approve' ? 'is-active' : '' }}" id="vdTabPanel-approve" role="tabpanel">
+                        <p class="vd-action-card-desc" style="margin-bottom: 14px;">
+                            FAQ akan langsung <strong>dipublikasikan</strong> ke Portal Mahasiswa. Jika pengajuan ini berasal dari tiket pertanyaan mahasiswa, tiket otomatis berubah menjadi <strong>Terjawab</strong> dan email notifikasi dikirim.
+                        </p>
+                        <form action="{{ route('validator.faq.approve', $faq->id) }}" method="POST" id="approveForm">
                             @csrf
                             <div class="form-group" style="margin-bottom: 14px;">
-                                <label class="form-label" for="revision_catatan">
-                                    Deskripsi Revisi <span class="required" style="color: #DC2626;">*</span>
+                                <label class="form-label" for="approve_catatan">Catatan Persetujuan <span style="color: #948486; font-weight: 500;">(Opsional)</span></label>
+                                <textarea id="approve_catatan" name="catatan" rows="3" class="form-control vd-textarea" placeholder="Tambahkan catatan persetujuan jika diperlukan..."></textarea>
+                            </div>
+                            <div style="display: flex; justify-content: flex-end;">
+                                <button type="button" class="btn-vd-approve" style="width: auto; padding: 10px 22px; background: #8B0D18;" onclick="confirmAction('approve', {{ $faq->id }})">
+                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                                        <polyline points="20 6 9 17 4 12"></polyline>
+                                    </svg>
+                                    Setujui &amp; Publikasikan
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- TAB 2: AJUKAN REVISI -->
+                    <div class="vd-tab-panel {{ $defaultVdTab === 'revision' ? 'is-active' : '' }}" id="vdTabPanel-revision" role="tabpanel">
+                        @if($revisionCount < 2)
+                            <p class="vd-action-card-desc" style="margin-bottom: 14px;">
+                                FAQ akan dikembalikan ke Data Entry dengan status <strong>Perlu Revisi</strong> (kesempatan revisi ke-<strong>{{ $revisionCount + 1 }}</strong> dari maksimal <strong>2 kali</strong>).
+                            </p>
+                            <form action="{{ route('validator.faq.revision', $faq->id) }}" method="POST" id="revisionForm">
+                                @csrf
+                                <div class="form-group" style="margin-bottom: 14px;">
+                                    <label class="form-label" for="revision_catatan">
+                                        Deskripsi Revisi <span class="required" style="color: #DC2626;">*</span>
+                                    </label>
+                                    <textarea id="revision_catatan" name="catatan" rows="4" class="form-control vd-textarea" placeholder="Jelaskan secara detail bagian yang perlu diperbaiki oleh Data Entry..." required></textarea>
+                                    @error('catatan')
+                                        <div class="vd-field-error">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                                <div style="display: flex; justify-content: flex-end;">
+                                    <button type="button" class="btn-vd-approve" style="width: auto; padding: 10px 22px; background: #D97706;" onclick="confirmAction('revision', {{ $faq->id }})">
+                                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                                            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                                        </svg>
+                                        Ajukan Revisi ({{ $revisionCount + 1 }}/2)
+                                    </button>
+                                </div>
+                            </form>
+                        @else
+                            <div style="background: #FFFBEB; border: 1px solid #FDE68A; border-radius: 10px; padding: 16px 18px;">
+                                <div style="display: flex; align-items: center; gap: 8px; color: #92400E; font-weight: 700; font-size: 13.5px; margin-bottom: 6px;">
+                                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                        <circle cx="12" cy="12" r="10"></circle>
+                                        <line x1="12" y1="8" x2="12" y2="12"></line>
+                                        <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                                    </svg>
+                                    Batas Revisi Tercapai (2/2)
+                                </div>
+                                <p style="margin: 0; font-size: 12.5px; color: #78350F; line-height: 1.55;">
+                                    FAQ ini sudah pernah diajukan revisi sebanyak <strong>2 kali</strong>. Kesempatan revisi telah habis, silakan pilih tab <strong>Setujui FAQ</strong> atau <strong>Tolak Permanen</strong>.
+                                </p>
+                            </div>
+                        @endif
+                    </div>
+
+                    <!-- TAB 3: TOLAK PERMANEN -->
+                    <div class="vd-tab-panel {{ $defaultVdTab === 'reject' ? 'is-active' : '' }}" id="vdTabPanel-reject" role="tabpanel">
+                        <p class="vd-action-card-desc" style="margin-bottom: 14px;">
+                            FAQ akan ditolak secara <strong>permanen</strong>. Data Entry <strong>tidak dapat merevisi atau mengajukan ulang</strong> pengajuan ini.
+                        </p>
+                        <form action="{{ route('validator.faq.reject', $faq->id) }}" method="POST" id="rejectForm">
+                            @csrf
+                            <div class="form-group" style="margin-bottom: 14px;">
+                                <label class="form-label" for="reject_catatan">
+                                    Alasan Penolakan <span class="required" style="color: #DC2626;">*</span>
                                 </label>
-                                <textarea id="revision_catatan" name="catatan" rows="3" class="form-control vd-textarea" placeholder="Jelaskan secara detail bagian yang perlu diperbaiki..." required></textarea>
+                                <textarea id="reject_catatan" name="catatan" rows="4" class="form-control vd-textarea" placeholder="Jelaskan alasan penolakan pengajuan FAQ ini..." required></textarea>
                                 @error('catatan')
                                     <div class="vd-field-error">{{ $message }}</div>
                                 @enderror
                             </div>
-                            <button type="button" class="btn-vd-approve" style="background: #D97706;" onclick="confirmAction('revision', {{ $faq->id }})">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
-                                    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
-                                </svg>
-                                Ajukan Revisi ({{ $revisionCount + 1 }}/2)
-                            </button>
+                            <div style="display: flex; justify-content: flex-end;">
+                                <button type="button" class="btn-vd-reject" style="width: auto; padding: 10px 22px;" onclick="confirmAction('reject', {{ $faq->id }})">
+                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                                    </svg>
+                                    Tolak FAQ Permanen
+                                </button>
+                            </div>
                         </form>
                     </div>
-                @else
-                    {{-- Batas revisi (2x) telah tercapai --}}
-                    <div class="vd-action-card" style="background: #FFFBEB; border: 1px solid #FDE68A; border-top: 3px solid #D97706;">
-                        <div style="display: flex; align-items: center; gap: 8px; color: #92400E; font-weight: 700; font-size: 13.5px; margin-bottom: 6px;">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                                <circle cx="12" cy="12" r="10"></circle>
-                                <line x1="12" y1="8" x2="12" y2="12"></line>
-                                <line x1="12" y1="16" x2="12.01" y2="16"></line>
-                            </svg>
-                            Batas Revisi Tercapai (2/2)
-                        </div>
-                        <p style="margin: 0; font-size: 12.5px; color: #78350F; line-height: 1.55;">
-                            FAQ ini sudah pernah diajukan revisi sebanyak <strong>2 kali</strong>. Kesempatan revisi telah habis, silakan putuskan untuk <strong>menyetujui</strong> atau <strong>menolak</strong> pengajuan FAQ ini.
-                        </p>
+                </div>
+            @endif
+
+            {{-- 5. Panel Riwayat Versi & Perubahan FAQ --}}
+            @include('faqs.partials.version_history')
+
+        </div>
+
+        {{-- ── Panel Kanan: Informasi Pengajuan & Riwayat Validasi ── --}}
+        <div class="validator-detail-actions">
+
+            {{-- Kartu 1: Informasi Pengajuan (Ringkas) --}}
+            <div class="vd-action-card">
+                <h3 style="font-size: 14.5px; font-weight: 700; color: #1F1415; margin: 0 0 12px;">
+                    Informasi Pengajuan
+                </h3>
+
+                <div class="vd-meta-row">
+                    <span class="vd-meta-label">Nomor FAQ</span>
+                    <span class="vd-meta-value">#{{ $faq->id }}</span>
+                </div>
+
+                <div class="vd-meta-row">
+                    <span class="vd-meta-label">Status</span>
+                    <span class="vd-meta-value">
+                        @if($faq->status === 'menunggu')
+                            <span style="color: #B4690E;">Menunggu Validasi</span>
+                        @elseif($faq->status === 'terbit')
+                            <span style="color: #047857;">Diterbitkan</span>
+                        @elseif($faq->status === 'revisi')
+                            <span style="color: #B45309;">Perlu Revisi</span>
+                        @elseif($faq->status === 'ditolak')
+                            <span style="color: #C93535;">Ditolak</span>
+                        @elseif($faq->status === 'nonaktif')
+                            <span style="color: #6B5B5D;">Nonaktif</span>
+                        @else
+                            <span style="color: #6B5B5D;">Draf</span>
+                        @endif
+                    </span>
+                </div>
+
+                <div class="vd-meta-row">
+                    <span class="vd-meta-label">Diajukan Oleh</span>
+                    <span class="vd-meta-value">{{ $faq->user?->name ?? 'Tidak diketahui' }}</span>
+                </div>
+
+                <div class="vd-meta-row">
+                    <span class="vd-meta-label">Tanggal Dibuat</span>
+                    <span class="vd-meta-value">{{ $faq->created_at->format('d M Y, H:i') }}</span>
+                </div>
+
+                <div class="vd-meta-row">
+                    <span class="vd-meta-label">Jenis Pengajuan</span>
+                    <span class="vd-meta-value">
+                        {{ match($faq->submission_type) {
+                            'edit' => 'Pembaruan FAQ Terbit',
+                            'revision' => 'Perbaikan Revisi',
+                            default => 'Pengajuan Baru',
+                        } }}
+                    </span>
+                </div>
+
+                <div class="vd-meta-row">
+                    <span class="vd-meta-label">Riwayat Revisi</span>
+                    <span class="vd-meta-value" style="color: {{ $revisionCount >= 2 ? '#C93535' : '#1F1415' }};">
+                        {{ $revisionCount }} / 2 kali
+                    </span>
+                </div>
+
+                @if($faq->status === 'nonaktif' && $faq->deactivated_at)
+                    <div class="vd-meta-row">
+                        <span class="vd-meta-label">Dinonaktifkan</span>
+                        <span class="vd-meta-value">{{ $faq->deactivated_at->format('d M Y') }}</span>
                     </div>
                 @endif
 
-                {{-- Form Tolak (Permanen) --}}
-                <div class="vd-action-card reject-card">
-                    <div class="vd-action-card-title">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C93535" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                            <circle cx="12" cy="12" r="10"></circle>
-                            <line x1="15" y1="9" x2="9" y2="15"></line>
-                            <line x1="9" y1="9" x2="15" y2="15"></line>
-                        </svg>
-                        Tolak FAQ (Permanen)
+                @if($faq->status !== 'menunggu')
+                    <div style="margin-top: 14px; padding-top: 12px; border-top: 1px solid #F3ECEC;">
+                        <a href="{{ route('validator.antrian') }}" class="btn-secondary" style="width: 100%; justify-content: center; font-size: 12.5px; font-weight: 600; color: #1F1415;">
+                            Kembali ke antrean
+                        </a>
                     </div>
-                    <p class="vd-action-card-desc">FAQ akan ditolak. Data Entry <strong>tidak dapat merevisi atau mengajukan ulang</strong> pengajuan ini.</p>
-                    <form action="{{ route('validator.faq.reject', $faq->id) }}" method="POST" id="rejectForm">
-                        @csrf
-                        <div class="form-group" style="margin-bottom: 14px;">
-                            <label class="form-label" for="reject_catatan">
-                                Alasan Penolakan <span class="required">*</span>
-                            </label>
-                            <textarea id="reject_catatan" name="catatan" rows="3" class="form-control vd-textarea" placeholder="Jelaskan alasan penolakan pengajuan FAQ ini..." required></textarea>
-                            @error('catatan')
-                                <div class="vd-field-error">{{ $message }}</div>
-                            @enderror
-                        </div>
-                        <button type="button" class="btn-vd-reject" onclick="confirmAction('reject', {{ $faq->id }})">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <line x1="18" y1="6" x2="6" y2="18"></line>
-                                <line x1="6" y1="6" x2="18" y2="18"></line>
-                            </svg>
-                            Tolak FAQ
-                        </button>
-                    </form>
-                </div>
-            @else
-                {{-- Kartu Status FAQ Telah Diproses (Persis Gambar 4) --}}
-                <div class="vd-action-card">
-                    <div style="margin-bottom: 12px;">
-                        @if($faq->status === 'terbit')
-                            <span style="background: #FDF2F3; color: #8B0D18; padding: 4px 10px; border-radius: 9999px; font-size: 11.5px; font-weight: 700;">&bull; Diterbitkan</span>
-                        @elseif($faq->status === 'revisi')
-                            <span style="background: #FEF3C7; color: #92400E; padding: 4px 10px; border-radius: 9999px; font-size: 11.5px; font-weight: 700;">&bull; Menunggu Perbaikan Revisi</span>
-                        @elseif($faq->status === 'nonaktif')
-                            <span style="background: #F6F0F0; color: #6B5B5D; padding: 4px 10px; border-radius: 9999px; font-size: 11.5px; font-weight: 700;">&bull; Nonaktif</span>
-                        @elseif($faq->status === 'ditolak')
-                            <span style="background: #FDF2F2; color: #C93535; padding: 4px 10px; border-radius: 9999px; font-size: 11.5px; font-weight: 700;">&bull; Ditolak (Tidak dapat direvisi)</span>
-                        @endif
-                    </div>
-
-                    <div style="font-size: 16px; font-weight: 700; color: #1F1415; margin-bottom: 6px;">FAQ telah diproses</div>
-                    <p class="vd-action-card-desc">
-                        Informasi ini sedang berstatus <strong>{{ match($faq->status) { 'nonaktif' => 'nonaktif', 'terbit' => 'diterbitkan', 'revisi' => 'perlu revisi oleh Data Entry', 'ditolak' => 'ditolak', default => $faq->status } }}</strong>.
-                    </p>
-
-                    @if($faq->status === 'nonaktif' && $faq->deactivated_at)
-                        <div style="display: flex; justify-content: space-between; font-size: 12.5px; padding: 10px 0; border-top: 1px solid #F3ECEC; margin-bottom: 10px;">
-                            <span style="color: #6B5B5D;">Dinonaktifkan</span>
-                            <strong style="color: #1F1415;">{{ $faq->deactivated_at->format('d M Y') }}</strong>
-                        </div>
-                    @endif
-
-                    <a href="{{ route('validator.antrian') }}" class="btn-secondary" style="font-size: 13px; font-weight: 600; color: #1F1415;">
-                        Kembali ke antrean
-                    </a>
-                </div>
-            @endif
+                @endif
+            </div>
 
             {{-- Kartu Riwayat Review di Kolom Kanan (Persis Gambar 4) --}}
             @if($faq->reviews->count() > 0)
@@ -409,6 +590,21 @@
 
 @push('scripts')
 <script>
+    // Switcher 3 Tab Keputusan Validasi
+    document.querySelectorAll('.vd-tab-btn').forEach(btn => {
+        btn.addEventListener('click', function () {
+            const target = this.dataset.tab;
+            document.querySelectorAll('.vd-tab-btn').forEach(b => {
+                const active = b.dataset.tab === target;
+                b.classList.toggle('is-active', active);
+                b.setAttribute('aria-selected', active ? 'true' : 'false');
+            });
+            document.querySelectorAll('.vd-tab-panel').forEach(p => {
+                p.classList.toggle('is-active', p.id === 'vdTabPanel-' + target);
+            });
+        });
+    });
+
     let pendingAction = null;
     let pendingFaqId  = null;
 

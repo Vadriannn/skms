@@ -197,19 +197,22 @@ class QuestionSubmissionController extends Controller
                     $query->where('status', 'terbit');
                 }),
             ],
+            'note' => ['nullable', 'string', 'max:2000'],
         ], [
             'faq_id.required' => 'Silakan pilih FAQ yang ingin ditautkan ke tiket ini.',
             'faq_id.exists'   => 'FAQ yang dipilih tidak valid atau belum berstatus Terbit.',
+            'note.max'        => 'Catatan tambahan maksimal 2000 karakter.',
         ]);
 
         $faq = Faq::findOrFail($validated['faq_id']);
+        $staffNote = trim((string) ($validated['note'] ?? ''));
 
         $hadFollowup = $questionSubmission->is_followup || $questionSubmission->followups()->exists();
 
         $questionSubmission->update([
             'faq_id'  => $faq->id,
             'user_id' => Auth::id(),
-            'note'    => null,
+            'note'    => $staffNote !== '' ? $staffNote : null,
             'status'  => 'terjawab',
         ]);
 
@@ -219,7 +222,9 @@ class QuestionSubmissionController extends Controller
                 'sender_type'            => 'staff',
                 'user_id'                => Auth::id(),
                 'faq_id'                 => $faq->id,
-                'message'                => 'Ditautkan ke FAQ #' . $faq->id . ': ' . $faq->pertanyaan,
+                'message'                => $staffNote !== ''
+                    ? $staffNote
+                    : 'Ditautkan ke FAQ #' . $faq->id . ': ' . $faq->pertanyaan,
             ]);
         }
 

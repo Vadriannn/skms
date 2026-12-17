@@ -99,12 +99,179 @@
         border: 1px solid #D5E0DC;
         border-radius: 4px;
     }
+
+    /* ── OPSI B: GAYA 3 TAB TERFOKUS ───────────────────────────────── */
+    .ticket-tab-bar {
+        display: flex;
+        gap: 6px;
+        padding: 6px;
+        background: #F6F0F0;
+        border-radius: 11px;
+        margin-bottom: 20px;
+        flex-wrap: wrap;
+    }
+
+    .ticket-tab-btn {
+        flex: 1;
+        min-width: 140px;
+        padding: 10px 14px;
+        border: 1px solid transparent;
+        border-radius: 8px;
+        background: transparent;
+        color: #6B5B5D;
+        font-family: inherit;
+        font-size: 13px;
+        font-weight: 700;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        transition: all 0.15s ease;
+    }
+
+    .ticket-tab-btn:hover {
+        color: #1F1415;
+        background: rgba(255, 255, 255, 0.65);
+    }
+
+    .ticket-tab-btn.is-active {
+        background: #FFFFFF;
+        color: #8B0D18;
+        border-color: #ECE4E5;
+        box-shadow: 0 2px 6px rgba(31, 20, 21, 0.06);
+    }
+
+    .ticket-tab-btn.is-active[data-tab="direct"] {
+        color: #047857;
+    }
+
+    .ticket-tab-badge {
+        font-size: 10.5px;
+        font-weight: 800;
+        padding: 1px 7px;
+        border-radius: 999px;
+        background: #FDF2F3;
+        color: #8B0D18;
+        border: 1px solid #F1CFD3;
+    }
+
+    .ticket-tab-panel {
+        display: none;
+    }
+
+    .ticket-tab-panel.is-active {
+        display: block;
+    }
+
+    .ticket-meta-row {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 9px 0;
+        border-bottom: 1px solid #F3ECEC;
+        font-size: 12.5px;
+    }
+
+    .ticket-meta-row:last-child {
+        border-bottom: none;
+        padding-bottom: 0;
+    }
+
+    .ticket-meta-label {
+        color: #6B5B5D;
+        flex-shrink: 0;
+    }
+
+    .ticket-meta-value {
+        color: #1F1415;
+        font-weight: 600;
+        text-align: right;
+        word-break: break-word;
+    }
+
+    .direct-reply-meta-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+        margin-bottom: 16px;
+    }
+
+    @media (max-width: 768px) {
+        .direct-reply-meta-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    .compact-rec-card {
+        border: 1px solid #ECE4E5;
+        border-radius: 10px;
+        padding: 12px 14px;
+        margin-bottom: 10px;
+        background: #FAFBFB;
+        transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .compact-rec-card:last-child {
+        margin-bottom: 0;
+    }
+
+    .compact-rec-card:hover {
+        border-color: #E5A032;
+        background: #FFFFFF;
+    }
+
+    .compact-rec-details summary {
+        font-size: 12px;
+        font-weight: 600;
+        color: #8B0D18;
+        cursor: pointer;
+        user-select: none;
+        list-style: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        margin-top: 6px;
+    }
+
+    .compact-rec-details summary::-webkit-details-marker {
+        display: none;
+    }
+
+    .compact-rec-details summary::before {
+        content: '▸';
+        font-size: 11px;
+        transition: transform 0.15s ease;
+    }
+
+    .compact-rec-details[open] summary::before {
+        transform: rotate(90deg);
+    }
+
+    .compact-rec-snippet {
+        margin-top: 8px;
+        font-size: 12px;
+        color: #574A4C;
+        line-height: 1.55;
+        background: #FFFFFF;
+        border: 1px solid #ECE4E5;
+        border-radius: 8px;
+        padding: 9px 11px;
+        max-height: 140px;
+        overflow-y: auto;
+    }
 </style>
 @endpush
 
 @section('content')
 @php
     $initialSelectedFaq = $publishedFaqs->firstWhere('id', (int) old('faq_id', $ticket->faq_id));
+    $defaultTab = ($errors->has('direct_reply') || $errors->has('foto_lampiran') || $errors->has('link_video') || ($errors->has('note') && !old('faq_id')))
+        ? 'direct'
+        : 'link';
+    $studentFollowupCount = $ticket->student_followup_count;
+    $maxStudentFollowups = \App\Models\QuestionSubmission::MAX_STUDENT_FOLLOWUPS;
 @endphp
 
 <div class="validator-page-container">
@@ -128,7 +295,7 @@
 
     <!-- 2-Column Layout -->
     <div class="validator-detail-container">
-        <!-- ── KOLOM KIRI: PERTANYAAN MAHASISWA & REKOMENDASI FAQ SERUPA ── -->
+        <!-- ── KOLOM KIRI: PERTANYAAN MAHASISWA & FORM JAWAB LANGSUNG ── -->
         <div class="validator-detail-main">
 
             <!-- Kartu Pertanyaan Mahasiswa -->
@@ -167,20 +334,6 @@
                 <div style="font-size: 18px; font-weight: 700; color: #1F1415; line-height: 1.45; margin-bottom: 18px; overflow-wrap: anywhere; word-break: break-word;">
                     {{ $ticket->pertanyaan }}
                 </div>
-
-                @if($ticket->nrp)
-                    <div style="background: #FAF8F7; border: 1px solid #ECE4E5; border-radius: 10px; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; font-size: 12.5px;">
-                        <div>
-                            <span style="color: #6B5B5D;">Email Kampus Tujuan Notifikasi:</span>
-                            <strong style="color: #8B0D18; margin-left: 4px;">{{ $ticket->student_email }}</strong>
-                        </div>
-                        <span style="color: #948486; font-size: 11.5px;">Otomatis dari 9 digit NRP &bull; Notifikasi Email Aktif</span>
-                    </div>
-                @else
-                    <div style="background: #FAF8F7; border: 1px solid #ECE4E5; border-radius: 10px; padding: 12px 16px; font-size: 12.5px; color: #6B5B5D;">
-                        <span style="font-weight: 700; color: #6B5B5D;">Pengajuan Tanpa NRP (Anonim):</span> Mahasiswa tidak mencantumkan NRP sehingga sistem tidak akan mengirimkan notifikasi email.
-                    </div>
-                @endif
             </div>
 
             @if($ticket->note || $ticket->faq || $ticket->foto_lampiran || $ticket->link_video)
@@ -246,36 +399,381 @@
                 </div>
             @endif
 
+            <!-- Kartu Panel Tindak Lanjut Tiket (Gaya 3 Tab) -->
+            <div style="background: #FFFFFF; border: 1px solid var(--border-color); border-radius: 14px; padding: 24px 26px;">
+                <div style="margin-bottom: 14px;">
+                    <h3 style="font-size: 15.5px; font-weight: 700; color: #1F1415; margin: 0 0 4px;">
+                        Tindak Lanjut Tiket
+                    </h3>
+                    <p style="font-size: 12.5px; color: #6B5B5D; margin: 0;">
+                        Pilih salah satu metode penanganan di bawah ini untuk menyelesaikan pertanyaan mahasiswa.
+                    </p>
+                </div>
+
+                <!-- Tab Bar -->
+                <div class="ticket-tab-bar" role="tablist">
+                    <button type="button"
+                            class="ticket-tab-btn {{ $defaultTab === 'link' ? 'is-active' : '' }}"
+                            data-tab="link"
+                            role="tab"
+                            aria-selected="{{ $defaultTab === 'link' ? 'true' : 'false' }}">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+                            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+                        </svg>
+                        <span>Kaitkan FAQ Lama</span>
+                        @if($similarCandidates->count() > 0)
+                            <span class="ticket-tab-badge">{{ $similarCandidates->count() }}</span>
+                        @endif
+                    </button>
+
+                    <button type="button"
+                            class="ticket-tab-btn {{ $defaultTab === 'direct' ? 'is-active' : '' }}"
+                            data-tab="direct"
+                            role="tab"
+                            aria-selected="{{ $defaultTab === 'direct' ? 'true' : 'false' }}">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="22" y1="2" x2="11" y2="13"></line>
+                            <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                        </svg>
+                        <span>Jawab Langsung</span>
+                    </button>
+
+                    <button type="button"
+                            class="ticket-tab-btn {{ $defaultTab === 'draft' ? 'is-active' : '' }}"
+                            data-tab="draft"
+                            role="tab"
+                            aria-selected="{{ $defaultTab === 'draft' ? 'true' : 'false' }}">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="12" y1="5" x2="12" y2="19"></line>
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                        </svg>
+                        <span>Buat Draf FAQ Baru</span>
+                    </button>
+                </div>
+
+                <!-- ── TAB 1: KAITKAN FAQ LAMA + REKOMENDASI SERUPA ── -->
+                <div class="ticket-tab-panel {{ $defaultTab === 'link' ? 'is-active' : '' }}" id="tabPanel-link" role="tabpanel">
+                    <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 16px;">
+                        <p style="font-size: 12.5px; color: #6B5B5D; margin: 0;">
+                            Pilih dari rekomendasi otomatis di bawah atau cari manual di seluruh repositori FAQ terbit.
+                        </p>
+                        <button type="button"
+                                id="btnOpenAjaxFaqModal"
+                                style="padding: 9px 14px; background: #FDF2F3; color: #8B0D18; border: 1.5px solid #E5A032; border-radius: 9px; font-size: 12.5px; font-weight: 700; cursor: pointer; font-family: inherit; display: inline-flex; align-items: center; gap: 7px; flex-shrink: 0;">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="11" cy="11" r="8"></circle>
+                                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                            </svg>
+                            <span id="btnOpenModalLabel">{{ $initialSelectedFaq ? 'Ganti Pilihan FAQ...' : 'Cari Semua FAQ...' }}</span>
+                        </button>
+                    </div>
+
+                    <form action="{{ route('questions.link_faq', $ticket->id) }}" method="POST" id="linkFaqForm">
+                        @csrf
+                        <input type="hidden" name="faq_id" id="selectedFaqIdInput" value="{{ $initialSelectedFaq?->id ?? '' }}">
+
+                        <!-- Kotak Preview FAQ Terpilih -->
+                        <div id="selectedFaqCardBox" style="display: {{ $initialSelectedFaq ? 'block' : 'none' }}; background: #FFF7F7; border: 1.5px solid #8B0D18; border-radius: 10px; padding: 14px 16px; margin-bottom: 14px;">
+                            <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px;">
+                                <span id="selectedFaqBadgeText" style="font-size: 11px; font-weight: 800; color: #8B0D18; text-transform: uppercase;">
+                                    {{ $initialSelectedFaq ? 'FAQ #' . $initialSelectedFaq->id . ' • ' . ($initialSelectedFaq->categories->pluck('nama')->join(', ') ?: 'Umum') : '' }}
+                                </span>
+                                <span style="font-size: 11px; font-weight: 700; color: #8B0D18;">✓ Terpilih</span>
+                            </div>
+                            <div id="selectedFaqQuestionText" style="font-size: 13.5px; font-weight: 700; color: #1F1415; line-height: 1.4; margin-bottom: 6px;">
+                                {{ $initialSelectedFaq?->pertanyaan ?? '' }}
+                            </div>
+                            <div id="selectedFaqAnswerText" style="font-size: 12px; color: #6B5B5D; line-height: 1.5; max-height: 110px; overflow-y: auto; border-top: 1px dashed #F1CFD3; padding-top: 6px; white-space: pre-line;">{{ $initialSelectedFaq?->jawaban ?? '' }}</div>
+                        </div>
+
+                        @error('faq_id')
+                            <div style="color: #DC2626; font-size: 12px; margin-bottom: 10px;">{{ $message }}</div>
+                        @enderror
+
+                        <!-- Catatan Opsional & Tombol Simpan (Muncul begitu FAQ dipilih) -->
+                        <div id="linkFaqSubmitArea" style="display: {{ $initialSelectedFaq ? 'block' : 'none' }}; background: #FAF8F7; border: 1px solid #ECE4E5; border-radius: 10px; padding: 14px 16px; margin-bottom: 18px;">
+                            <div style="margin-bottom: 12px;">
+                                <label for="link_faq_note" style="display: block; font-size: 12.5px; font-weight: 600; color: #1F1415; margin-bottom: 5px;">
+                                    Catatan Tambahan untuk Mahasiswa <span style="color: #948486; font-weight: 500;">(Opsional)</span>
+                                </label>
+                                <textarea id="link_faq_note"
+                                          name="note"
+                                          rows="2"
+                                          placeholder="Tambahkan arahan singkat jika perlu (misal: ikuti langkah MSS karena perkuliahan sudah berjalan)..."
+                                          style="width: 100%; padding: 9px 12px; border: 1px solid var(--border-color); border-radius: 8px; font-family: inherit; font-size: 12.5px; line-height: 1.45; resize: vertical; background: #FFFFFF;">{{ old('note', $ticket->faq_id ? $ticket->note : '') }}</textarea>
+                            </div>
+
+                            <div style="display: flex; justify-content: flex-end;">
+                                <button type="submit"
+                                        id="submitLinkFaqBtn"
+                                        class="btn-filter-search"
+                                        style="padding: 10px 20px; display: inline-flex; align-items: center; gap: 8px;">
+                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+                                        <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+                                    </svg>
+                                    <span>{{ $ticket->status === 'terjawab' ? 'Perbarui Tautan FAQ' : 'Simpan & Selesaikan Tiket' }}</span>
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+
+                    <!-- Daftar Rekomendasi FAQ Serupa (Ringkas) -->
+                    <div style="font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #948486; margin-bottom: 10px;">
+                        Rekomendasi FAQ Serupa ({{ $similarCandidates->count() }} kandidat)
+                    </div>
+
+                    @forelse($similarCandidates as $cand)
+                        @php
+                            $candFaq = $cand['faq'];
+                            $candPct = $cand['percentage'] ?? (round(($cand['score'] ?? 0) * 100, 1) . '%');
+                            $candCats = $candFaq->categories->pluck('nama')->join(', ') ?: 'Umum';
+                        @endphp
+                        <div class="compact-rec-card">
+                            <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 6px; flex-wrap: wrap;">
+                                <div style="display: flex; align-items: center; gap: 7px; flex-wrap: wrap;">
+                                    <span style="font-size: 12px; font-weight: 800; color: #8B0D18;">FAQ #{{ $candFaq->id }}</span>
+                                    <span style="font-size: 11px; padding: 1px 8px; border-radius: 999px; background: #FDF2F3; color: #8B0D18; font-weight: 600;">
+                                        {{ $candCats }}
+                                    </span>
+                                    <span style="background: #FFF4EB; color: #B4690E; border: 1px solid #F5DFB0; font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 5px;">
+                                        {{ $candPct }} mirip
+                                    </span>
+                                </div>
+
+                                <button type="button"
+                                        class="btn-quick-pick-tfidf"
+                                        data-id="{{ $candFaq->id }}"
+                                        data-question="{{ $candFaq->pertanyaan }}"
+                                        data-answer="{{ $candFaq->jawaban }}"
+                                        data-cats="{{ $candCats }}"
+                                        style="padding: 5px 12px; background: #FDF2F3; color: #8B0D18; border: 1px solid #F1CFD3; border-radius: 7px; font-size: 12px; font-weight: 700; cursor: pointer; font-family: inherit; flex-shrink: 0;">
+                                    Pilih FAQ Ini
+                                </button>
+                            </div>
+
+                            <div style="font-size: 13.5px; font-weight: 700; color: #1F1415; line-height: 1.4;">
+                                &ldquo;{{ $candFaq->pertanyaan }}&rdquo;
+                            </div>
+
+                            <details class="compact-rec-details">
+                                <summary>Lihat cuplikan jawaban</summary>
+                                <div class="compact-rec-snippet">
+                                    {!! nl2br(e($candFaq->jawaban)) !!}
+                                </div>
+                            </details>
+                        </div>
+                    @empty
+                        <div style="background: #FAF8F7; border: 1px dashed #D5E0DC; border-radius: 10px; padding: 18px; text-align: center; font-size: 12.5px; color: #6B5B5D; line-height: 1.5;">
+                            Tidak ditemukan rekomendasi otomatis. Klik <strong>Cari Semua FAQ...</strong> di atas atau beralih ke tab <strong>Jawab Langsung</strong> / <strong>Buat Draf FAQ Baru</strong>.
+                        </div>
+                    @endforelse
+                </div>
+
+                <!-- ── TAB 2: JAWAB LANGSUNG (TANPA FAQ) ── -->
+                <div class="ticket-tab-panel {{ $defaultTab === 'direct' ? 'is-active' : '' }}" id="tabPanel-direct" role="tabpanel">
+                    <p style="font-size: 12.5px; color: #6B5B5D; margin: 0 0 16px; line-height: 1.5;">
+                        Balas pertanyaan mahasiswa secara langsung melalui email menggunakan teks, foto, dan/atau link video tanpa membuat atau menautkan FAQ.
+                    </p>
+
+                    <form action="{{ route('questions.reply_direct', $ticket->id) }}" method="POST" enctype="multipart/form-data">
+                        @csrf
+
+                        @error('direct_reply')
+                            <div style="background: #FEE2E2; color: #991B1B; border: 1px solid #FCA5A5; border-radius: 8px; padding: 8px 12px; font-size: 12px; margin-bottom: 12px;">
+                                {{ $message }}
+                            </div>
+                        @enderror
+
+                        <div class="form-group" style="margin-bottom: 14px;">
+                            <label for="direct_note" style="display: block; font-size: 12.5px; font-weight: 600; color: #1F1415; margin-bottom: 6px;">
+                                Jawaban Teks <span style="color: #DC2626;">*</span>
+                            </label>
+                            <textarea id="direct_note"
+                                      name="note"
+                                      rows="5"
+                                      required
+                                      placeholder="Tulis jawaban lengkap dan jelas untuk mahasiswa..."
+                                      style="width: 100%; padding: 11px 14px; border: 1px solid var(--border-color); border-radius: 9px; font-family: inherit; font-size: 13.5px; line-height: 1.55; resize: vertical;">{{ old('note', $ticket->faq_id ? '' : $ticket->note) }}</textarea>
+                            @error('note')
+                                <div style="color: #DC2626; font-size: 12px; margin-top: 4px;">{{ $message }}</div>
+                            @enderror
+                        </div>
+
+                        <div class="direct-reply-meta-grid">
+                            <div class="form-group" style="margin-bottom: 0;">
+                                <label for="direct_foto" style="display: block; font-size: 12.5px; font-weight: 600; color: #1F1415; margin-bottom: 6px;">
+                                    Lampiran Foto (Opsional, Maks 5 MB)
+                                </label>
+                                <input type="file"
+                                       id="direct_foto"
+                                       name="foto_lampiran"
+                                       accept="image/jpeg,image/png,image/webp"
+                                       style="width: 100%; padding: 8px 10px; border: 1px solid var(--border-color); border-radius: 8px; font-size: 12.5px; background: #FAF8F7;">
+                                @if($ticket->foto_lampiran)
+                                    <div style="font-size: 11.5px; color: #047857; margin-top: 4px;">
+                                        Foto saat ini: <strong>{{ $ticket->foto_nama_asli ?: basename($ticket->foto_lampiran) }}</strong>
+                                    </div>
+                                @endif
+                                @error('foto_lampiran')
+                                    <div style="color: #DC2626; font-size: 12px; margin-top: 4px;">{{ $message }}</div>
+                                @enderror
+                            </div>
+
+                            <div class="form-group" style="margin-bottom: 0;">
+                                <label for="direct_video" style="display: block; font-size: 12.5px; font-weight: 600; color: #1F1415; margin-bottom: 6px;">
+                                    Link Video (Opsional)
+                                </label>
+                                <input type="url"
+                                       id="direct_video"
+                                       name="link_video"
+                                       value="{{ old('link_video', $ticket->link_video) }}"
+                                       placeholder="https://youtube.com/watch?v=..."
+                                       style="width: 100%; padding: 9px 12px; border: 1px solid var(--border-color); border-radius: 8px; font-family: inherit; font-size: 13px;">
+                                @error('link_video')
+                                    <div style="color: #DC2626; font-size: 12px; margin-top: 4px;">{{ $message }}</div>
+                                @enderror
+                            </div>
+                        </div>
+
+                        <div style="display: flex; justify-content: flex-end;">
+                            <button type="submit"
+                                    style="padding: 11px 22px; background: #047857; color: #FFFFFF; border: none; border-radius: 9px; font-size: 13px; font-weight: 700; cursor: pointer; font-family: inherit; display: inline-flex; align-items: center; gap: 8px;">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                                    <line x1="22" y1="2" x2="11" y2="13"></line>
+                                    <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                                </svg>
+                                <span>{{ ($ticket->status === 'terjawab' && !$ticket->faq_id) ? 'Perbarui Jawaban Langsung' : 'Kirim Jawaban Langsung' }}</span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- ── TAB 3: BUAT DRAF FAQ BARU ── -->
+                <div class="ticket-tab-panel {{ $defaultTab === 'draft' ? 'is-active' : '' }}" id="tabPanel-draft" role="tabpanel">
+                    <div style="background: #FDF2F3; border: 1px solid #F1CFD3; border-radius: 12px; padding: 20px 22px;">
+                        <h4 style="font-size: 14.5px; font-weight: 700; color: #8B0D18; margin: 0 0 8px;">
+                            Jadikan Pertanyaan Ini sebagai FAQ Resmi Baru
+                        </h4>
+                        <p style="font-size: 13px; color: #3E2F30; line-height: 1.6; margin: 0 0 14px;">
+                            Gunakan opsi ini jika pertanyaan mahasiswa bersifat umum dan bermanfaat bagi mahasiswa lain di portal SKMS.
+                        </p>
+                        <ul style="font-size: 12.5px; color: #574A4C; line-height: 1.65; margin: 0 0 18px; padding-left: 18px;">
+                            <li>Pertanyaan mahasiswa akan terisi otomatis pada formulir pembuatan FAQ baru.</li>
+                            <li>Draf FAQ akan masuk ke antrean pemeriksaan <strong>Validator</strong> sebelum dipublikasikan.</li>
+                            <li>Setelah disetujui Validator, tiket ini otomatis berubah menjadi <strong>Terjawab</strong> dan email notifikasi dikirim ke mahasiswa.</li>
+                        </ul>
+
+                        <a href="{{ route('faqs.create', ['from_ticket' => $ticket->id]) }}"
+                           style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 11px 20px; background: #8B0D18; color: #FFFFFF; border-radius: 9px; font-size: 13px; font-weight: 700; text-decoration: none;">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="12" y1="5" x2="12" y2="19"></line>
+                                <line x1="5" y1="12" x2="19" y2="12"></line>
+                            </svg>
+                            <span>Buat Draf FAQ Baru dari Tiket Ini</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- ── KOLOM KANAN: INFO TIKET & KRONOLOGI FOLLOW-UP ── -->
+        <aside class="validator-detail-actions">
+
+            <!-- KARTU 1: RINGKASAN INFO & SLA TIKET -->
+            <div style="background: #FFFFFF; border: 1px solid var(--border-color); border-radius: 14px; padding: 20px; margin-bottom: 16px;">
+                <h3 style="font-size: 14.5px; font-weight: 700; color: #1F1415; margin: 0 0 12px;">
+                    Informasi & SLA Tiket
+                </h3>
+
+                <div class="ticket-meta-row">
+                    <span class="ticket-meta-label">Nomor Tiket</span>
+                    <span class="ticket-meta-value">#{{ $ticket->id }}</span>
+                </div>
+
+                <div class="ticket-meta-row">
+                    <span class="ticket-meta-label">Status</span>
+                    <span class="ticket-meta-value">
+                        @if($ticket->status === 'terjawab')
+                            <span style="color: #047857;">Terjawab</span>
+                        @else
+                            <span style="color: #B4690E;">Menunggu tanggapan</span>
+                        @endif
+                    </span>
+                </div>
+
+                <div class="ticket-meta-row">
+                    <span class="ticket-meta-label">Penanya</span>
+                    <span class="ticket-meta-value">{{ $ticket->nrp ? 'NRP ' . $ticket->nrp : 'Anonim' }}</span>
+                </div>
+
+                @if($ticket->nrp)
+                    <div class="ticket-meta-row">
+                        <span class="ticket-meta-label">Email</span>
+                        <span class="ticket-meta-value" style="color: #8B0D18; font-size: 12px;">{{ $ticket->student_email }}</span>
+                    </div>
+                @endif
+
+                <div class="ticket-meta-row">
+                    <span class="ticket-meta-label">Diajukan</span>
+                    <span class="ticket-meta-value">{{ $ticket->created_at->format('d M Y, H:i') }}</span>
+                </div>
+
+                <div class="ticket-meta-row">
+                    <span class="ticket-meta-label">Batas SLA (3×24 jam)</span>
+                    <span class="ticket-meta-value" style="color: {{ $ticket->is_overdue ? '#DC2626' : '#047857' }};">
+                        {{ $ticket->due_at->format('d M Y, H:i') }} WIB
+                        @if($ticket->is_overdue)
+                            <div style="font-size: 11px; font-weight: 700;">(Terlambat)</div>
+                        @endif
+                    </span>
+                </div>
+
+                <div class="ticket-meta-row">
+                    <span class="ticket-meta-label">Pertanyaan Lanjutan</span>
+                    <span class="ticket-meta-value">{{ $studentFollowupCount }} / {{ $maxStudentFollowups }} kali</span>
+                </div>
+
+                @if($ticket->user)
+                    <div class="ticket-meta-row">
+                        <span class="ticket-meta-label">Ditangani Oleh</span>
+                        <span class="ticket-meta-value">{{ $ticket->user->name }}</span>
+                    </div>
+                @endif
+            </div>
+
+            <!-- KARTU 2: KRONOLOGI PERTANYAAN LANJUTAN (JIKA ADA) -->
             @if($ticket->followups->count() > 0)
-                <!-- Kartu Kronologi Pertanyaan Lanjutan (Follow-Up) -->
-                <div style="background: #FFFFFF; border: 1px solid var(--border-color); border-radius: 14px; padding: 22px 26px; margin-bottom: 20px;">
-                    <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 14px;">
-                        <h3 style="font-size: 15px; font-weight: 700; color: #1F1415; margin: 0;">
-                            Kronologi Pertanyaan Lanjutan (Follow-Up)
+                <div style="background: #FFFFFF; border: 1px solid var(--border-color); border-radius: 14px; padding: 20px;">
+                    <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 12px;">
+                        <h3 style="font-size: 14.5px; font-weight: 700; color: #1F1415; margin: 0;">
+                            Kronologi Lanjutan
                         </h3>
-                        <span style="background: #EEF2FF; color: #3730A3; border: 1px solid #C7D2FE; font-size: 11.5px; font-weight: 700; padding: 2px 10px; border-radius: 999px;">
-                            {{ $ticket->followups->count() }} riwayat lanjutan
+                        <span style="background: #EEF2FF; color: #3730A3; border: 1px solid #C7D2FE; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px;">
+                            {{ $ticket->followups->count() }} riwayat
                         </span>
                     </div>
 
                     @foreach($ticket->followups as $item)
-                        <div style="padding: 12px 15px; border-radius: 10px; margin-bottom: 10px; border: 1px solid {{ $item->sender_type === 'student' ? '#C7D2FE' : '#F1CFD3' }}; background: {{ $item->sender_type === 'student' ? '#F5F7FF' : '#FDF2F3' }};">
-                            <div style="font-size: 11.5px; font-weight: 700; color: {{ $item->sender_type === 'student' ? '#3730A3' : '#8B0D18' }}; margin-bottom: 4px;">
-                                {{ $item->sender_type === 'student' ? 'Pertanyaan Lanjutan Mahasiswa (NRP ' . $ticket->nrp . ')' : 'Tanggapan Staf (' . ($item->user?->name ?? 'Staf') . ')' }}
+                        <div style="padding: 11px 13px; border-radius: 10px; margin-bottom: 10px; border: 1px solid {{ $item->sender_type === 'student' ? '#C7D2FE' : '#F1CFD3' }}; background: {{ $item->sender_type === 'student' ? '#F5F7FF' : '#FDF2F3' }};">
+                            <div style="font-size: 11px; font-weight: 700; color: {{ $item->sender_type === 'student' ? '#3730A3' : '#8B0D18' }}; margin-bottom: 4px;">
+                                {{ $item->sender_type === 'student' ? 'Mahasiswa (NRP ' . $ticket->nrp . ')' : 'Staf (' . ($item->user?->name ?? 'Staf') . ')' }}
                                 &bull; {{ $item->created_at->format('d M Y, H:i') }}
                             </div>
                             @if($item->message)
-                                <div style="font-size: 13.5px; color: #1F1415; line-height: 1.55;">
+                                <div style="font-size: 12.5px; color: #1F1415; line-height: 1.5; word-break: break-word;">
                                     {!! nl2br(e($item->message)) !!}
                                 </div>
                             @endif
                             @if($item->faq)
-                                <div style="font-size: 12px; color: #8B0D18; font-weight: 600; margin-top: 4px;">
+                                <div style="font-size: 11.5px; color: #8B0D18; font-weight: 600; margin-top: 4px;">
                                     FAQ #{{ $item->faq->id }}: {{ $item->faq->pertanyaan }}
                                 </div>
                             @endif
                             @if($item->link_video)
-                                <div style="font-size: 12px; margin-top: 4px;">
+                                <div style="font-size: 11.5px; margin-top: 4px; word-break: break-all;">
                                     <a href="{{ $item->link_video }}" target="_blank" style="color: #8B0D18;">{{ $item->link_video }}</a>
                                 </div>
                             @endif
@@ -283,222 +781,6 @@
                     @endforeach
                 </div>
             @endif
-
-            <!-- Kartu Rekomendasi Kemiripan -->
-            <div style="background: #FFFFFF; border: 1px solid var(--border-color); border-radius: 14px; padding: 22px 26px;">
-                <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 6px; flex-wrap: wrap;">
-                    <h3 style="font-size: 15px; font-weight: 700; color: #1F1415; margin: 0;">
-                        Rekomendasi FAQ Serupa di Repositori
-                    </h3>
-                    <span style="font-size: 11.5px; font-weight: 600; color: #8B0D18; background: #FDF2F3; padding: 2px 10px; border-radius: 999px;">
-                        {{ $similarCandidates->count() }} kandidat ditemukan
-                    </span>
-                </div>
-                <p style="font-size: 12.5px; color: #6B5B5D; margin: 0 0 16px;">
-                    Hasil deteksi kemiripan otomatis terhadap pertanyaan mahasiswa ini:
-                </p>
-
-                @forelse($similarCandidates as $cand)
-                    @php
-                        $candFaq = $cand['faq'];
-                        $candPct = $cand['percentage'] ?? (round(($cand['score'] ?? 0) * 100, 1) . '%');
-                        $candCats = $candFaq->categories->pluck('nama')->join(', ') ?: 'Umum';
-                    @endphp
-                    <div style="border: 1px solid #ECE4E5; border-radius: 11px; padding: 14px 16px; margin-bottom: 12px; background: #FAFBFB;">
-                        <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; flex-wrap: wrap;">
-                            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-                                <span style="font-size: 12px; font-weight: 700; color: #8B0D18;">FAQ #{{ $candFaq->id }}</span>
-                                <span style="font-size: 11px; padding: 2px 8px; border-radius: 999px; background: #FDF2F3; color: #8B0D18; font-weight: 600;">
-                                    {{ $candCats }}
-                                </span>
-                                <span style="background: #FFF4EB; color: #B4690E; border: 1px solid #F5DFB0; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 6px;">
-                                    {{ $candPct }} mirip
-                                </span>
-                            </div>
-
-                            <button type="button"
-                                    class="btn-quick-pick-tfidf"
-                                    data-id="{{ $candFaq->id }}"
-                                    data-question="{{ $candFaq->pertanyaan }}"
-                                    data-answer="{{ $candFaq->jawaban }}"
-                                    data-cats="{{ $candCats }}"
-                                    style="padding: 5px 12px; background: #FDF2F3; color: #8B0D18; border: 1px solid #F1CFD3; border-radius: 7px; font-size: 12px; font-weight: 700; cursor: pointer; font-family: inherit;">
-                                Pilih FAQ Ini
-                            </button>
-                        </div>
-
-                        <div style="font-size: 14px; font-weight: 700; color: #1F1415; margin-bottom: 6px;">
-                            &ldquo;{{ $candFaq->pertanyaan }}&rdquo;
-                        </div>
-                        <div style="font-size: 12.5px; color: #6B5B5D; line-height: 1.55; background: #FFFFFF; border: 1px solid #E6ECEA; border-radius: 8px; padding: 10px 12px;">
-                            {!! nl2br(e($candFaq->jawaban)) !!}
-                        </div>
-                    </div>
-                @empty
-                    <div style="background: #FAF8F7; border: 1px dashed #D5E0DC; border-radius: 10px; padding: 20px; text-align: center; font-size: 13px; color: #6B5B5D;">
-                        Tidak ditemukan rekomendasi. Anda tetap dapat mencari manual lewat tombol <strong>Kaitkan dengan FAQ Lama</strong> atau <strong>Buat Draf FAQ Baru</strong> di sebelah kanan.
-                    </div>
-                @endforelse
-            </div>
-
-        </div>
-
-        <!-- ── KOLOM KANAN: PANEL ALUR KERJA CERDAS PENANGANAN TIKET (SB-028) ── -->
-        <aside class="validator-detail-actions">
-
-            <!-- KARTU 1: KAITKAN DENGAN FAQ LAMA (POPUP AJAX) -->
-            <div style="background: #FFFFFF; border: 1px solid var(--border-color); border-radius: 14px; padding: 22px; margin-bottom: 16px;">
-                <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
-                    <span style="width: 24px; height: 24px; border-radius: 6px; background: #FDF2F3; color: #8B0D18; font-size: 12px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center;">1</span>
-                    <h3 style="font-size: 15px; font-weight: 700; color: #1F1415; margin: 0;">
-                        Kaitkan dengan FAQ Lama
-                    </h3>
-                </div>
-
-                <!-- Tombol Pemicu Popup AJAX Daftar FAQ Lama -->
-                <button type="button"
-                        id="btnOpenAjaxFaqModal"
-                        style="width: 100%; padding: 10px 14px; background: #FDF2F3; color: #8B0D18; border: 1.5px solid #E5A032; border-radius: 9px; font-size: 13px; font-weight: 700; cursor: pointer; font-family: inherit; display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 14px; transition: all 0.15s ease;">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                        <circle cx="11" cy="11" r="8"></circle>
-                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-                    </svg>
-                    <span id="btnOpenModalLabel">{{ $initialSelectedFaq ? 'Ganti Pilihan FAQ Lama...' : 'Kaitkan dengan FAQ Lama' }}</span>
-                </button>
-
-                <form action="{{ route('questions.link_faq', $ticket->id) }}" method="POST" id="linkFaqForm">
-                    @csrf
-                    <input type="hidden" name="faq_id" id="selectedFaqIdInput" value="{{ $initialSelectedFaq?->id ?? '' }}">
-
-                    <!-- Kotak Preview FAQ yang Dipilih dari Modal AJAX -->
-                    <div id="selectedFaqCardBox" style="display: {{ $initialSelectedFaq ? 'block' : 'none' }}; background: #FFF7F7; border: 1.5px solid #8B0D18; border-radius: 10px; padding: 12px 14px; margin-bottom: 14px;">
-                        <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px;">
-                            <span id="selectedFaqBadgeText" style="font-size: 11px; font-weight: 800; color: #8B0D18; text-transform: uppercase;">
-                                {{ $initialSelectedFaq ? 'FAQ #' . $initialSelectedFaq->id . ' • ' . ($initialSelectedFaq->categories->pluck('nama')->join(', ') ?: 'Umum') : '' }}
-                            </span>
-                            <span style="font-size: 11px; font-weight: 700; color: #8B0D18;">✓ Terpilih</span>
-                        </div>
-                        <div id="selectedFaqQuestionText" style="font-size: 13.5px; font-weight: 700; color: #1F1415; line-height: 1.4; margin-bottom: 6px;">
-                            {{ $initialSelectedFaq?->pertanyaan ?? '' }}
-                        </div>
-                        <div id="selectedFaqAnswerText" style="font-size: 12px; color: #6B5B5D; line-height: 1.5; max-height: 115px; overflow-y: auto; border-top: 1px dashed #F1CFD3; padding-top: 6px; white-space: pre-line;">{{ $initialSelectedFaq?->jawaban ?? '' }}</div>
-                    </div>
-
-                    @error('faq_id')
-                        <div style="color: #DC2626; font-size: 12px; margin-bottom: 10px;">{{ $message }}</div>
-                    @enderror
-
-                    <!-- Tombol Submit (Muncul begitu FAQ dipilih) -->
-                    <div id="linkFaqSubmitArea" style="display: {{ $initialSelectedFaq ? 'block' : 'none' }};">
-                        <button type="submit"
-                                id="submitLinkFaqBtn"
-                                class="btn-filter-search"
-                                style="width: 100%; padding: 11px 16px; display: flex; align-items: center; justify-content: center; gap: 8px;">
-                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
-                                <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
-                            </svg>
-                            <span>{{ $ticket->status === 'terjawab' ? 'Perbarui Tautan FAQ' : 'Simpan & Selesaikan Tiket' }}</span>
-                        </button>
-                    </div>
-                </form>
-            </div>
-
-            <!-- KARTU 2: BUAT DRAF FAQ BARU DARI TIKET -->
-            <div style="background: #FDF2F3; border: 1px solid #F1CFD3; border-radius: 14px; padding: 22px; margin-bottom: 16px;">
-                <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
-                    <span style="width: 24px; height: 24px; border-radius: 6px; background: #8B0D18; color: #FFFFFF; font-size: 12px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center;">2</span>
-                    <h3 style="font-size: 15px; font-weight: 700; color: #1F1415; margin: 0;">
-                        Buat Draf FAQ Baru
-                    </h3>
-                </div>
-
-                <a href="{{ route('faqs.create', ['from_ticket' => $ticket->id]) }}"
-                   style="display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 11px 16px; background: #8B0D18; color: #FFFFFF; border-radius: 9px; font-size: 13px; font-weight: 700; text-decoration: none;">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-                        <line x1="12" y1="5" x2="12" y2="19"></line>
-                        <line x1="5" y1="12" x2="19" y2="12"></line>
-                    </svg>
-                    <span>Buat Draf FAQ Baru dari Tiket Ini</span>
-                </a>
-            </div>
-
-            <!-- KARTU 3: JAWAB LANGSUNG TANPA FAQ (TEKS, FOTO, ATAU LINK VIDEO) -->
-            <div style="background: #FFFFFF; border: 1px solid var(--border-color); border-radius: 14px; padding: 22px;">
-                <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
-                    <span style="width: 24px; height: 24px; border-radius: 6px; background: #047857; color: #FFFFFF; font-size: 12px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center;">3</span>
-                    <h3 style="font-size: 15px; font-weight: 700; color: #1F1415; margin: 0;">
-                        Jawab Langsung (Tanpa FAQ)
-                    </h3>
-                </div>
-                <p style="font-size: 12.5px; color: #6B5B5D; margin: 0 0 14px; line-height: 1.5;">
-                    Balas pertanyaan mahasiswa secara langsung menggunakan teks, foto, dan/atau link video tanpa membuat atau menautkan FAQ.
-                </p>
-
-                <form action="{{ route('questions.reply_direct', $ticket->id) }}" method="POST" enctype="multipart/form-data">
-                    @csrf
-
-                    @error('direct_reply')
-                        <div style="background: #FEE2E2; color: #991B1B; border: 1px solid #FCA5A5; border-radius: 8px; padding: 8px 12px; font-size: 12px; margin-bottom: 12px;">
-                            {{ $message }}
-                        </div>
-                    @enderror
-
-                    <div class="form-group" style="margin-bottom: 12px;">
-                        <label for="direct_note" style="display: block; font-size: 12.5px; font-weight: 600; color: #1F1415; margin-bottom: 6px;">
-                            Jawaban Teks <span style="color: #DC2626;">*</span>
-                        </label>
-                        <textarea id="direct_note"
-                                  name="note"
-                                  rows="4"
-                                  required
-                                  placeholder="Tulis jawaban langsung untuk mahasiswa..."
-                                  style="width: 100%; padding: 10px 12px; border: 1px solid var(--border-color); border-radius: 8px; font-family: inherit; font-size: 13px; resize: vertical;">{{ old('note', $ticket->faq_id ? '' : $ticket->note) }}</textarea>
-                        @error('note')
-                            <div style="color: #DC2626; font-size: 12px; margin-top: 4px;">{{ $message }}</div>
-                        @enderror
-                    </div>
-
-                    <div class="form-group" style="margin-bottom: 12px;">
-                        <label for="direct_foto" style="display: block; font-size: 12.5px; font-weight: 600; color: #1F1415; margin-bottom: 6px;">
-                            Lampiran Foto (Opsional, JPG/PNG/WEBP, Maks 5 MB)
-                        </label>
-                        <input type="file"
-                               id="direct_foto"
-                               name="foto_lampiran"
-                               accept="image/jpeg,image/png,image/webp"
-                               style="width: 100%; padding: 8px 10px; border: 1px solid var(--border-color); border-radius: 8px; font-size: 12.5px; background: #FAF8F7;">
-                        @if($ticket->foto_lampiran)
-                            <div style="font-size: 11.5px; color: #047857; margin-top: 4px;">
-                                Foto saat ini: <strong>{{ $ticket->foto_nama_asli ?: basename($ticket->foto_lampiran) }}</strong> (unggah baru untuk mengganti)
-                            </div>
-                        @endif
-                        @error('foto_lampiran')
-                            <div style="color: #DC2626; font-size: 12px; margin-top: 4px;">{{ $message }}</div>
-                        @enderror
-                    </div>
-
-                    <div class="form-group" style="margin-bottom: 16px;">
-                        <label for="direct_video" style="display: block; font-size: 12.5px; font-weight: 600; color: #1F1415; margin-bottom: 6px;">
-                            Link Video (Opsional)
-                        </label>
-                        <input type="url"
-                               id="direct_video"
-                               name="link_video"
-                               value="{{ old('link_video', $ticket->link_video) }}"
-                               placeholder="https://youtube.com/watch?v=..."
-                               style="width: 100%; padding: 9px 12px; border: 1px solid var(--border-color); border-radius: 8px; font-family: inherit; font-size: 13px;">
-                        @error('link_video')
-                            <div style="color: #DC2626; font-size: 12px; margin-top: 4px;">{{ $message }}</div>
-                        @enderror
-                    </div>
-
-                    <button type="submit"
-                            style="width: 100%; padding: 11px 16px; background: #047857; color: #FFFFFF; border: none; border-radius: 9px; font-size: 13px; font-weight: 700; cursor: pointer; font-family: inherit;">
-                        {{ ($ticket->status === 'terjawab' && !$ticket->faq_id) ? 'Perbarui Jawaban Langsung' : 'Kirim Jawaban Langsung' }}
-                    </button>
-                </form>
-            </div>
 
         </aside>
     </div>
@@ -762,15 +1044,38 @@
         if (e.target === backdrop) closeModal();
     });
 
-    // Tombol cepat dari kartu rekomendasi TF-IDF di kolom kiri
+    // Switcher 3 Tab Tindak Lanjut Tiket
+    const tabButtons = document.querySelectorAll('.ticket-tab-btn');
+    const tabPanels = document.querySelectorAll('.ticket-tab-panel');
+
+    function activateTab(tabName) {
+        tabButtons.forEach(btn => {
+            const isActive = btn.dataset.tab === tabName;
+            btn.classList.toggle('is-active', isActive);
+            btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+        });
+        tabPanels.forEach(panel => {
+            panel.classList.toggle('is-active', panel.id === 'tabPanel-' + tabName);
+        });
+    }
+
+    tabButtons.forEach(btn => {
+        btn.addEventListener('click', function () {
+            activateTab(this.dataset.tab);
+        });
+    });
+
+    // Tombol cepat dari kartu rekomendasi FAQ serupa
     document.querySelectorAll('.btn-quick-pick-tfidf').forEach(btn => {
         btn.addEventListener('click', function () {
+            activateTab('link');
             applyChosenFaq({
                 id: this.dataset.id,
                 pertanyaan: this.dataset.question,
                 jawaban: this.dataset.answer,
                 cats: this.dataset.cats
             });
+            selectedBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
         });
     });
 })();

@@ -65,7 +65,7 @@
         </a>
     </div>
 
-    <!-- Header Controls: Filter Search + Category + Tombol Tambah Informasi Baru -->
+    <!-- Header Controls: Filter Search + Category -->
     <div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 20px; width: 100%; flex-wrap: wrap;">
         <!-- Filter Bar: Search + Category Dropdown -->
         <form method="GET" action="{{ route('faqs.submissions') }}" id="filterForm" class="faq-filter-bar" style="margin-bottom: 0; max-width: 600px; flex: 1; min-width: 280px;">
@@ -104,16 +104,6 @@
                 </svg>
             </div>
         </form>
-
-        @if(Auth::check() && in_array(Auth::user()->role, ['data_entry', 'super_admin']))
-        <a href="{{ route('faqs.create') }}" class="btn-tambah-faq" title="Tambah Informasi FAQ Baru">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <line x1="12" y1="5" x2="12" y2="19"></line>
-                <line x1="5" y1="12" x2="19" y2="12"></line>
-            </svg>
-            <span>Tambah Informasi Baru</span>
-        </a>
-        @endif
     </div>
 
     <!-- Table Controls: Tampilkan [10, 25, 50, 100] data & Info Total -->
