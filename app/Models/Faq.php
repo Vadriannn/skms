@@ -4,10 +4,33 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Laravel\Scout\Searchable;
 
 class Faq extends Model
 {
-    use HasFactory;
+    use HasFactory, Searchable;
+
+    public function searchableAs(): string
+    {
+        return 'faqs_index';
+    }
+
+    public function shouldBeSearchable(): bool
+    {
+        return $this->status === 'terbit';
+    }
+
+    public function toSearchableArray(): array
+    {
+        $this->loadMissing('categories');
+
+        return [
+            'id'         => (int) $this->id,
+            'pertanyaan' => (string) $this->pertanyaan,
+            'jawaban'    => strip_tags((string) $this->jawaban),
+            'kategori'   => $this->categories->pluck('nama')->implode(' '),
+        ];
+    }
 
     protected $fillable = [
         'user_id',

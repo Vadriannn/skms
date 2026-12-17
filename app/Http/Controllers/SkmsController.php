@@ -224,26 +224,53 @@ class SkmsController extends Controller
                         return $faq;
                     });
                 } else {
-                    // Fallback pencarian kata/frasa utuh (whole-word boundary) jika TF-IDF tidak mencapai ambang batas
-                    // Mencegah pencocokan potongan kata di tengah kata lain (mis. "rektorat" tidak boleh cocok ke "Direktorat")
-                    $query = Faq::with('categories')
-                        ->where('status', 'terbit')
-                        ->where(function ($q) use ($keyword) {
-                            $q->where('pertanyaan', 'LIKE', '%' . $keyword . '%')
-                                ->orWhere('jawaban', 'LIKE', '%' . $keyword . '%');
-                        });
-
-                    if (!empty($selectedCategories)) {
-                        $query->whereHas('categories', function ($q) use ($selectedCategories) {
-                            $q->whereIn('categories.id', $selectedCategories);
-                        });
+                    // Prioritas 2: TNTSearch Fuzzy Search sebagai fallback saat hasil TF-IDF kosong (toleransi typo 1-2 huruf)
+                    $tntIds = [];
+                    try {
+                        $tntIds = Faq::search($keyword)->keys()->map(fn($id) => (int) $id)->all();
+                    } catch (\Throwable $e) {
+                        $tntIds = [];
                     }
 
-                    $wordPattern = '/(?<![\p{L}\p{N}])' . preg_quote($keyword, '/') . '(?![\p{L}\p{N}])/iu';
-                    $results = $query->orderByDesc('views')->get()->filter(function ($faq) use ($wordPattern) {
-                        $haystack = strip_tags($faq->pertanyaan . ' ' . $faq->jawaban);
-                        return preg_match($wordPattern, $haystack) === 1;
-                    })->values();
+                    if (!empty($tntIds)) {
+                        $query = Faq::with('categories')
+                            ->where('status', 'terbit')
+                            ->whereIn('id', $tntIds);
+
+                        if (!empty($selectedCategories)) {
+                            $query->whereHas('categories', function ($q) use ($selectedCategories) {
+                                $q->whereIn('categories.id', $selectedCategories);
+                            });
+                        }
+
+                        $results = $query->get()->sortBy(function ($faq) use ($tntIds) {
+                            $pos = array_search((int) $faq->id, $tntIds, true);
+                            return $pos === false ? PHP_INT_MAX : $pos;
+                        })->values();
+                    }
+
+                    if ($results->isEmpty()) {
+                        // Prioritas 3: Fallback pencarian kata/frasa utuh (whole-word boundary) jika TF-IDF & TNTSearch kosong
+                        // Mencegah pencocokan potongan kata di tengah kata lain (mis. "rektorat" tidak boleh cocok ke "Direktorat")
+                        $query = Faq::with('categories')
+                            ->where('status', 'terbit')
+                            ->where(function ($q) use ($keyword) {
+                                $q->where('pertanyaan', 'LIKE', '%' . $keyword . '%')
+                                    ->orWhere('jawaban', 'LIKE', '%' . $keyword . '%');
+                            });
+
+                        if (!empty($selectedCategories)) {
+                            $query->whereHas('categories', function ($q) use ($selectedCategories) {
+                                $q->whereIn('categories.id', $selectedCategories);
+                            });
+                        }
+
+                        $wordPattern = '/(?<![\p{L}\p{N}])' . preg_quote($keyword, '/') . '(?![\p{L}\p{N}])/iu';
+                        $results = $query->orderByDesc('views')->get()->filter(function ($faq) use ($wordPattern) {
+                            $haystack = strip_tags($faq->pertanyaan . ' ' . $faq->jawaban);
+                            return preg_match($wordPattern, $haystack) === 1;
+                        })->values();
+                    }
                 }
 
                 // Catat riwayat pencarian mahasiswa (Hanya jika kata kunci tidak kosong)

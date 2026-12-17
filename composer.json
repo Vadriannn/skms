@@ -9,9 +9,11 @@
         "php": "^8.2",
         "barryvdh/laravel-dompdf": "^3.1",
         "laravel/framework": "^12.0",
+        "laravel/scout": "^11.11",
         "laravel/tinker": "^2.10.1",
         "openspout/openspout": "^4.28",
-        "sastrawi/sastrawi": "^1.2"
+        "sastrawi/sastrawi": "^1.2",
+        "teamtnt/laravel-scout-tntsearch-driver": "^16.2"
     },
     "require-dev": {
         "fakerphp/faker": "^1.23",
