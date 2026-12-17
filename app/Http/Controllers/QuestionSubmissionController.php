@@ -248,10 +248,8 @@ class QuestionSubmissionController extends Controller
         }
 
         ActivityLog::log(
-            Auth::user()->name . " menyelesaikan Tiket Pertanyaan #{$questionSubmission->id}" . ($questionSubmission->nrp ? " (NRP {$questionSubmission->nrp})" : "") . ' dengan menautkan FAQ',
-            'faq',
-            null,
-            $faq->id
+            Auth::user()->name . " menyelesaikan Tiket Pertanyaan #{$questionSubmission->id}" . ($questionSubmission->nrp ? " (NRP {$questionSubmission->nrp})" : "") . " dengan menautkan ke FAQ #{$faq->id}: \"{$faq->pertanyaan}\"",
+            'faq'
         );
 
         if (!empty($questionSubmission->nrp)) {
