@@ -194,6 +194,7 @@ class SkmsController extends Controller
             if ($keyword !== '') {
                 // Pencarian menggunakan TF-IDF khusus FAQ terpublikasi dengan ambang batas relevansi minimal (25%)
                 // agar hasil yang hanya cocok 1 kata umum (mis. "kuliah" ~12%) tidak dianggap relevan
+                // Setting Threshold
                 $minRelevance = 0.25;
                 $similarity = $tfIdf->checkSimilarity($keyword, $minRelevance, null, 'terbit');
 

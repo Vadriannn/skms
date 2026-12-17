@@ -122,7 +122,7 @@ class QuestionSubmissionController extends Controller
         $this->ensureAuthorized();
 
         $questionSubmission->load(['faq.categories', 'user', 'followups.user', 'followups.faq']);
-
+        // Setting Threshold
         $similarity = $tfIdf->checkSimilarity($questionSubmission->pertanyaan, 0.20, null, 'terbit');
         $similarCandidates = collect($similarity['candidates'] ?? [])->take(5);
 

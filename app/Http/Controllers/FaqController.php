@@ -258,6 +258,7 @@ class FaqController extends Controller
 
         $videoUrl = $request->filled('link_video') ? trim($request->input('link_video')) : null;
 
+        // Setting Threshold
         $similarity = $tfidfService->checkSimilarity($request->pertanyaan, 0.60);
 
         $parentFaqId = $request->filled('parent_faq_id') ? (int) $request->input('parent_faq_id') : null;
@@ -360,7 +361,7 @@ class FaqController extends Controller
                 'candidates'    => [],
             ]);
         }
-
+        // Setting Threshold
         $threshold = (float) $request->input('threshold', 0.60);
         $excludeId = $request->input('exclude_id') ? (int) $request->input('exclude_id') : null;
 
@@ -492,7 +493,7 @@ class FaqController extends Controller
         }
 
         $videoUrl = $request->filled('link_video') ? trim($request->input('link_video')) : null;
-
+        // Setting Threshold
         $similarity = $tfidfService->checkSimilarity($request->pertanyaan, 0.60, $faq->id);
 
         $faq->update([
