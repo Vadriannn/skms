@@ -340,10 +340,13 @@ class QuestionSubmissionController extends Controller
      */
     public function viewFoto(QuestionSubmission $questionSubmission)
     {
-        if (empty($questionSubmission->foto_lampiran) || !Storage::disk('public')->exists($questionSubmission->foto_lampiran)) {
+        /** @var \Illuminate\Filesystem\FilesystemAdapter $disk */
+        $disk = Storage::disk('public');
+
+        if (empty($questionSubmission->foto_lampiran) || !$disk->exists($questionSubmission->foto_lampiran)) {
             abort(404, 'Foto lampiran tidak ditemukan.');
         }
 
-        return Storage::disk('public')->response($questionSubmission->foto_lampiran);
+        return $disk->response($questionSubmission->foto_lampiran);
     }
 }
