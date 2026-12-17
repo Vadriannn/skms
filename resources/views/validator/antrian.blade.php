@@ -93,6 +93,18 @@
                         <polyline points="6 9 12 15 18 9"></polyline>
                     </svg>
                 </div>
+                <div class="faq-select-wrapper" style="width: 155px;">
+                    <select name="per_page" onchange="document.getElementById('antrianFilterForm').submit()" class="faq-category-dropdown">
+                        @foreach([10, 25, 50, 100] as $size)
+                            <option value="{{ $size }}" {{ (int) ($perPage ?? 10) === $size ? 'selected' : '' }}>
+                                {{ $size }} per halaman
+                            </option>
+                        @endforeach
+                    </select>
+                    <svg class="chevron-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#6B5B5D" stroke-width="2">
+                        <polyline points="6 9 12 15 18 9"></polyline>
+                    </svg>
+                </div>
                 <button type="submit" class="btn-filter-search" style="padding: 10px 20px;">Cari</button>
             </form>
         </div>

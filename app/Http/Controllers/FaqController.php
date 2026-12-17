@@ -620,9 +620,13 @@ class FaqController extends Controller
     /**
      * Tampilkan riwayat pengajuan FAQ
      */
-    public function history()
+    public function history(Request $request)
     {
         $user = Auth::user();
+        $perPage = (int) $request->query('per_page', 10);
+        if (!in_array($perPage, [10, 25, 50, 100], true)) {
+            $perPage = 10;
+        }
 
         $query = Faq::with(['categories', 'user', 'deactivatedByUser'])->latest();
 
@@ -630,10 +634,10 @@ class FaqController extends Controller
             $query->where('user_id', $user->id);
         }
 
-        $historyFaqs = $query->paginate(15);
+        $historyFaqs = $query->paginate($perPage)->withQueryString();
         $isSuperAdmin = $user->role === 'super_admin';
 
-        return view('faqs.history', compact('historyFaqs', 'isSuperAdmin'));
+        return view('faqs.history', compact('historyFaqs', 'isSuperAdmin', 'perPage'));
     }
 
     /**

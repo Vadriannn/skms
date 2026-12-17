@@ -76,8 +76,18 @@
 
         <!-- Tabel Pengguna (Kanan) -->
         <div class="section-card">
-            <div class="section-card-header">
+            <div class="section-card-header" style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
                 <h2>Daftar Akun Pengguna ({{ $users->total() }})</h2>
+                <form method="GET" action="{{ route('users.index') }}" style="margin: 0; display: inline-flex; align-items: center; gap: 8px;">
+                    <span style="font-size: 12.5px; color: var(--text-muted);">Tampilkan:</span>
+                    <select name="per_page" onchange="this.form.submit()" class="select-filter" style="padding: 6px 10px; font-size: 12.5px; border-radius: 8px; border: 1px solid var(--border-color); background: #FFFFFF;">
+                        @foreach([10, 25, 50, 100] as $size)
+                            <option value="{{ $size }}" {{ (int) ($perPage ?? 10) === $size ? 'selected' : '' }}>
+                                {{ $size }} per halaman
+                            </option>
+                        @endforeach
+                    </select>
+                </form>
             </div>
             <div class="table-responsive">
                 <table class="app-table">

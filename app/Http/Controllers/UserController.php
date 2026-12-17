@@ -13,10 +13,15 @@ class UserController extends Controller
     /**
      * Menampilkan daftar pengguna (Super Admin).
      */
-    public function index()
+    public function index(Request $request)
     {
-        $users = User::latest()->paginate(10);
-        return view('users.index', compact('users'));
+        $perPage = (int) $request->query('per_page', 10);
+        if (!in_array($perPage, [10, 25, 50, 100], true)) {
+            $perPage = 10;
+        }
+
+        $users = User::latest()->paginate($perPage)->withQueryString();
+        return view('users.index', compact('users', 'perPage'));
     }
 
     /**

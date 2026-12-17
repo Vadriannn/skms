@@ -400,11 +400,11 @@
             @endif
 
             @if($ticket->followups->count() > 0)
-                <!-- Kartu Kronologi Pertanyaan Lanjutan (Di Bawah Bagian Riwayat) -->
+                <!-- Kartu Pertanyaan Lanjutan (Di Bawah Bagian Riwayat) -->
                 <div style="background: #FFFFFF; border: 1px solid var(--border-color); border-radius: 14px; padding: 20px 24px; margin-bottom: 20px;">
                     <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 12px;">
                         <h3 style="font-size: 14.5px; font-weight: 700; color: #1F1415; margin: 0;">
-                            Kronologi Lanjutan
+                            Pertanyaan Lanjutan
                         </h3>
                         <span style="background: #EEF2FF; color: #3730A3; border: 1px solid #C7D2FE; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px;">
                             {{ $ticket->followups->count() }} riwayat
