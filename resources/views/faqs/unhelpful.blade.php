@@ -191,13 +191,14 @@
                         <td style="padding: 16px 24px; text-align: right; white-space: nowrap;">
                             <div style="display: inline-flex; align-items: center; justify-content: flex-end; gap: 8px;">
                                 @if(Auth::check() && in_array(Auth::user()->role, ['data_entry', 'super_admin']))
-                                    <a href="{{ route('faqs.edit', $item->id) }}" class="btn-primary" style="padding: 5px 10px; font-size: 12px; font-weight: 600; text-decoration: none; border-radius: 6px;" title="Revisi / Edit FAQ ini">
-                                        Perbaiki
+                                    <a href="{{ route('faqs.show', ['faq' => $item->id, 'from' => 'unhelpful']) }}" class="btn-primary" style="padding: 5px 12px; font-size: 12px; font-weight: 600; text-decoration: none; border-radius: 6px;" title="Buka detail FAQ untuk menonaktifkan & membuat versi baru">
+                                        Perbaiki &rarr;
+                                    </a>
+                                @else
+                                    <a href="{{ route('faqs.show', ['faq' => $item->id, 'from' => 'unhelpful']) }}" class="btn-secondary" style="padding: 5px 8px; font-size: 12px; font-weight: 600; text-decoration: none; border-radius: 6px;">
+                                        Lihat &rarr;
                                     </a>
                                 @endif
-                                <a href="{{ route('faqs.show', ['faq' => $item->id, 'from' => 'unhelpful']) }}" class="btn-secondary" style="padding: 5px 8px; font-size: 12px; font-weight: 600; text-decoration: none; border-radius: 6px;">
-                                    Lihat &rarr;
-                                </a>
                             </div>
                         </td>
                     </tr>
