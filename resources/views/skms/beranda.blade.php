@@ -1805,7 +1805,7 @@
     <!-- ─── MINIMAL KIOSK FOOTER ───────────────────────────────────────────── -->
     <footer class="skms-footer">
         <div class="skms-footer-inner">
-            <div class="skms-footer-brand">SKMS UBAYA &mdash; Universitas Surabaya</div>
+            <div class="skms-footer-brand">SKMS UBAYA - Universitas Surabaya</div>
         </div>
     </footer>
 
