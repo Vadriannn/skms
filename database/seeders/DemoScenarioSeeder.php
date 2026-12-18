@@ -92,5 +92,49 @@ class DemoScenarioSeeder extends Seeder
                 ]);
             }
         }
+
+        // 4. Contoh FAQ Terbit yang Kurang Membantu (rasio membantu < 70%) untuk menu "FAQ tidak membantu"
+        if ($dataEntry) {
+            $unhelpfulSamples = [
+                [
+                    'pertanyaan'  => 'Bagaimana prosedur peminjaman ruang kelas di luar jam perkuliahan?',
+                    'jawaban'     => 'Silakan menghubungi bagian sarana dan prasarana fakultas untuk informasi peminjaman ruangan.',
+                    'views'       => 48,
+                    'helpful'     => 2,
+                    'not_helpful' => 8, // 20% membantu
+                ],
+                [
+                    'pertanyaan'  => 'Bagaimana cara mengurus penggantian Kartu Tanda Mahasiswa (KTM) yang hilang?',
+                    'jawaban'     => 'Mahasiswa dapat melapor ke bagian kemahasiswaan untuk pengurusan KTM pengganti.',
+                    'views'       => 63,
+                    'helpful'     => 3,
+                    'not_helpful' => 5, // 37.5% membantu
+                ],
+            ];
+
+            $defaultCategoryIds = $similarFaq && $similarFaq->categories->isNotEmpty()
+                ? $similarFaq->categories->take(1)->pluck('id')->all()
+                : [];
+
+            foreach ($unhelpfulSamples as $sample) {
+                $existing = Faq::where('pertanyaan', $sample['pertanyaan'])->first();
+                if (!$existing) {
+                    $faq = Faq::create([
+                        'user_id'        => $dataEntry->id,
+                        'version_number' => 1,
+                        'pertanyaan'     => $sample['pertanyaan'],
+                        'jawaban'        => $sample['jawaban'],
+                        'status'         => 'terbit',
+                        'views'          => $sample['views'],
+                        'helpful'        => $sample['helpful'],
+                        'not_helpful'    => $sample['not_helpful'],
+                    ]);
+
+                    if (!empty($defaultCategoryIds)) {
+                        $faq->categories()->sync($defaultCategoryIds);
+                    }
+                }
+            }
+        }
     }
 }
