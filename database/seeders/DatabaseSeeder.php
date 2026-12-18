@@ -20,6 +20,7 @@ class DatabaseSeeder extends Seeder
             FaqSeeder::class,
             FacultyStudentSeeder::class,
             UbayaPedomanFaqSeeder::class,
+            DemoScenarioSeeder::class,
         ]);
     }
 }
